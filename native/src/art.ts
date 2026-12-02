@@ -103,6 +103,10 @@ import MorningTeethDirty from '../assets/art/morning/6b0e1.svg';
 import MorningTeethOne from '../assets/art/morning/1bc0b.svg';
 import MorningTeethTwo from '../assets/art/morning/2dd09.svg';
 import MorningTeethClean from '../assets/art/morning/6fd38.svg';
+import MorningWindowMorning from '../assets/art/morning/window-morning.svg';
+import MorningWindowNight from '../assets/art/morning/window-night.svg';
+import MorningWindowMorningClouds from '../assets/art/morning/window-morning-clouds.svg';
+import MorningWindowNightClouds from '../assets/art/morning/window-night-clouds.svg';
 
 export const art = {
   menu: {
@@ -204,6 +208,8 @@ export const art = {
     brushShadow: MorningBrushShadow,
     bubbles: MorningBubbles,
     teeth: [MorningTeethDirty, MorningTeethOne, MorningTeethTwo, MorningTeethClean],
+    windows: [MorningWindowMorning, MorningWindowNight],
+    windowClouds: [MorningWindowMorningClouds, MorningWindowNightClouds],
   },
 };
 

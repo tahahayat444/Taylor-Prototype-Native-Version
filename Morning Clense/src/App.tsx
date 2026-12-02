@@ -22,6 +22,8 @@ const OPENING_TURTLE = `${ASSETS}/a1809.svg`;
 const OPENING_BRUSH_SHADOW = `${ASSETS}/d119e.svg`;
 const OPENING_BRUSH = `${ASSETS}/243f1.png`;
 const OPENING_BUBBLES = `${ASSETS}/81aa1.svg`;
+const WINDOW_MORNING = `${ASSETS}/window-morning.svg`;
+const WINDOW_NIGHT = `${ASSETS}/window-night.svg`;
 const TEETH_STATES = [
   `${ASSETS}/6b0e1.svg`,
   `${ASSETS}/1bc0b.svg`,
@@ -60,6 +62,9 @@ export default function App() {
   const [isDragging, setIsDragging] = useState(false);
   const [isBrushing, setIsBrushing] = useState(false);
   const [cleaningProgress, setCleaningProgress] = useState(0);
+  const [windowState, setWindowState] = useState<"morning" | "night">(() =>
+    Math.random() < 0.5 ? "morning" : "night",
+  );
   const isFullyClean = cleaningProgress >= 0.9;
 
   useEffect(() => {
@@ -153,6 +158,7 @@ export default function App() {
   useEffect(() => {
     if (!isFullyClean) return;
 
+    setWindowState((current) => (current === "morning" ? "night" : "morning"));
     const resetTimer = window.setTimeout(() => setCleaningProgress(0), 2500);
     return () => window.clearTimeout(resetTimer);
   }, [isFullyClean]);
@@ -261,6 +267,15 @@ export default function App() {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
     >
+      <div className={`room-window room-window-${windowState}`} aria-hidden="true">
+        <img
+          key={windowState}
+          src={windowState === "morning" ? WINDOW_MORNING : WINDOW_NIGHT}
+          alt=""
+          draggable={false}
+        />
+      </div>
+
       <div className="character-stage" aria-hidden="true">
         <img className="character" src={CHARACTER} alt="" draggable={false} />
         <img className="teeth-state" src={TEETH_STATES[teethState]} alt="" draggable={false} />

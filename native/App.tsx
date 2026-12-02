@@ -2104,6 +2104,115 @@ function CleanGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundN
   );
 }
 
+function MorningWindowScene({
+  windowState,
+  width,
+}: {
+  windowState: 0 | 1;
+  width: number;
+}) {
+  const cloudDrift = useRef(new Animated.Value(0)).current;
+  const morningOpacity = useRef(new Animated.Value(windowState === 0 ? 1 : 0)).current;
+  const nightOpacity = useRef(new Animated.Value(windowState === 1 ? 1 : 0)).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(cloudDrift, {
+          toValue: 1,
+          duration: 14000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(cloudDrift, {
+          toValue: 0,
+          duration: 14000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ]),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [cloudDrift]);
+
+  useEffect(() => {
+    const transition = Animated.parallel([
+      Animated.timing(morningOpacity, {
+        toValue: windowState === 0 ? 1 : 0,
+        duration: 1800,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      Animated.timing(nightOpacity, {
+        toValue: windowState === 1 ? 1 : 0,
+        duration: 1800,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    ]);
+    transition.start();
+    return () => transition.stop();
+  }, [morningOpacity, nightOpacity, windowState]);
+
+  const cloudTranslate = cloudDrift.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-width * 0.2, width * 0.2],
+  });
+  const height = width * (577 / 941);
+  const paneTop = height * 0.08;
+  const paneHeight = height * 0.83;
+  const panes = [
+    { left: width * 0.052, width: width * 0.424 },
+    { left: width * 0.525, width: width * 0.421 },
+  ];
+
+  const renderWindowLayer = (state: 0 | 1, opacity: Animated.Value) => (
+    <Animated.View
+      key={state}
+      pointerEvents="none"
+      style={[styles.morningWindow, { width, opacity }]}
+    >
+      <Art source={art.morning.windows[state]} fit="xMidYMid meet" style={styles.fill} />
+      {panes.map((pane, index) => (
+        <View
+          key={index}
+          style={[
+            styles.morningWindowPane,
+            { left: pane.left, top: paneTop, width: pane.width, height: paneHeight },
+          ]}
+        >
+          <Animated.View
+            style={[
+              styles.morningWindowCloudArt,
+              {
+                left: -pane.left,
+                top: -paneTop,
+                width,
+                height,
+                transform: [{ translateX: cloudTranslate }],
+              },
+            ]}
+          >
+            <Art
+              source={art.morning.windowClouds[state]}
+              fit="xMidYMid meet"
+              style={styles.fill}
+            />
+          </Animated.View>
+        </View>
+      ))}
+    </Animated.View>
+  );
+
+  return (
+    <>
+      {renderWindowLayer(0, morningOpacity)}
+      {renderWindowLayer(1, nightOpacity)}
+    </>
+  );
+}
+
 function MorningGame({
   onHome,
   sound,
@@ -2116,6 +2225,7 @@ function MorningGame({
   const { width, height } = useWindowDimensions();
   const [started, setStarted] = useState(false);
   const [cleaningProgress, setCleaningProgress] = useState(0);
+  const [windowState, setWindowState] = useState<0 | 1>(() => (Math.random() < 0.5 ? 0 : 1));
   const [brushVisible, setBrushVisible] = useState(false);
   const [isBrushing, setIsBrushing] = useState(false);
   const dimensions = useRef({ width: 1, height: 1 });
@@ -2132,6 +2242,7 @@ function MorningGame({
 
   useEffect(() => {
     if (!isFullyClean) return;
+    setWindowState((current) => (current === 0 ? 1 : 0));
     const resetTimer = setTimeout(() => {
       progressRef.current = 0;
       setCleaningProgress(0);
@@ -2154,10 +2265,10 @@ function MorningGame({
   const updateBrush = (x: number, y: number, shouldClean: boolean) => {
     brushPosition.setValue({ x, y });
     const { width, height } = dimensions.current;
-    const characterWidth = width < 700 ? width * 0.8 : Math.min(Math.max(width * 0.446, 430), 680);
+    const characterWidth = width * 0.38;
     const characterHeight = characterWidth * (1003.69 / 604);
     const characterLeft = (width - characterWidth) / 2;
-    const characterTop = height - characterHeight + characterHeight * 0.24;
+    const characterTop = height - characterHeight + characterHeight * 0.3;
     const target = {
       left: characterLeft + characterWidth * 0.11,
       right: characterLeft + characterWidth * 0.89,
@@ -2270,11 +2381,19 @@ function MorningGame({
   }
 
   const teethState = cleaningProgress >= 0.9 ? 3 : cleaningProgress >= 0.58 ? 2 : cleaningProgress >= 0.28 ? 1 : 0;
-  const characterWidth = gameSize.width < 700
-    ? gameSize.width * 0.8
-    : Math.min(Math.max(gameSize.width * 0.446, 430), 680);
+  const characterWidth = gameSize.width * 0.38;
   const characterHeight = characterWidth * (1003.69 / 604);
-  const brushWidth = Math.min(Math.max(width * 0.46, 300), 620);
+  const teethFrameWidth = characterWidth * 0.6445;
+  const teethFrameHeight = characterHeight * 0.111;
+  // Normalize the state SVGs' slightly different viewBoxes to the first state's frame.
+  const teethViewBoxCorrection = teethState === 0 ? 1 : 111 / 116.078;
+  const teethAlignmentOffset = teethState === 0 ? 0 : teethFrameHeight * (5.0781 / 116.078);
+  const teethStyle = {
+    width: teethFrameWidth * (teethState === 0 ? 1 : 389 / 389.371),
+    height: teethFrameHeight * teethViewBoxCorrection,
+    transform: [{ translateY: teethAlignmentOffset }],
+  };
+  const brushWidth = Math.min(Math.max(width * 0.32, 220), 430);
   const brushHeight = brushWidth * (190 / 804);
   const foamWidth = brushWidth * 0.54;
   const foamHeight = foamWidth * (330 / 620);
@@ -2298,6 +2417,7 @@ function MorningGame({
           <View key={`h-${index}`} style={[styles.morningGridHorizontal, { top: `${(index + 1) * 19.65}%`, height: tileGap }]} />
         ))}
       </View>
+      <MorningWindowScene windowState={windowState} width={gameSize.width * 0.4} />
       <View
         pointerEvents="none"
         style={[
@@ -2306,12 +2426,12 @@ function MorningGame({
             left: (dimensions.current.width - characterWidth) / 2,
             width: characterWidth,
             height: characterHeight,
-            transform: [{ translateY: characterHeight * 0.24 }],
+            transform: [{ translateY: characterHeight * 0.3 }],
           },
         ]}
       >
         <Art source={art.morning.character} style={styles.fill} />
-        <Art source={art.morning.teeth[teethState]} style={styles.morningTeeth} />
+        <Art source={art.morning.teeth[teethState]} style={[styles.morningTeeth, teethStyle]} />
         <Art source={art.morning.bodyLineV} style={styles.morningLineVertical} />
         <Art source={art.morning.bodyLineH} style={styles.morningLineHorizontal} />
       </View>
@@ -2399,6 +2519,8 @@ function GameRouter({
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
+  const { width } = useWindowDimensions();
+  const logoSize = Math.min(Math.max(width * 0.09, 88), 128);
   const [fontsLoaded] = useFonts({
     Nunito: require('./assets/fonts/nunito-latin-variable.ttf'),
   });
@@ -2442,6 +2564,26 @@ export default function App() {
               {screen !== 'home' && screen !== 'parents' && (
                 <ReturnHomeButton onHome={goHome} sound={sound} />
               )}
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.appLogo,
+                  { width: logoSize, height: logoSize, borderRadius: logoSize / 2 },
+                ]}
+              >
+                <Image
+                  source={require('./assets/logos/sac-brant.jpg')}
+                  resizeMode="contain"
+                  style={[
+                    styles.appLogoImage,
+                    {
+                      width: logoSize,
+                      height: logoSize,
+                      borderRadius: logoSize / 2,
+                    },
+                  ]}
+                />
+              </View>
             </>
           ) : (
             <View style={styles.loading}>
@@ -2457,6 +2599,18 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.paper },
   appContent: { flex: 1, overflow: 'hidden' },
+  appLogo: {
+    position: 'absolute',
+    zIndex: 40,
+    top: 16,
+    left: 16,
+    overflow: 'hidden',
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 8,
+  },
+  appLogoImage: { overflow: 'hidden' },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.paper },
   loadingText: { color: COLORS.red, fontSize: 28, fontWeight: '900' },
   artFrame: { position: 'absolute', overflow: 'visible' },
@@ -2830,6 +2984,9 @@ const styles = StyleSheet.create({
   morningGridBackground: { ...StyleSheet.absoluteFill, backgroundColor: '#d6dae4' },
   morningGridVertical: { position: 'absolute', top: 0, bottom: 0, backgroundColor: COLORS.paper, marginLeft: -4 },
   morningGridHorizontal: { position: 'absolute', left: 0, right: 0, backgroundColor: COLORS.paper, marginTop: -4 },
+  morningWindow: { position: 'absolute', top: '6.7%', left: '7.3%', aspectRatio: 941 / 577, overflow: 'hidden' },
+  morningWindowPane: { position: 'absolute', overflow: 'hidden' },
+  morningWindowCloudArt: { position: 'absolute' },
   morningCharacter: { position: 'absolute', bottom: 0 },
   morningTeeth: { position: 'absolute', top: '33.35%', left: '17.45%', width: '64.45%', height: '11.1%' },
   morningLineVertical: { position: 'absolute', top: '59.3%', left: '49.7%', width: '0.83%', height: '14.5%' },

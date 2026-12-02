@@ -213,6 +213,50 @@
     100% 19.65dvh;
 }
 
+.room-window {
+  position: absolute;
+  z-index: 0;
+  top: 6.5dvh;
+  left: 2.5%;
+  width: clamp(280px, 27vw, 430px);
+  aspect-ratio: 941 / 577;
+  overflow: hidden;
+  border-radius: 3px;
+  filter: drop-shadow(0 10px 12px rgba(79, 73, 59, 0.08));
+  pointer-events: none;
+}
+
+.room-window img {
+  display: block;
+  width: 108%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform: translateX(-4%);
+  animation: window-cloud-drift 14s ease-in-out infinite alternate;
+}
+
+.room-window-morning img {
+  animation-duration: 16s;
+}
+
+.room-window-night img {
+  animation-duration: 18s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes window-cloud-drift {
+  0% {
+    transform: translateX(-4%) translateY(0) scale(1.012);
+  }
+  50% {
+    transform: translateX(-1.5%) translateY(-0.35%) scale(1.012);
+  }
+  100% {
+    transform: translateX(0.5%) translateY(0) scale(1.012);
+  }
+}
+
 .character-stage {
   position: absolute;
   z-index: 1;
@@ -490,6 +534,12 @@
       100% 17dvh;
   }
 
+  .room-window {
+    top: 4dvh;
+    left: -7%;
+    width: 46vw;
+  }
+
   .character-stage {
     width: 80vw;
     min-width: 0;
@@ -510,7 +560,8 @@
   .opening-bubbles,
   .foam.is-active,
   .foam.is-active .bubble,
-  .tap-ring {
+  .tap-ring,
+  .room-window img {
     animation: none;
   }
 }
