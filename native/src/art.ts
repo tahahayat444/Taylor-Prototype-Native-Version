@@ -16,6 +16,11 @@ import SafetyIdle from '../assets/art/safety/scene-idle-clean.svg';
 import SafetySock from '../assets/art/safety/b24ef.svg';
 import SafetyHelmet from '../assets/art/safety/d34f7.svg';
 import SafetyApple from '../assets/art/safety/07960.svg';
+import SafetyBasketball from '../assets/art/safety/basketball.svg';
+import SafetyBookset from '../assets/art/safety/bookset.svg';
+import SafetyBowl from '../assets/art/safety/bowl.svg';
+import SafetyCookie from '../assets/art/safety/cookie.svg';
+import SafetyCookieFlat from '../assets/art/safety/cookie-flat.svg';
 import SafetyAppleBase from '../assets/art/safety/apple-equipped-base.svg';
 import SafetyAppleOn from '../assets/art/safety/acf1e.svg';
 import SafetyHelmetOn from '../assets/art/safety/f3e00.svg';
@@ -114,9 +119,18 @@ export const art = {
   },
   safety: {
     idle: SafetyIdle,
-    choices: [SafetySock, SafetyHelmet, SafetyApple],
+    choices: [
+      SafetySock,
+      SafetyHelmet,
+      SafetyApple,
+      SafetyBasketball,
+      SafetyBookset,
+      SafetyBowl,
+      SafetyCookie,
+    ],
     equipped: [SafetySockOn, SafetyHelmetOn, SafetyAppleBase],
     apple: SafetyAppleOn,
+    extrasOn: [SafetyBasketball, SafetyBookset, SafetyBowl, SafetyCookieFlat],
     startTurtle: [SafetyStartTurtleBase, SafetyStartTurtle],
     startHelmet: [SafetyStartHelmetBase, SafetyStartHelmet],
   },

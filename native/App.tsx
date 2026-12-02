@@ -19,7 +19,7 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import type { SvgProps } from 'react-native-svg';
+import { Path, Svg, type SvgProps } from 'react-native-svg';
 import { art, rasterArt } from './src/art';
 
 type GameId = 'safety' | 'stick' | 'dress' | 'clean' | 'morning';
@@ -269,6 +269,15 @@ function Wiggle({
 function aspectFrame(width: number, height: number, ratio: number) {
   const frameHeight = Math.min(height, width / ratio);
   return { width: frameHeight * ratio, height: frameHeight };
+}
+
+function shuffledIndices(length: number) {
+  const indices = Array.from({ length }, (_, index) => index);
+  for (let index = indices.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [indices[index], indices[swapIndex]] = [indices[swapIndex], indices[index]];
+  }
+  return indices;
 }
 
 function Pulse({
@@ -797,11 +806,13 @@ function SwipeSafetyChoice({
   label,
   source,
   style,
+  artScale = 1,
   onSelect,
 }: {
   label: string;
   source: SvgComponent;
   style: object;
+  artScale?: number;
   onSelect: () => void;
 }) {
   const dragOffset = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
@@ -836,9 +847,61 @@ function SwipeSafetyChoice({
         onPress={onSelect}
         style={styles.fill}
       >
-        <Art source={source} fit="xMidYMid meet" style={styles.fill} />
+        <Art
+          source={source}
+          fit="xMidYMid meet"
+          style={[styles.fill, { transform: [{ scale: artScale }] }]}
+        />
       </Pressable>
     </Animated.View>
+  );
+}
+
+function SwipeSafetyRemove({ label, onRemove }: { label: string; onRemove: () => void }) {
+  const responder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponderCapture: (_, gesture) =>
+          Math.hypot(gesture.dx, gesture.dy) > 8,
+        onPanResponderRelease: (_, gesture) => {
+          if (Math.hypot(gesture.dx, gesture.dy) > 24) onRemove();
+        },
+      }),
+    [onRemove],
+  );
+
+  return (
+    <Animated.View {...responder.panHandlers} style={styles.fill}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Remove the ${label}`}
+        accessibilityHint="Tap or swipe to remove it"
+        hitSlop={24}
+        onPress={onRemove}
+        style={styles.fill}
+      />
+    </Animated.View>
+  );
+}
+
+function SafetySadFace() {
+  return (
+    <View pointerEvents="none" style={styles.safetySadFace}>
+      <Svg width="100%" height="100%" viewBox="0 0 2783.92 2530.81" preserveAspectRatio="none">
+        <Path
+          d="M1155 1325C1155 1260 1238 1210 1343 1210C1448 1210 1531 1260 1531 1325C1531 1390 1448 1440 1343 1440C1238 1440 1155 1390 1155 1325Z"
+          fill="#85EB66"
+        />
+        <Path
+          d="M1219.47 1306.85C1272.95 1230 1397.82 1230 1469.5 1297.34"
+          fill="none"
+          stroke="#1C1C1C"
+          strokeWidth={7}
+          strokeLinecap="round"
+        />
+      </Svg>
+    </View>
   );
 }
 
@@ -859,12 +922,37 @@ function SafetyGame({ onHome, sound }: { onHome: () => void; sound: (name: Sound
   };
   const [started, setStarted] = useState(false);
   const [equipped, setEquipped] = useState<number | null>(null);
-  const labels = ['sock', 'helmet', 'apple'];
+  const labels = ['sock', 'helmet', 'apple', 'basketball', 'bookset', 'bowl', 'cookie'];
+  const [choiceOrder, setChoiceOrder] = useState(() => shuffledIndices(labels.length));
   const equippedArt = art.safety.equipped;
+  const equippedExtraStyles = [
+    styles.safetyBasketballOn,
+    styles.safetyBooksetOn,
+    styles.safetyBowlOn,
+    styles.safetyCookieOn,
+  ];
+  const choiceCurveStyles = [
+    styles.safetyChoiceCurveOuter,
+    styles.safetyChoiceCurveMiddle,
+    styles.safetyChoiceCurveInner,
+    styles.safetyChoiceCurveCenter,
+    styles.safetyChoiceCurveInner,
+    styles.safetyChoiceCurveMiddle,
+    styles.safetyChoiceCurveOuter,
+  ];
 
   if (!started) {
     return (
-      <StartScreen title="SAFETY CHECK" onHome={onHome} sound={sound} onStart={() => { sound('click'); setStarted(true); }}>
+      <StartScreen
+        title="SAFETY CHECK"
+        onHome={onHome}
+        sound={sound}
+        onStart={() => {
+          sound('click');
+          setChoiceOrder(shuffledIndices(labels.length));
+          setStarted(true);
+        }}
+      >
         <FloatingArt source={art.safety.startTurtle[0]} fit="xMidYMid meet" style={[styles.safetyTurtle, turtleStyle]} />
         <Art source={art.safety.startTurtle[1]} fit="xMidYMid meet" style={[styles.safetyTurtleOverlay, turtleStyle]} />
         <FloatingArt source={art.safety.startHelmet[0]} fit="xMidYMid meet" style={[styles.safetyHelmet, helmetStyle]} reverse />
@@ -883,38 +971,51 @@ function SafetyGame({ onHome, sound }: { onHome: () => void; sound: (name: Sound
       <SceneBackground pattern="game" />
       <View style={[styles.safetyGameFrame, frame]}>
         {equipped === null ? (
-          <View style={styles.safetyStage}>
+          <View style={[styles.safetyStage, styles.safetyIdleStage]}>
             <Art source={art.safety.idle} style={styles.safetySceneArt} />
-            {labels.map((label, index) => (
-              <Wiggle
-                key={label}
-                style={[
-                  styles.safetyChoice,
-                  index === 0 ? styles.safetySockChoice : index === 1 ? styles.safetyHelmetChoice : styles.safetyAppleChoice,
-                ]}
-              >
-                <SwipeSafetyChoice
-                  label={label}
-                  source={art.safety.choices[index]}
-                  style={styles.fill}
-                  onSelect={() => onChoice(index)}
-                />
-              </Wiggle>
-            ))}
+            <View style={styles.safetyChoiceRow}>
+              {choiceOrder.map((itemIndex, position) => (
+                <View
+                  key={labels[itemIndex]}
+                  style={[styles.safetyChoiceCell, choiceCurveStyles[position]]}
+                >
+                  <Wiggle style={styles.fill}>
+                    <SwipeSafetyChoice
+                      label={labels[itemIndex]}
+                      source={art.safety.choices[itemIndex]}
+                      style={styles.fill}
+                      artScale={itemIndex === 2 || itemIndex === 6 ? 0.8 : 1}
+                      onSelect={() => onChoice(itemIndex)}
+                    />
+                  </Wiggle>
+                </View>
+              ))}
+            </View>
           </View>
         ) : (
-          <View style={styles.safetyStage}>
-            <Art source={equippedArt[equipped]} style={styles.safetySceneArt} />
+          <View style={[styles.safetyStage, styles.safetyEquippedStage]}>
+            <Art
+              source={equipped < equippedArt.length ? equippedArt[equipped] : equippedArt[2]}
+              style={styles.safetySceneArt}
+            />
             {equipped === 2 && (
               <Art source={art.safety.apple} fit="xMidYMid meet" style={styles.safetyAppleOn} />
             )}
+            {equipped >= 3 && (
+              <Art
+                source={art.safety.extrasOn[equipped - 3]}
+                fit="xMidYMid meet"
+                style={[styles.safetyExtraOn, equippedExtraStyles[equipped - 3]]}
+              />
+            )}
+            {equipped !== 1 && <SafetySadFace />}
             <Pulse style={styles.safetyRemoveTarget}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Remove the ${labels[equipped]}`}
-                hitSlop={24}
-                onPress={() => { sound('click'); setEquipped(null); }}
-                style={styles.fill}
+              <SwipeSafetyRemove
+                label={labels[equipped]}
+                onRemove={() => {
+                  sound('click');
+                  setEquipped(null);
+                }}
               />
             </Pulse>
           </View>
@@ -2479,12 +2580,31 @@ const styles = StyleSheet.create({
   gameScreen: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   safetyGameFrame: { position: 'relative', overflow: 'hidden' },
   safetyStage: { position: 'absolute', width: '100%', height: '100%' },
+  safetyIdleStage: { transform: [{ translateY: 4 }] },
+  safetyEquippedStage: { top: '5.8%' },
   safetySceneArt: { position: 'absolute', left: 0, top: 0, width: '100%', height: '115.6%' },
-  safetyChoice: { position: 'absolute' },
-  safetySockChoice: { top: '23.5%', left: '6.5%', width: '23%', height: '24%' },
-  safetyHelmetChoice: { top: '2.7%', left: '36.7%', width: '25%', height: '31%' },
-  safetyAppleChoice: { top: '22%', right: '18.7%', width: '14%', height: '19%' },
+  safetyChoiceRow: {
+    position: 'absolute',
+    top: '5%',
+    left: '2%',
+    right: '2%',
+    height: '27%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  safetyChoiceCell: { width: '12.6%', height: '100%' },
+  safetyChoiceCurveOuter: { top: '35%' },
+  safetyChoiceCurveMiddle: { top: '20%' },
+  safetyChoiceCurveInner: { top: '7%' },
+  safetyChoiceCurveCenter: { top: '0%' },
   safetyAppleOn: { position: 'absolute', left: '41.1%', top: '3.8%', width: '18%', height: '25%' },
+  safetyExtraOn: { position: 'absolute' },
+  safetyBasketballOn: { left: '40%', top: '7%', width: '20%', height: '21%' },
+  safetyBooksetOn: { left: '33%', top: '12%', width: '34%', height: '16%' },
+  safetyBowlOn: { left: '35%', top: '17%', width: '30%', height: '15%' },
+  safetyCookieOn: { left: '38%', top: '20%', width: '24%', height: '9%' },
+  safetySadFace: { position: 'absolute', left: 0, top: 0, width: '100%', height: '115.6%' },
   safetyRemoveTarget: { position: 'absolute', left: '28%', top: '13%', width: '45%', height: '61%' },
   hint: {
     position: 'absolute',
