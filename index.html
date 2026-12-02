@@ -84,18 +84,52 @@
         outline-offset: 3px;
       }
 
+      #native-preview-link {
+        position: fixed;
+        z-index: 1;
+        left: max(1rem, env(safe-area-inset-left));
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        display: grid;
+        min-height: 3rem;
+        place-items: center;
+        padding: 0.6rem 1rem;
+        border: 2px solid #a70b0b;
+        border-radius: 0.8rem;
+        color: #a70b0b;
+        background: #fffef5;
+        font: 800 1rem/1 "Nunito", sans-serif;
+        text-decoration: none;
+      }
+
+      #native-preview-link:hover,
+      #native-preview-link:focus-visible {
+        color: #fffef5;
+        background: #a70b0b;
+      }
+
+      #native-preview-link:focus-visible {
+        outline: 3px solid #4ca2c7;
+        outline-offset: 3px;
+      }
+
       #home-button[hidden] {
+        display: none;
+      }
+
+      #native-preview-link[hidden] {
         display: none;
       }
     </style>
   </head>
   <body>
     <iframe id="game-frame" title="Taylor the Turtle Prototype game menu"></iframe>
+    <a id="native-preview-link" href="./apps/native/" target="_blank" rel="noopener">NATIVE APP PREVIEW</a>
     <button id="home-button" type="button" hidden>HOME</button>
     <div id="load-error" role="status" hidden></div>
     <script>
       const frame = document.getElementById("game-frame");
       const homeButton = document.getElementById("home-button");
+      const nativePreviewLink = document.getElementById("native-preview-link");
       const loadError = document.getElementById("load-error");
       const siteRoot = new URL("./", window.location.href);
       const games = {
@@ -206,6 +240,7 @@
 
       async function showMenu() {
         homeButton.hidden = true;
+        nativePreviewLink.hidden = false;
         try {
           const basePath = await getAppsBasePath();
           frame.src = new URL(`${basePath}opening/`, siteRoot).href;
@@ -239,6 +274,7 @@
         const game = games[message.gameId];
         try {
           const basePath = await getAppsBasePath();
+          nativePreviewLink.hidden = true;
           frame.src = new URL(`${basePath}${game.slug}/`, siteRoot).href;
           frame.title = `${game.name} game`;
           frame.hidden = false;

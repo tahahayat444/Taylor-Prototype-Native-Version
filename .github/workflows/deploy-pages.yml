@@ -26,6 +26,7 @@ jobs:
         with:
           node-version: 22
       - uses: actions/configure-pages@v5
+        id: pages
       - name: Build all game apps
         run: |
           mkdir -p dist/apps dist/fonts
@@ -50,6 +51,14 @@ jobs:
 
           cp fonts/nunito-latin-variable.woff2 fonts/OFL.txt dist/fonts/
           cp index.html dist/index.html
+          touch dist/.nojekyll
+      - name: Build native web preview
+        working-directory: native
+        env:
+          EXPO_BASE_URL: ${{ steps.pages.outputs.base_path }}/apps/native
+        run: |
+          npm ci
+          npx expo export --platform web --output-dir ../dist/apps/native
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
