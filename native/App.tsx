@@ -37,9 +37,6 @@ const COLORS = {
 };
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
-const ABOUT_COPY =
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.';
-
 const GAME_INFO: Array<{ id: GameId; label: string }> = [
   { id: 'safety', label: 'SAFETY CHECK' },
   { id: 'stick', label: 'STICK AND FIX' },
@@ -47,6 +44,17 @@ const GAME_INFO: Array<{ id: GameId; label: string }> = [
   { id: 'clean', label: 'CLEAN UP' },
   { id: 'morning', label: 'MORNING CLEANSE' },
 ];
+
+const ABOUT_APP_COPY =
+  'Taylor the Turtle is a collection of playful, hands-on games. Children can explore safety, caring for Taylor, getting dressed, tidying up, and daily routines through simple touch interactions.';
+
+const GAME_DESCRIPTIONS: Record<GameId, string> = {
+  safety: 'Choose a safety item for Taylor and see how it fits.',
+  stick: 'Help Taylor ride along the sidewalk, then place bandages after a tumble.',
+  dress: 'Explore clothing and colors by dressing Taylor in different outfits.',
+  clean: 'Tap or drag toys and supplies into the basket to tidy the room.',
+  morning: "Use the toothbrush to brush Taylor's teeth and clear away the foam.",
+};
 
 function Art({
   source: Source,
@@ -595,71 +603,166 @@ function HomeScreen({
   );
 }
 
+function ParentGameIllustration({ gameId }: { gameId: GameId }) {
+  if (gameId === 'safety') {
+    return (
+      <>
+        <Art source={art.menu.safety[0]} fit="xMidYMid meet" style={[styles.parentCardArt, styles.parentSafetyArt]} />
+        <Art source={art.menu.safety[1]} fit="xMidYMid meet" style={[styles.parentCardArt, styles.parentSafetyArt]} />
+      </>
+    );
+  }
+  if (gameId === 'stick') {
+    return <Art source={art.menu.stick} fit="xMidYMid meet" style={[styles.parentCardArt, styles.parentStickArt]} />;
+  }
+  if (gameId === 'dress') {
+    return (
+      <>
+        <Art source={art.menu.dress[0]} fit="xMidYMid meet" style={[styles.parentCardArt, styles.parentDressTurtleArt]} />
+        <Art source={art.menu.dress[1]} fit="xMidYMid meet" style={[styles.parentCardArt, styles.parentDressShirtArt]} />
+      </>
+    );
+  }
+  if (gameId === 'clean') {
+    return (
+      <>
+        <Art source={art.menu.clean[0]} fit="xMidYMid meet" style={[styles.parentCardArt, styles.parentCleanBookArt]} />
+        <Art source={art.menu.clean[1]} fit="xMidYMid meet" style={[styles.parentCardArt, styles.parentCleanPencilArt]} />
+      </>
+    );
+  }
+  return (
+    <>
+      <Image source={rasterArt.openingBrush} resizeMode="contain" style={[styles.parentCardArt, styles.parentMorningBrushArt]} />
+      <Art source={art.menu.morningBrush} fit="xMidYMid meet" style={[styles.parentCardArt, styles.parentMorningBubblesArt]} />
+    </>
+  );
+}
+
+function ParentGameCard({
+  game,
+  width,
+  onPress,
+}: {
+  game: (typeof GAME_INFO)[number];
+  width: number;
+  onPress?: () => void;
+}) {
+  const contents = (
+    <>
+      <ParentGameIllustration gameId={game.id} />
+      <Label style={styles.parentCardLabel}>{game.label}</Label>
+    </>
+  );
+  if (!onPress) return <View style={[styles.parentGameCard, { width }]}>{contents}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Learn about ${game.label}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.parentGameCard, { width }, pressed && styles.cardPressed]}
+    >
+      {contents}
+    </Pressable>
+  );
+}
+
+function ParentsHomeButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Home"
+      onPress={onPress}
+      style={styles.parentsHomeButton}
+    >
+      <Art source={art.menu.home} fit="xMidYMid meet" style={styles.parentsHomeIcon} />
+      <Label style={styles.parentsHomeLabel}>HOME</Label>
+    </Pressable>
+  );
+}
+
+function ParentsBackButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Back to games"
+      onPress={onPress}
+      style={({ pressed }) => [styles.parentsBackButton, pressed && styles.buttonPressed]}
+    >
+      <Art source={art.menu.back} fit="xMidYMid meet" style={styles.parentsBackIcon} />
+      <Label style={styles.parentsBackLabel}>BACK</Label>
+    </Pressable>
+  );
+}
+
 function ParentsScreen({
   onHome,
-  onSelectGame,
   sound,
 }: {
   onHome: () => void;
-  onSelectGame: (id: GameId) => void;
   sound: (name: SoundName) => void;
 }) {
   const [selected, setSelected] = useState<GameId | null>(null);
   const details = GAME_INFO.find((game) => game.id === selected);
+  const { width } = useWindowDimensions();
+  const pagePadding = Math.min(Math.max(width * 0.07, 24), 96);
+  const cardWidth = Math.min(Math.max((width - pagePadding * 2 - 48) / 3, 210), 390);
+  const copyFontSize = Math.min(Math.max(width * 0.022, 18), 34);
+  const headingFontSize = Math.min(Math.max(width * 0.028, 20), 38);
 
   return (
     <View style={styles.parentsScreen}>
-      <SceneBackground />
-      <View style={styles.pageHeader}>
-        <Label style={styles.pageTitle}>FOR PARENTS</Label>
-        <HeaderButton
-          label="Home"
-          onPress={() => {
-            sound('click');
-            onHome();
-          }}
-        />
-      </View>
-      <ScrollView contentContainerStyle={styles.parentsContent}>
-        <Label style={styles.sectionTitle}>ABOUT THE APP</Label>
-        <Label style={styles.bodyCopy}>{ABOUT_COPY}</Label>
-        <Label style={styles.sectionTitle}>LEARN ABOUT A GAME</Label>
-        <View style={styles.parentsGameGrid}>
-          {GAME_INFO.map((game) => (
-            <Pressable
-              accessibilityRole="button"
-              key={game.id}
-              onPress={() => {
-                sound('click');
-                setSelected(game.id);
-              }}
-              style={styles.parentGameCard}
-            >
-              <Label style={styles.parentGameLabel}>{game.label}</Label>
-            </Pressable>
-          ))}
+      <ScrollView contentContainerStyle={[styles.parentsContent, { paddingHorizontal: pagePadding }]}>
+        <View style={styles.parentsHeader}>
+          <Label style={styles.pageTitle}>FOR PARENTS</Label>
+          <ParentsHomeButton
+            onPress={() => {
+              sound('click');
+              onHome();
+            }}
+          />
         </View>
-        {details && (
-          <View style={styles.gameDetails}>
-            <Label style={styles.sectionTitle}>{details.label}</Label>
-            <Label style={styles.bodyCopy}>{ABOUT_COPY}</Label>
-            <PrimaryButton
-              label={`Play ${details.label}`}
-              onPress={() => {
-                sound('click');
-                onSelectGame(details.id);
-              }}
-              style={styles.detailsButton}
-            />
-            <HeaderButton
-              label="Back to games"
-              onPress={() => {
-                sound('click');
-                setSelected(null);
-              }}
-            />
-          </View>
-        )}
+        <View style={styles.parentsIntro}>
+          <Label style={styles.parentsAboutTitle}>ABOUT THE APP</Label>
+          <Label style={[styles.parentsBodyCopy, { fontSize: copyFontSize, lineHeight: copyFontSize * 1.25 }]}>
+            {ABOUT_APP_COPY}
+          </Label>
+        </View>
+        <View style={styles.parentsGameInfo}>
+          <Label style={[styles.parentsGameHeading, { fontSize: headingFontSize, lineHeight: headingFontSize * 1.2 }]}>
+            TAP ON A GAME TO LEARN HOW TO INCORPORATE ITS TEACHINGS
+          </Label>
+          {!details ? (
+            <View style={styles.parentsGameGrid}>
+              {GAME_INFO.map((game) => (
+                <ParentGameCard
+                  key={game.id}
+                  game={game}
+                  width={cardWidth}
+                  onPress={() => {
+                    sound('click');
+                    setSelected(game.id);
+                  }}
+                />
+              ))}
+            </View>
+          ) : (
+            <View style={styles.parentsGameDetail}>
+              <View style={[styles.parentsDetailLeft, { width: cardWidth }]}>
+                <ParentGameCard game={details} width={cardWidth} />
+                <ParentsBackButton
+                  onPress={() => {
+                    sound('click');
+                    setSelected(null);
+                  }}
+                />
+              </View>
+              <Label style={[styles.parentsDetailCopy, { fontSize: copyFontSize, lineHeight: copyFontSize * 1.25 }]}>
+                {GAME_DESCRIPTIONS[details.id]}
+              </Label>
+            </View>
+          )}
+        </View>
       </ScrollView>
     </View>
   );
@@ -845,8 +948,15 @@ function isArmPosition(x: number, y: number) {
   const sceneY = (y / 100) * 2866;
   const inPalm =
     ((sceneX - 2190.28) / 226.03) ** 2 + ((sceneY - 1689.02) / 269.05) ** 2 <= 1;
-  const inForearm = sceneX >= 2058.1 && sceneX <= 2328.714 && sceneY >= 1886.11;
+  const inForearm =
+    sceneX >= 2058.1 && sceneX <= 2328.714 && sceneY >= 1856 && sceneY <= 2834;
   return inPalm || inForearm;
+}
+
+function isInjuryPosition(x: number, y: number) {
+  const sceneX = (x / 100) * 3724;
+  const sceneY = (y / 100) * 2866;
+  return ((sceneX - 2218.2) / 80) ** 2 + ((sceneY - 2205.8) / 180) ** 2 <= 1;
 }
 
 function getRiderFinishProgress(stageWidth: number, riderWidth: number, rideProgress: number, dragOffset: number) {
@@ -1002,7 +1112,7 @@ function StickGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundN
       Math.min(100, ((pageY - treatmentStageOrigin.current.y) / Math.max(stageSize.height, 1)) * 100),
     );
     const id = bandages.length;
-    sound(x >= 58.34 && x <= 61.03 && y >= 72.69 && y <= 81.26 ? 'yay' : 'click');
+    sound(isInjuryPosition(x, y) ? 'yay' : isArmPosition(x, y) ? 'click' : 'incorrect');
     setBandages((current) => [
       ...current,
       { id, x, y, size: isArmPosition(x, y) ? 5.2 : 3.2, rotation: ((id * 37) % 50) - 25 },
@@ -1205,6 +1315,7 @@ function StickGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundN
             style={[styles.treatmentStage, aspectFrame(width, height, 3724 / 2866)]}
           >
             <Art source={art.stick.treatment} style={styles.fill} />
+            <Art source={art.stick.injuredTaylor} style={styles.injuredTaylor} />
             {bandages.length === 0 && (
               <Label
                 style={[
@@ -2176,7 +2287,7 @@ function GameRouter({
     return <HomeScreen sound={sound} onSelect={onSelect} onParents={onParents} />;
   }
   if (screen === 'parents') {
-    return <ParentsScreen sound={sound} onHome={onHome} onSelectGame={onSelect} />;
+    return <ParentsScreen sound={sound} onHome={onHome} />;
   }
   if (screen === 'safety') return <SafetyGame onHome={onHome} sound={sound} />;
   if (screen === 'stick') return <StickGame onHome={onHome} sound={sound} />;
@@ -2464,6 +2575,7 @@ const styles = StyleSheet.create({
   treatmentLeftGutter: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#439a1a' },
   treatmentRightGutter: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#acacac' },
   treatmentStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#439a1a' },
+  injuredTaylor: { position: 'absolute', left: '51.27%', top: '47.79%', width: '16.48%', height: '52.2%' },
   tapBandagePrompt: {
     position: 'absolute',
     zIndex: 7,
@@ -2543,17 +2655,57 @@ const styles = StyleSheet.create({
   phone: { position: 'absolute', zIndex: 4, top: '66.5%', left: '56.7%', width: '5.2%', height: '11.4%', transform: [{ rotate: '-10deg' }] },
   cleanOpeningTurtle: { position: 'absolute' },
   cleanOpeningPens: { position: 'absolute' },
-  parentsScreen: { flex: 1, overflow: 'hidden', paddingHorizontal: 34, paddingTop: 12 },
-  pageHeader: { height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pageTitle: { fontSize: 27, letterSpacing: 1 },
-  parentsContent: { paddingBottom: 28 },
-  sectionTitle: { marginTop: 16, marginBottom: 8, color: COLORS.red, fontSize: 24 },
-  bodyCopy: { maxWidth: 1100, color: COLORS.ink, fontSize: 18, lineHeight: 26, fontWeight: '600' },
-  parentsGameGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
-  parentGameCard: { width: '19%', minHeight: 64, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: COLORS.red, borderRadius: 16, backgroundColor: COLORS.cream },
-  parentGameLabel: { fontSize: 16, textAlign: 'center' },
-  gameDetails: { marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 18 },
-  detailsButton: { minWidth: 150, minHeight: 48 },
+  parentsScreen: { flex: 1, overflow: 'hidden', backgroundColor: COLORS.paper },
+  parentsContent: { paddingTop: 36, paddingBottom: 80 },
+  parentsHeader: { minHeight: 74, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  pageTitle: { paddingTop: 8, fontSize: 32, letterSpacing: 1 },
+  parentsHomeButton: { width: 76, alignItems: 'center', justifyContent: 'flex-start' },
+  parentsHomeIcon: { position: 'relative', width: 50, height: 54 },
+  parentsHomeLabel: { marginTop: 3, fontSize: 17, letterSpacing: 0.6 },
+  parentsIntro: { marginTop: 44 },
+  parentsAboutTitle: { marginBottom: 14, fontSize: 48, letterSpacing: 1.2 },
+  parentsBodyCopy: { maxWidth: 1400, color: COLORS.ink, fontSize: 23, letterSpacing: 0.3, fontWeight: '600' },
+  parentsGameInfo: { marginTop: 72 },
+  parentsGameHeading: { marginBottom: 26, fontSize: 30, letterSpacing: 0.7 },
+  parentsGameGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 24 },
+  parentGameCard: {
+    position: 'relative',
+    aspectRatio: 1.6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'visible',
+    borderWidth: 4,
+    borderColor: COLORS.red,
+    borderRadius: 58,
+    backgroundColor: COLORS.paper,
+    transform: [{ rotate: '3deg' }],
+  },
+  parentCardArt: { position: 'absolute', top: '18%', left: '8%', width: '45%', height: '62%' },
+  parentSafetyArt: {},
+  parentStickArt: { transform: [{ rotate: '-8deg' }] },
+  parentDressTurtleArt: {},
+  parentDressShirtArt: {},
+  parentCleanBookArt: { transform: [{ rotate: '-46deg' }] },
+  parentCleanPencilArt: { transform: [{ rotate: '134deg' }, { scaleY: -1 }] },
+  parentMorningBrushArt: { top: '24%', left: '8%', height: '55%', transform: [{ rotate: '-14deg' }] },
+  parentMorningBubblesArt: { top: '-10%', left: '35%', width: '55%', height: '65%' },
+  parentCardLabel: {
+    position: 'absolute',
+    right: '5%',
+    bottom: '35%',
+    left: '55%',
+    color: COLORS.red,
+    fontSize: 20,
+    lineHeight: 20,
+    textAlign: 'center',
+    letterSpacing: 0.5,
+  },
+  parentsGameDetail: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 54, marginTop: 36 },
+  parentsDetailLeft: { alignItems: 'flex-start' },
+  parentsBackButton: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, marginLeft: 20 },
+  parentsBackIcon: { position: 'relative', width: 42, height: 46, transform: [{ rotate: '-90deg' }] },
+  parentsBackLabel: { fontSize: 25, letterSpacing: 0.8 },
+  parentsDetailCopy: { flex: 1, maxWidth: 1100, color: COLORS.ink, letterSpacing: 0.3, fontWeight: '600' },
   morningGame: { flex: 1, overflow: 'hidden', backgroundColor: '#d6dae4' },
   morningGridBackground: { ...StyleSheet.absoluteFill, backgroundColor: '#d6dae4' },
   morningGridVertical: { position: 'absolute', top: 0, bottom: 0, backgroundColor: COLORS.paper, marginLeft: -4 },

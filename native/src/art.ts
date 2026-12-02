@@ -39,6 +39,7 @@ import StickInjuryArm from '../assets/art/stick/1fc44.svg';
 import StickInjuryWrap from '../assets/art/stick/b5626.svg';
 import StickBandage from '../assets/art/stick/5e9fd.svg';
 import StickTreatment from '../assets/art/stick/treatment-scene.svg';
+import StickInjuredTaylor from '../assets/art/stick/taylor-arm-injured.svg';
 
 import DressOpeningShadow from '../assets/art/dress/opening/0e828.svg';
 import DressOpeningTurtle from '../assets/art/dress/opening/a1809.svg';
@@ -133,6 +134,7 @@ export const art = {
     injuryWrap: StickInjuryWrap,
     bandage: StickBandage,
     treatment: StickTreatment,
+    injuredTaylor: StickInjuredTaylor,
   },
   dress: {
     openingShadow: DressOpeningShadow,

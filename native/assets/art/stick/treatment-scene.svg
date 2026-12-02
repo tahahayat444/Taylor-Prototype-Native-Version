@@ -19,15 +19,4 @@
 <path d="M2372.35 1733.48H3578.68" stroke-width="35.9776" stroke-linecap="round" stroke="#929292"/>
 <path d="M2367.6 948.331H3573.94" stroke-width="35.9776" stroke-linecap="round" stroke="#929292"/>
 <path d="M2367.6 2483.21H3573.94" stroke-width="35.9776" stroke-linecap="round" stroke="#929292"/>
-<rect x="2058.1" y="1886.11" width="270.614" height="979.215" rx="23.4636" fill="#85EB66"/>
-<ellipse cx="2222.35" cy="2206" rx="50.0557" ry="122.793" fill="url(#paint0_radial_283_93)"/>
-<path d="M2416.31 1719.89C2416.31 1851.43 2315.12 1958.07 2190.28 1958.07C2065.45 1958.07 1964.25 1851.43 1964.25 1719.89C1964.25 1588.35 2035.57 1419.97 2190.28 1419.97C2345 1419.97 2416.31 1588.35 2416.31 1719.89Z" fill="#85EB66"/>
-<path d="M2037.77 1770.36C2055.28 1732.9 2087.32 1668.74 2134.94 1703.12C2182.57 1737.49 2180.76 1656.29 2189.22 1634.53C2212.04 1575.85 2283.77 1633.36 2345.92 1726.74" stroke-width="28.1563" stroke-linecap="round" stroke="#71D353"/>
-<path d="M2100.34 2367.9C2146.34 2380.88 2247.65 2399.06 2284.92 2367.9" stroke-width="28.1563" stroke-linecap="round" stroke="#71D353"/>
-<defs>
-<radialGradient id="paint0_radial_283_93" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(2222.35 2206) rotate(90) scale(122.793 50.0557)">
-<stop offset="0.134615" stop-color="#FF5D3E"/>
-<stop offset="1" stop-color="#85EB66"/>
-</radialGradient>
-</defs>
 </svg>
