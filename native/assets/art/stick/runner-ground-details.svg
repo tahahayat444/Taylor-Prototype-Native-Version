@@ -1,0 +1,15 @@
+<svg width="7189" height="5403" viewBox="0 0 7189 5403" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<clipPath id="sidewalk-clip">
+<rect x="727.727" y="-10000" width="6461.273" height="30000"/>
+</clipPath>
+<g id="sidewalk-details" clip-path="url(#sidewalk-clip)">
+<path d="M790.094 3503.06H6555.07" stroke-width="54.1398" stroke-linecap="round" stroke="#929292"/>
+</g>
+</defs>
+<use xlink:href="#sidewalk-details" transform="translate(0 -1878)"/>
+<use xlink:href="#sidewalk-details" transform="translate(0 -939)"/>
+<use xlink:href="#sidewalk-details"/>
+<use xlink:href="#sidewalk-details" transform="translate(0 939)"/>
+<use xlink:href="#sidewalk-details" transform="translate(0 1878)"/>
+</svg>

@@ -17,6 +17,9 @@ import {
   useWindowDimensions,
   type GestureResponderEvent,
   type LayoutChangeEvent,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Path, Svg, type SvgProps } from 'react-native-svg';
@@ -36,6 +39,7 @@ const COLORS = {
   blue: '#4ca2c7',
 };
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const GAME_INFO: Array<{ id: GameId; label: string }> = [
   { id: 'safety', label: 'SAFETY CHECK' },
@@ -63,7 +67,7 @@ function Art({
 }: {
   source: SvgComponent;
   style?: object;
-  fit?: 'none' | 'xMidYMid meet';
+  fit?: 'none' | 'xMidYMid meet' | 'xMidYMid slice' | 'xMidYMax slice';
 }) {
   return (
     <View pointerEvents="none" style={[styles.artFrame, style]}>
@@ -88,6 +92,43 @@ function Label({
   );
 }
 
+function useButtonWiggle(active = true) {
+  const wiggle = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!active) return;
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(wiggle, {
+          toValue: 1,
+          duration: 650,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(wiggle, {
+          toValue: -1,
+          duration: 1300,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(wiggle, {
+          toValue: 0,
+          duration: 650,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ]),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [active, wiggle]);
+
+  return wiggle.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: ['-1.2deg', '0deg', '1.2deg'],
+  });
+}
+
 function PrimaryButton({
   label,
   text = label,
@@ -98,19 +139,33 @@ function PrimaryButton({
   label: string;
   text?: string;
   onPress: () => void;
-  style?: object;
-  textStyle?: object;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 }) {
+  const wiggle = useButtonWiggle();
+
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={8}
       onPress={onPress}
-      style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed, style]}
+      style={({ pressed }) => {
+        const buttonStyle: ViewStyle =
+          StyleSheet.flatten([styles.primaryButton, style]) ?? styles.primaryButton;
+        const transforms = Array.isArray(buttonStyle.transform) ? buttonStyle.transform : [];
+        return {
+          ...buttonStyle,
+          transform: [
+            ...transforms,
+            ...(pressed ? [{ scale: 0.97 }] : []),
+            { rotate: wiggle },
+          ],
+        };
+      }}
     >
       <Label style={[styles.primaryButtonText, textStyle]}>{text}</Label>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -1042,8 +1097,6 @@ function SafetyGame({ onHome, sound }: { onHome: () => void; sound: (name: Sound
   );
 }
 
-const TOTAL_RIDE_TAPS = 12;
-
 function isArmPosition(x: number, y: number) {
   const sceneX = (x / 100) * 3724;
   const sceneY = (y / 100) * 2866;
@@ -1060,149 +1113,207 @@ function isInjuryPosition(x: number, y: number) {
   return ((sceneX - 2218.2) / 80) ** 2 + ((sceneY - 2205.8) / 180) ** 2 <= 1;
 }
 
-function getRiderFinishProgress(stageWidth: number, riderWidth: number, rideProgress: number, dragOffset: number) {
-  const start = stageWidth * 0.07;
-  const finish = stageWidth - riderWidth / 2;
-  const current = start + stageWidth * 0.69 * rideProgress + dragOffset;
-  return Math.max(0, Math.min(1, (current - start) / Math.max(finish - start, 1)));
-}
-
 type PlacedBandage = { id: number; x: number; y: number; size: number; rotation: number };
 
-function StickGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundName) => void }) {
+const RUNNER_GROUND_SCROLL_DURATION_MS = 4500;
+const RUNNER_GROUND_TILE_HEIGHT = 939;
+const RUNNER_HORIZON_Y = 2923.6;
+const RUNNER_MAX_CONE_WIDTH_RATIO = 0.15;
+const TOTAL_BANDAGES = 5;
+
+function StickGame({ sound }: { sound: (name: SoundName) => void }) {
   const { width, height } = useWindowDimensions();
   const [started, setStarted] = useState(false);
-  const [taps, setTaps] = useState(0);
   const [fallen, setFallen] = useState(false);
   const [treatment, setTreatment] = useState(false);
   const [bandages, setBandages] = useState<PlacedBandage[]>([]);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const obstacleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const obstacleAnimation = useRef<Animated.CompositeAnimation | null>(null);
   const treatmentStageRef = useRef<React.ElementRef<typeof View>>(null);
   const treatmentStageOrigin = useRef({ x: 0, y: 0 });
   const [stageSize, setStageSize] = useState({ width: 1, height: 1 });
-  const riderDragOffset = useRef(new Animated.Value(0)).current;
-  const finishProgress = useRef(new Animated.Value(0)).current;
-  const riderManualOffset = useRef(0);
-  const riderDragStart = useRef(0);
-  const riderReachedEdge = useRef(false);
-  const riderWidth = Math.min(height * 0.255, width * 0.2);
-  const riderHeight = riderWidth * (taps % 2 === 0 ? 579 / 426.506 : 584.187 / 433);
-  const progress = Math.min(taps / TOTAL_RIDE_TAPS, 1);
+  const [runnerStageSize, setRunnerStageSize] = useState({ width: 1, height: 1 });
+  const [runnerLane, setRunnerLane] = useState(1);
+  const runnerLaneRef = useRef(1);
+  const runnerActiveRef = useRef(false);
+  const setLaneRef = useRef(setRunnerLane);
+  const soundRef = useRef(sound);
+  const laneTransition = useRef(new Animated.Value(1)).current;
+  const coneProgress = useRef(new Animated.Value(0)).current;
+  const [cone, setCone] = useState<{ id: number; lane: number } | null>(null);
+  const nextConeId = useRef(0);
+  const [round, setRound] = useState(0);
+  const groundScroll = useRef(new Animated.Value(0)).current;
+  const startRideWiggle = useButtonWiggle(!started);
+  const bandageButtonWiggle = useButtonWiggle(fallen && !treatment);
+  const runnerWidth = runnerStageSize.width > 1 ? runnerStageSize.width : width;
+  const runnerHeight = runnerStageSize.height > 1 ? runnerStageSize.height : height;
+  const runnerLanePositions = [0.252, 0.544, 0.836];
+  const playerWidth = runnerWidth * 0.3;
+  const playerHeight = playerWidth * (1564 / 1919);
+  const backgroundScale = Math.max(runnerWidth / 7189, runnerHeight / 5403);
+  const backgroundOffsetY = (runnerHeight - 5403 * backgroundScale) / 2;
+  const horizonY = Math.max(0, RUNNER_HORIZON_Y * backgroundScale + backgroundOffsetY);
+  const coneAspectRatio = 680 / 663;
+  const minimumConeWidth = runnerWidth * 0.045;
+  const maximumConeWidth = runnerWidth * RUNNER_MAX_CONE_WIDTH_RATIO;
+  const maximumConeHeight = maximumConeWidth * coneAspectRatio;
+  const playerTop = runnerHeight - playerHeight;
+  const coneProgressPerGroundTile = RUNNER_GROUND_TILE_HEIGHT * backgroundScale;
+  const coneContactProgress = Math.max(
+    0.1,
+    (playerTop + maximumConeHeight - horizonY) / coneProgressPerGroundTile,
+  );
+  const coneExitProgress = Math.max(
+    coneContactProgress + 0.1,
+    (runnerHeight + maximumConeHeight - horizonY) / coneProgressPerGroundTile,
+  );
+
+  runnerActiveRef.current = started && !fallen && !treatment;
+  setLaneRef.current = setRunnerLane;
+  soundRef.current = sound;
 
   useEffect(() => () => {
     if (resetTimer.current) clearTimeout(resetTimer.current);
+    if (obstacleTimer.current) clearTimeout(obstacleTimer.current);
+    obstacleAnimation.current?.stop();
   }, []);
 
   useEffect(() => {
-    if (bandages.length !== 10 || !treatment) return;
+    if (bandages.length !== TOTAL_BANDAGES || !treatment) return;
     resetTimer.current = setTimeout(() => {
       setBandages([]);
-      setTaps(0);
       setFallen(false);
       setTreatment(false);
-      setStarted(false);
-      riderManualOffset.current = 0;
-      riderDragOffset.setValue(0);
-      finishProgress.setValue(0);
+      setStarted(true);
+      setRunnerLane(1);
+      runnerLaneRef.current = 1;
+      setCone(null);
+      coneProgress.setValue(0);
+      setRound((current) => current + 1);
     }, 650);
     return () => {
       if (resetTimer.current) clearTimeout(resetTimer.current);
     };
-  }, [bandages.length, treatment]);
+  }, [bandages.length, coneProgress, treatment]);
 
-  const finishRide = () => {
-    setTaps(TOTAL_RIDE_TAPS);
-    setFallen(true);
-    sound('click');
-  };
-  const ride = () => {
-    if (!started || fallen || treatment) return;
-    const next = taps + 1;
-    setTaps(next);
-    if (next >= TOTAL_RIDE_TAPS) {
-      finishRide();
-    } else {
-      sound('click');
-    }
-  };
+  const spawnObstacle = useCallback(() => {
+    if (!runnerActiveRef.current) return;
+    const obstacle = { id: nextConeId.current++, lane: Math.floor(Math.random() * 3) };
+    setCone(obstacle);
+    coneProgress.setValue(0);
+    const animation = Animated.timing(coneProgress, {
+      toValue: coneContactProgress,
+      duration: coneContactProgress * RUNNER_GROUND_SCROLL_DURATION_MS,
+      easing: Easing.linear,
+      useNativeDriver: false,
+    });
+    obstacleAnimation.current = animation;
+    animation.start(({ finished }) => {
+      if (!finished || !runnerActiveRef.current) return;
+      if (runnerLaneRef.current === obstacle.lane) {
+        setFallen(true);
+        soundRef.current('incorrect');
+        return;
+      }
+
+      const passAnimation = Animated.timing(coneProgress, {
+        toValue: coneExitProgress,
+        duration: (coneExitProgress - coneContactProgress) * RUNNER_GROUND_SCROLL_DURATION_MS,
+        easing: Easing.linear,
+        useNativeDriver: false,
+      });
+      obstacleAnimation.current = passAnimation;
+      passAnimation.start(({ finished: passed }) => {
+        if (!passed || !runnerActiveRef.current) return;
+        setCone(null);
+        obstacleTimer.current = setTimeout(spawnObstacle, 1000 + Math.random() * 1100);
+      });
+    });
+  }, [coneContactProgress, coneExitProgress, coneProgress]);
+
   useEffect(() => {
-    if (!fallen || treatment) return;
-    const timer = setTimeout(() => {
-      setBandages([]);
-      setTreatment(true);
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, [fallen, treatment]);
+    if (!started || fallen || treatment) return;
+    obstacleTimer.current = setTimeout(spawnObstacle, 700);
+    return () => {
+      if (obstacleTimer.current) clearTimeout(obstacleTimer.current);
+      obstacleAnimation.current?.stop();
+    };
+  }, [fallen, round, spawnObstacle, started, treatment]);
 
-  const riderSwipe = useMemo(
+  useEffect(() => {
+    Animated.spring(laneTransition, {
+      toValue: runnerLane,
+      stiffness: 190,
+      damping: 22,
+      mass: 0.8,
+      useNativeDriver: false,
+    }).start();
+  }, [laneTransition, runnerLane, runnerStageSize.width]);
+
+  useEffect(() => {
+    if (!started || fallen || treatment) {
+      groundScroll.setValue(0);
+      return;
+    }
+
+    let active = true;
+    let scroll: Animated.CompositeAnimation;
+    const startScroll = () => {
+      if (!active) return;
+      groundScroll.setValue(0);
+      scroll = Animated.timing(groundScroll, {
+        toValue: 1,
+        duration: RUNNER_GROUND_SCROLL_DURATION_MS,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      });
+      scroll.start(({ finished }) => {
+        if (finished && active) startScroll();
+      });
+    };
+    startScroll();
+    return () => {
+      active = false;
+      scroll.stop();
+    };
+  }, [fallen, groundScroll, started, treatment]);
+
+  const runnerControls = useMemo(
     () =>
       PanResponder.create({
-        onStartShouldSetPanResponder: () => false,
-        onMoveShouldSetPanResponderCapture: (_, gesture) =>
-          Math.abs(gesture.dx) > 8 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
-        onPanResponderGrant: () => {
-          riderDragStart.current = riderManualOffset.current;
-          riderReachedEdge.current = false;
-        },
-        onPanResponderMove: (_, gesture) => {
-          if (riderReachedEdge.current || stageSize.width <= 1) return;
-          const baseLeft = stageSize.width * (0.07 + (taps / TOTAL_RIDE_TAPS) * 0.69) - riderWidth / 2;
-          const x = Math.max(
-            -baseLeft,
-            Math.min(
-              stageSize.width - riderWidth - baseLeft,
-              riderDragStart.current + gesture.dx,
-            ),
-          );
-          riderManualOffset.current = x;
-          const maxOffset = stageSize.width - riderWidth - baseLeft;
-          Animated.timing(riderDragOffset, {
-            toValue: x,
-            duration: 70,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: false,
-          }).start();
-          finishProgress.setValue(getRiderFinishProgress(stageSize.width, riderWidth, progress, x));
-          if (x >= maxOffset - 1) {
-            riderReachedEdge.current = true;
-            finishRide();
+        onStartShouldSetPanResponder: () => runnerActiveRef.current,
+        onMoveShouldSetPanResponder: () => runnerActiveRef.current,
+        onPanResponderRelease: (event, gesture) => {
+          if (!runnerActiveRef.current) return;
+
+          let nextLane: number;
+          if (Math.abs(gesture.dx) > 24) {
+            nextLane = Math.max(0, Math.min(2, runnerLaneRef.current + (gesture.dx < 0 ? -1 : 1)));
+          } else {
+            const tappedLane = Math.max(
+              0,
+              Math.min(2, Math.floor((event.nativeEvent.locationX / Math.max(runnerWidth, 1)) * 3)),
+            );
+            nextLane =
+              tappedLane === runnerLaneRef.current
+                ? (runnerLaneRef.current === 2 ? 1 : runnerLaneRef.current + 1)
+                : tappedLane;
+          }
+
+          if (nextLane !== runnerLaneRef.current) {
+            runnerLaneRef.current = nextLane;
+            setLaneRef.current(nextLane);
+            soundRef.current('click');
           }
         },
-        onPanResponderRelease: (_, gesture) => {
-          if (riderReachedEdge.current) return;
-          if (stageSize.width > 1) {
-            const baseLeft = stageSize.width * (0.07 + (taps / TOTAL_RIDE_TAPS) * 0.69) - riderWidth / 2;
-            riderManualOffset.current = Math.max(
-              -baseLeft,
-              Math.min(
-                stageSize.width - riderWidth - baseLeft,
-                riderDragStart.current + gesture.dx,
-              ),
-            );
-            const maxOffset = stageSize.width - riderWidth - baseLeft;
-            finishProgress.setValue(
-              getRiderFinishProgress(stageSize.width, riderWidth, progress, riderManualOffset.current),
-            );
-            Animated.timing(riderDragOffset, {
-              toValue: riderManualOffset.current,
-              duration: 70,
-              easing: Easing.out(Easing.quad),
-              useNativeDriver: false,
-            }).start();
-            if (riderManualOffset.current >= maxOffset - 1) {
-              finishRide();
-              return;
-            }
-          }
-          if (Math.abs(gesture.dx) > 24) ride();
-        },
-        onPanResponderTerminate: () => riderDragOffset.setValue(riderManualOffset.current),
       }),
-    [finishProgress, finishRide, progress, riderDragOffset, riderWidth, ride, stageSize.width, taps],
+    [runnerWidth],
   );
 
   const addBandage = (event: GestureResponderEvent) => {
-    if (bandages.length >= 10) return;
+    if (bandages.length >= TOTAL_BANDAGES) return;
     const { pageX, pageY } = event.nativeEvent;
     const x = Math.max(
       0,
@@ -1231,169 +1342,168 @@ function StickGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundN
       }),
     [addBandage],
   );
-  const riderProgress = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(riderProgress, {
-      toValue: progress,
-      duration: 230,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    }).start();
-  }, [progress, riderProgress]);
-
-  useEffect(() => {
-    if (stageSize.width <= 1 || stageSize.height <= 1) return;
-    const baseLeft = stageSize.width * (0.07 + (taps / TOTAL_RIDE_TAPS) * 0.69) - riderWidth / 2;
-    riderManualOffset.current = Math.max(
-      -baseLeft,
-      Math.min(stageSize.width - riderWidth - baseLeft, riderManualOffset.current),
-    );
-    riderDragOffset.setValue(riderManualOffset.current);
-    Animated.timing(finishProgress, {
-      toValue: getRiderFinishProgress(stageSize.width, riderWidth, progress, riderManualOffset.current),
-      duration: 230,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    }).start();
-  }, [finishProgress, height, progress, riderDragOffset, riderHeight, riderWidth, stageSize.height, stageSize.width, taps]);
 
   if (!started) {
-    const turtleWidth = Math.min(Math.max(width * 0.26, 215), 298);
-    const bandageWidth = Math.min(Math.max(width * 0.265, 200), 310);
+    const startScale = Math.max(width / 5939, height / 4637);
+    const startOffsetY = height - 4637 * startScale;
+    const startButtonStyle = {
+      left: (width - 5939 * startScale) / 2 + 1862 * startScale,
+      top: startOffsetY + 1934 * startScale,
+      width: 2420.23 * startScale,
+      height: 691 * startScale,
+    };
     return (
-      <StartScreen title="STICK AND FIX" onHome={onHome} sound={sound} onStart={() => { sound('click'); setStarted(true); }}>
-        <FloatingArt
-          source={art.stick.openingTurtle}
-          fit="xMidYMid meet"
-          style={[styles.stickOpeningTurtle, { left: '7%', top: '35%', width: turtleWidth, height: turtleWidth * (100 / 85) }]}
+      <View style={styles.startScene}>
+        <Art source={art.stick.startRiding} fit="xMidYMax slice" style={styles.fill} />
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.stickStartButton,
+            startButtonStyle,
+            { transform: [{ rotate: startRideWiggle }] },
+          ]}
+        >
+          <Art source={art.stick.startRidingButton} fit="xMidYMid meet" style={styles.fill} />
+        </Animated.View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Start the sidewalk ride"
+          onPress={() => {
+            sound('click');
+            setRunnerLane(1);
+            runnerLaneRef.current = 1;
+            setCone(null);
+            setStarted(true);
+          }}
+          style={[styles.stickRideStartHotspot, startButtonStyle]}
         />
-        <FloatingArt
-          source={art.stick.openingBandage}
-          fit="xMidYMid meet"
-          reverse
-          style={[styles.stickOpeningBandage, { right: '7.2%', top: '38.5%', width: bandageWidth, height: bandageWidth }]}
-        />
-      </StartScreen>
+      </View>
     );
   }
 
-  const progressCardWidth = Math.min(width * 0.34, 210);
-  const fallButtonWidth = Math.min(width * 0.52, 560);
+  const coneWidth = coneProgress.interpolate({
+    inputRange: [0, coneContactProgress, coneExitProgress],
+    outputRange: [minimumConeWidth, maximumConeWidth, maximumConeWidth],
+  });
+  const coneHeight = coneProgress.interpolate({
+    inputRange: [0, coneContactProgress, coneExitProgress],
+    outputRange: [minimumConeWidth * coneAspectRatio, maximumConeHeight, maximumConeHeight],
+  });
+  const coneBottom = coneProgress.interpolate({
+    inputRange: [0, coneContactProgress, coneExitProgress],
+    outputRange: [
+      runnerHeight - horizonY,
+      runnerHeight - playerTop - maximumConeHeight,
+      -maximumConeHeight,
+    ],
+  });
+  const coneMarginLeft = coneProgress.interpolate({
+    inputRange: [0, coneContactProgress, coneExitProgress],
+    outputRange: [-minimumConeWidth / 2, -maximumConeWidth / 2, -maximumConeWidth / 2],
+  });
+  const playerTranslateX = laneTransition.interpolate({
+    inputRange: [0, 1, 2],
+    outputRange: runnerLanePositions.map((position) => (position - 0.544) * runnerWidth),
+  });
+  const groundClipTop = Math.max(0, RUNNER_HORIZON_Y * backgroundScale + backgroundOffsetY);
+  const groundClipBottom = Math.min(runnerHeight, 5403 * backgroundScale + backgroundOffsetY);
+  const groundTranslateY = groundScroll.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, RUNNER_GROUND_TILE_HEIGHT * backgroundScale],
+  });
   return (
     <View
       style={styles.stickStage}
-      onLayout={(event: LayoutChangeEvent) => setStageSize(event.nativeEvent.layout)}
+      onLayout={(event: LayoutChangeEvent) => setRunnerStageSize(event.nativeEvent.layout)}
+      {...runnerControls.panHandlers}
     >
-      <Art source={art.stick.scene} style={styles.fill} />
+      {fallen ? (
+        <Art source={art.stick.bandageStartScreen} style={styles.fill} />
+      ) : (
+        <>
+          <View pointerEvents="none" style={styles.runnerBackground}>
+            <Art source={art.stick.runnerEnvironment} fit="xMidYMid slice" style={styles.fill} />
+          </View>
+          <View
+            pointerEvents="none"
+            style={[
+              styles.runnerGroundClip,
+              { top: groundClipTop, height: groundClipBottom - groundClipTop },
+            ]}
+          >
+            <Animated.View
+              style={[
+                styles.runnerGroundLayer,
+                {
+                  width: runnerWidth,
+                  height: runnerHeight,
+                  top: -groundClipTop,
+                  transform: [{ translateY: groundTranslateY }],
+                },
+              ]}
+            >
+              <Art source={art.stick.runnerGroundDetails} fit="xMidYMid slice" style={styles.fill} />
+            </Animated.View>
+          </View>
+        </>
+      )}
       {!fallen && !treatment && (
         <>
-          <View
-            style={[
-              styles.rideProgress,
-              {
-                top: Math.min(Math.max(width * 0.03, 16), 32),
-                right: Math.min(Math.max(width * 0.04, 16), 48),
-                width: progressCardWidth,
-              },
-            ]}
-          >
-            <Label style={styles.progressLabel}>FINISH</Label>
-            <View style={styles.progressTrack}>
-              <Animated.View
-                style={[
-                  styles.progressFill,
-                  {
-                    width: finishProgress.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ['0%', '100%'],
-                    }),
-                  },
-                ]}
-              />
-            </View>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Tap or swipe to help Taylor ride forward"
-            onPress={ride}
-            style={styles.rideTapArea}
-          />
-          <Animated.View
-            {...riderSwipe.panHandlers}
-            style={[
-              styles.rider,
-              {
-                left: riderProgress.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: ['7%', '76%'],
-                }),
-                width: riderWidth,
-                height: riderHeight,
-                bottom: height * 0.09,
-                transform: [
-                  { translateX: -riderWidth / 2 },
-                  { translateX: riderDragOffset },
-                ],
-              },
-            ]}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Pedal"
-              onPress={ride}
-              style={styles.fill}
+          {cone && (
+            <Animated.View
+              key={cone.id}
+              pointerEvents="none"
+              style={[
+                styles.runnerCone,
+                {
+                  left: runnerWidth * runnerLanePositions[cone.lane],
+                  bottom: coneBottom,
+                  width: coneWidth,
+                  height: coneHeight,
+                  marginLeft: coneMarginLeft,
+                },
+              ]}
             >
-              <Art source={art.stick.riders[taps % 2]} style={styles.fill} />
-            </Pressable>
+              <Art source={art.stick.trafficCone} fit="xMidYMid meet" style={styles.fill} />
+            </Animated.View>
+          )}
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.runnerPlayer,
+              {
+                left: '54.4%',
+                width: playerWidth,
+                height: playerHeight,
+                bottom: 0,
+                marginLeft: -playerWidth / 2,
+                transform: [{ translateX: playerTranslateX }],
+              },
+            ]}
+          >
+            <Art source={art.stick.taylorBikeBack} fit="xMidYMid meet" style={styles.fill} />
           </Animated.View>
-          <Label style={styles.gamePrompt}>TAP OR DRAG TAYLOR TO RIDE</Label>
         </>
       )}
       {fallen && !treatment && (
         <View style={styles.fallenLayer}>
-          <View
+          <AnimatedPressable
+            accessibilityRole="button"
+            accessibilityLabel="Bandage Taylor"
+            onPress={() => { sound('click'); setBandages([]); setTreatment(true); }}
             style={[
-              styles.fallScene,
+              styles.bandageStartButton,
               {
-                width: Math.min(height * 0.569, width * 0.94),
-                height: Math.min(height * 0.569, width * 0.94) * (207 / 455),
-                right: width * 0.054,
-                bottom: height * 0.029,
+                left: runnerWidth * (3479.81 / 18288),
+                top: runnerHeight * (4040 / 14280),
+                width: runnerWidth * (11819.1 / 18288),
+                height: runnerHeight * (3374.47 / 14280),
+                transform: [{ rotate: bandageButtonWiggle }],
               },
             ]}
           >
-            <View style={styles.fallCharacter}>
-              <Art source={art.stick.fallen} style={styles.fill} />
-              <Art source={art.stick.injuryPatch} style={styles.injuryPatch} fit="xMidYMid meet" />
-              <Art source={art.stick.injuryPatchFill} style={styles.injuryPatchFill} fit="xMidYMid meet" />
-              <Art source={art.stick.injuryArm} style={styles.injuryArm} fit="xMidYMid meet" />
-              <Art source={art.stick.injuryWrap} style={styles.injuryWrap} fit="xMidYMid meet" />
-            </View>
-            <Art source={art.stick.bike} style={styles.fallenBike} fit="xMidYMid meet" />
-            <Art source={art.stick.bikeDetails} style={styles.fallenBike} fit="xMidYMid meet" />
-          </View>
-          <PrimaryButton
-            label="Bandage Taylor"
-            text="BandAid"
-            onPress={() => { sound('click'); setBandages([]); setTreatment(true); }}
-            style={[
-              styles.bandageStart,
-              {
-                width: fallButtonWidth,
-                height: fallButtonWidth * (691 / 2445),
-                transform: [{ translateX: -fallButtonWidth / 2 }],
-              },
-            ]}
-            textStyle={{
-              color: COLORS.cream,
-              fontSize: Math.min(Math.max(width * 0.078, 35.2), 112),
-              letterSpacing: -2,
-              textShadowColor: 'rgba(0,0,0,0.25)',
-              textShadowOffset: { width: 0, height: 6 },
-              textShadowRadius: 1,
-            }}
-          />
+            <Art source={art.stick.bandageStartButton} style={styles.fill} />
+          </AnimatedPressable>
         </View>
       )}
       {treatment && (
@@ -1417,6 +1527,10 @@ function StickGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundN
           >
             <Art source={art.stick.treatment} style={styles.fill} />
             <Art source={art.stick.injuredTaylor} style={styles.injuredTaylor} />
+            <View pointerEvents="none" style={styles.treatmentInjury}>
+              <Art source={art.stick.injuryPatch} style={styles.fill} />
+              <Art source={art.stick.injuryPatchFill} style={styles.treatmentInjuryFill} />
+            </View>
             {bandages.length === 0 && (
               <Label
                 style={[
@@ -1442,7 +1556,7 @@ function StickGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundN
                 },
               ]}
             >
-              {bandages.length} / 10
+              {bandages.length} / {TOTAL_BANDAGES}
             </Label>
             {bandages.map((bandage) => (
               <Art
@@ -2511,7 +2625,7 @@ function GameRouter({
     return <ParentsScreen sound={sound} onHome={onHome} />;
   }
   if (screen === 'safety') return <SafetyGame onHome={onHome} sound={sound} />;
-  if (screen === 'stick') return <StickGame onHome={onHome} sound={sound} />;
+  if (screen === 'stick') return <StickGame sound={sound} />;
   if (screen === 'dress') return <DressGame onHome={onHome} sound={sound} />;
   if (screen === 'clean') return <CleanGame onHome={onHome} sound={sound} />;
   return <MorningGame onHome={onHome} sound={sound} brushPlayer={brushPlayer} />;
@@ -2792,64 +2906,31 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   restartText: { fontSize: 14.7, letterSpacing: 0.6 },
-  stickStage: { flex: 1, overflow: 'hidden', backgroundColor: '#57b72a' },
-  rideProgress: {
+  stickStage: { flex: 1, overflow: 'hidden', backgroundColor: '#acacac' },
+  runnerBackground: { ...StyleSheet.absoluteFill, zIndex: 0 },
+  runnerGroundClip: { position: 'absolute', left: 0, right: 0, overflow: 'hidden', zIndex: 1 },
+  runnerGroundLayer: { position: 'absolute', left: 0 },
+  stickRideStartHotspot: {
     position: 'absolute',
-    zIndex: 10,
-    paddingTop: 11,
-    paddingHorizontal: 14,
-    paddingBottom: 13,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.72)',
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.85)',
-    shadowColor: '#225532',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 0,
-    elevation: 3,
+    zIndex: 5,
+    left: '31.35%',
+    top: '41.73%',
+    width: '40.75%',
+    height: '14.92%',
+    backgroundColor: 'transparent',
   },
-  progressLabel: { color: COLORS.red, fontFamily: 'Nunito', fontSize: 11, fontWeight: '900', textAlign: 'right', letterSpacing: 1.2 },
-  progressTrack: { height: 12, marginTop: 6, overflow: 'hidden', borderWidth: 2, borderColor: COLORS.red, borderRadius: 999, backgroundColor: '#f5d9d5' },
-  progressFill: { height: '100%', borderRadius: 7, backgroundColor: COLORS.red },
-  rideTapArea: { ...StyleSheet.absoluteFill, top: '15%', bottom: '10%' },
-  rider: { position: 'absolute', transform: [{ translateX: -50 }] },
-  gamePrompt: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 18,
-    color: COLORS.cream,
-    fontSize: 16,
-    textAlign: 'center',
-  },
+  stickStartButton: { position: 'absolute', zIndex: 4 },
+  runnerCone: { position: 'absolute', zIndex: 3 },
+  runnerPlayer: { position: 'absolute', zIndex: 4 },
   fallenLayer: { ...StyleSheet.absoluteFill, zIndex: 10 },
-  fallScene: { position: 'absolute', bottom: 0, right: 0, aspectRatio: 455 / 207, overflow: 'visible' },
-  fallCharacter: { position: 'absolute', zIndex: 2, left: 0, bottom: '0.97%', width: '33.19%', height: '104.1%', overflow: 'visible' },
-  injuryPatch: { position: 'absolute', left: '67.52%', top: '39.65%', width: '13.03%', height: '5.29%' },
-  injuryPatchFill: { position: 'absolute', left: '69.29%', top: '40.48%', width: '10.37%', height: '4.36%' },
-  injuryArm: { position: 'absolute', left: '42.05%', top: 0, width: '42.06%', height: '18.07%' },
-  injuryWrap: { position: 'absolute', left: '53.31%', top: '16.4%', width: '9.5%', height: '19.02%' },
-  fallenBike: { position: 'absolute', zIndex: 1, right: 0, bottom: 0, width: '68.13%', height: '23.67%' },
-  bandageStart: {
-    position: 'absolute',
-    zIndex: 20,
-    top: '42%',
-    left: '50%',
-    minWidth: 0,
-    minHeight: 0,
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    borderWidth: 0,
-    borderRadius: 40,
-    backgroundColor: '#e53e3e',
-    transform: [{ translateX: -280 }],
-  },
+  bandageStartButton: { position: 'absolute', zIndex: 20 },
   treatmentScreen: { ...StyleSheet.absoluteFill, zIndex: 25, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   treatmentLeftGutter: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#439a1a' },
   treatmentRightGutter: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#acacac' },
   treatmentStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#439a1a' },
   injuredTaylor: { position: 'absolute', left: '51.27%', top: '47.79%', width: '16.48%', height: '52.2%' },
+  treatmentInjury: { position: 'absolute', zIndex: 7, left: '58.18%', top: '72.6%', width: '2.8%', height: '8.8%' },
+  treatmentInjuryFill: { position: 'absolute', left: '10%', top: '11%', width: '80%', height: '78%' },
   tapBandagePrompt: {
     position: 'absolute',
     zIndex: 7,

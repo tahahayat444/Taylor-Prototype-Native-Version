@@ -40,11 +40,17 @@ import StickBike from '../assets/art/stick/4c3d2.svg';
 import StickBikeDetails from '../assets/art/stick/c00f6.svg';
 import StickInjuryPatch from '../assets/art/stick/468bd.svg';
 import StickInjuryPatchFill from '../assets/art/stick/3cc40.svg';
-import StickInjuryArm from '../assets/art/stick/1fc44.svg';
-import StickInjuryWrap from '../assets/art/stick/b5626.svg';
 import StickBandage from '../assets/art/stick/5e9fd.svg';
 import StickTreatment from '../assets/art/stick/treatment-scene.svg';
 import StickInjuredTaylor from '../assets/art/stick/taylor-arm-injured.svg';
+import StickStartRiding from '../assets/art/stick/start-riding.svg';
+import StickStartRidingButton from '../assets/art/stick/start-riding-button.svg';
+import StickRunnerEnvironment from '../assets/art/stick/runner-environment.svg';
+import StickRunnerGroundDetails from '../assets/art/stick/runner-ground-details.svg';
+import StickTaylorBikeBack from '../assets/art/stick/taylor-bike-back.svg';
+import StickTrafficCone from '../assets/art/stick/traffic-cone.svg';
+import StickBandageStartScreen from '../assets/art/stick/bandage-start-screen.svg';
+import StickBandageStartButton from '../assets/art/stick/bandage-start-button.svg';
 
 import DressOpeningShadow from '../assets/art/dress/opening/0e828.svg';
 import DressOpeningTurtle from '../assets/art/dress/opening/a1809.svg';
@@ -148,11 +154,17 @@ export const art = {
     bikeDetails: StickBikeDetails,
     injuryPatch: StickInjuryPatch,
     injuryPatchFill: StickInjuryPatchFill,
-    injuryArm: StickInjuryArm,
-    injuryWrap: StickInjuryWrap,
     bandage: StickBandage,
     treatment: StickTreatment,
     injuredTaylor: StickInjuredTaylor,
+    startRiding: StickStartRiding,
+    startRidingButton: StickStartRidingButton,
+    runnerEnvironment: StickRunnerEnvironment,
+    runnerGroundDetails: StickRunnerGroundDetails,
+    taylorBikeBack: StickTaylorBikeBack,
+    trafficCone: StickTrafficCone,
+    bandageStartScreen: StickBandageStartScreen,
+    bandageStartButton: StickBandageStartButton,
   },
   dress: {
     openingShadow: DressOpeningShadow,
