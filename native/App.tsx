@@ -24,16 +24,16 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Path, Rect, Svg, type SvgProps } from 'react-native-svg';
 import OpeningBandageBuddy from './assets/opening-bandage-buddy.svg';
-import OpeningCleanUp from './assets/opening-clean-up.svg';
-import OpeningDressUp from './assets/opening-dress-up.svg';
+import OpeningTaylorTeeth from './assets/opening-clean-up.svg';
+import OpeningCleanUp from './assets/opening-dress-up.svg';
+import OpeningDressUp from './assets/opening-taylors-teeth.svg';
 import OpeningSafetyCheck from './assets/opening-safety-check.svg';
 import OpeningScreenArtwork from './assets/opening-screen-artwork.svg';
 import OpeningScreenGameClean from './assets/opening-screen-game-clean.svg';
-import OpeningScreenGameDress from './assets/opening-screen-game-dress.svg';
-import OpeningScreenGameMorning from './assets/opening-screen-game-morning.svg';
+import OpeningScreenGameTaylorTeeth from './assets/opening-screen-game-dress.svg';
+import OpeningScreenGameBandageBuddy from './assets/opening-screen-game-morning.svg';
 import OpeningScreenGameSafety from './assets/opening-screen-game-safety.svg';
-import OpeningScreenGameStick from './assets/opening-screen-game-stick.svg';
-import OpeningTaylorsTeeth from './assets/opening-taylors-teeth.svg';
+import OpeningScreenGameDress from './assets/opening-screen-game-stick.svg';
 import { art, rasterArt } from './src/art';
 
 type GameId = 'safety' | 'stick' | 'dress' | 'clean' | 'morning';
@@ -63,9 +63,9 @@ const GAME_INFO: Array<{ id: GameId; label: string }> = [
 const OPENING_SCREENS: Record<GameId, { artwork: SvgComponent; closeButton: { x: number; y: number } }> = {
   safety: { artwork: OpeningSafetyCheck, closeButton: { x: 1192, y: 73 } },
   stick: { artwork: OpeningBandageBuddy, closeButton: { x: 1189, y: 87 } },
-  dress: { artwork: OpeningDressUp, closeButton: { x: 1194, y: 73 } },
-  clean: { artwork: OpeningCleanUp, closeButton: { x: 1161, y: 95 } },
-  morning: { artwork: OpeningTaylorsTeeth, closeButton: { x: 1173, y: 87 } },
+  dress: { artwork: OpeningDressUp, closeButton: { x: 1173, y: 87 } },
+  clean: { artwork: OpeningCleanUp, closeButton: { x: 1194, y: 73 } },
+  morning: { artwork: OpeningTaylorTeeth, closeButton: { x: 1161, y: 95 } },
 };
 const GAME_OPENING_STRIPE_X = [
   19.8925, 146.633, 273.373, 400.114, 526.854, 653.594,
@@ -75,16 +75,16 @@ const HOME_ARTBOARD = { width: 1366, height: 1007, cardWidth: 276.476, cardHeigh
 const HOME_CARD_CENTERS: Record<GameId, { x: number; y: number }> = {
   safety: { x: 345.678, y: 514.677 },
   stick: { x: 845.681, y: 798.984 },
-  dress: { x: 1018.7, y: 520.953 },
-  clean: { x: 670.979, y: 457.048 },
-  morning: { x: 510.556, y: 809.773 },
+  dress: { x: 670.979, y: 457.048 },
+  clean: { x: 510.556, y: 809.773 },
+  morning: { x: 1018.7, y: 520.953 },
 };
 const HOME_GAME_ARTWORK: Record<GameId, SvgComponent> = {
   safety: OpeningScreenGameSafety,
-  stick: OpeningScreenGameMorning,
+  stick: OpeningScreenGameBandageBuddy,
   dress: OpeningScreenGameDress,
-  clean: OpeningScreenGameStick,
-  morning: OpeningScreenGameClean,
+  clean: OpeningScreenGameClean,
+  morning: OpeningScreenGameTaylorTeeth,
 };
 const HOME_BACKGROUND_STRIPES = [
   { x: 67.7184, y: 4.00977 },
