@@ -143,29 +143,30 @@ function PrimaryButton({
   textStyle?: StyleProp<TextStyle>;
 }) {
   const wiggle = useButtonWiggle();
+  const buttonStyle: ViewStyle =
+    StyleSheet.flatten([styles.primaryButton, style]) ?? styles.primaryButton;
+  const transforms = Array.isArray(buttonStyle.transform) ? buttonStyle.transform : [];
 
   return (
-    <AnimatedPressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={8}
-      onPress={onPress}
-      style={({ pressed }) => {
-        const buttonStyle: ViewStyle =
-          StyleSheet.flatten([styles.primaryButton, style]) ?? styles.primaryButton;
-        const transforms = Array.isArray(buttonStyle.transform) ? buttonStyle.transform : [];
-        return {
-          ...buttonStyle,
-          transform: [
-            ...transforms,
-            ...(pressed ? [{ scale: 0.97 }] : []),
-            { rotate: wiggle },
-          ],
-        };
-      }}
+    <Animated.View
+      style={[
+        buttonStyle,
+        { transform: [...transforms, { rotate: wiggle }] },
+      ]}
     >
-      <Label style={[styles.primaryButtonText, textStyle]}>{text}</Label>
-    </AnimatedPressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        hitSlop={8}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.primaryButtonContent,
+          pressed && styles.buttonPressed,
+        ]}
+      >
+        <Label style={[styles.primaryButtonText, textStyle]}>{text}</Label>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -432,11 +433,14 @@ function StartScreen({
                 fontSize: Math.min(Math.max(width * 0.1, 64), 110),
                 lineHeight: Math.min(Math.max(width * 0.1, 64), 110) * 0.94,
               };
+  const buttonPosition = {
+    left: '50%',
+    bottom: '8%',
+  };
   const buttonStyle =
     title === 'SAFETY CHECK'
       ? {
-          left: '50%',
-          bottom: '16.5%',
+          ...buttonPosition,
           width: Math.min(Math.max(width * 0.235, 180), 240),
           height: 72,
           transform: [{ translateX: -Math.min(Math.max(width * 0.235, 180), 240) / 2 }],
@@ -445,8 +449,7 @@ function StartScreen({
         }
       : title === 'STICK AND FIX' || title === 'DRESS UP'
         ? {
-            top: '75.782%',
-            left: '37.335%',
+            ...buttonPosition,
             width: '24.231%',
             height: '9.375%',
             minWidth: 0,
@@ -454,12 +457,14 @@ function StartScreen({
             paddingHorizontal: 0,
             borderWidth: (frame?.width ?? width) * 0.0022,
             borderRadius: (frame?.width ?? width) * 0.01098,
-            transform: [{ rotate: '0.53deg' }],
+            transform: [
+              { translateX: -((frame?.width ?? width) * 0.24231) / 2 },
+              { rotate: '0.53deg' },
+            ],
           }
         : title === 'CLEAN UP'
           ? {
-              left: '50%',
-              top: '75.5%',
+              ...buttonPosition,
               width: Math.min(Math.max(width * 0.246, 180), 260),
               height: Math.min(Math.max(height * 0.1, 60), 80),
               transform: [{ translateX: -Math.min(Math.max(width * 0.246, 180), 260) / 2 }],
@@ -467,8 +472,7 @@ function StartScreen({
               borderRadius: Math.min(Math.max(width * 0.015, 10), 16),
             }
           : {
-              left: '50%',
-              bottom: '14.3%',
+              ...buttonPosition,
               width: Math.min(Math.max(width * 0.247, 250), 332),
               height: Math.min(Math.max(height * 0.1, 70), 90),
               transform: [{ translateX: -Math.min(Math.max(width * 0.247, 250), 332) / 2 }],
@@ -1121,8 +1125,9 @@ const RUNNER_HORIZON_Y = 2923.6;
 const RUNNER_MAX_CONE_WIDTH_RATIO = 0.15;
 const TOTAL_BANDAGES = 5;
 
-function StickGame({ sound }: { sound: (name: SoundName) => void }) {
+function StickGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundName) => void }) {
   const { width, height } = useWindowDimensions();
+  const [openingComplete, setOpeningComplete] = useState(false);
   const [started, setStarted] = useState(false);
   const [fallen, setFallen] = useState(false);
   const [treatment, setTreatment] = useState(false);
@@ -1342,6 +1347,40 @@ function StickGame({ sound }: { sound: (name: SoundName) => void }) {
       }),
     [addBandage],
   );
+
+  if (!openingComplete) {
+    const turtleWidth = Math.min(Math.max(width * 0.26, 215), 298);
+    const bandageWidth = Math.min(Math.max(width * 0.265, 200), 310);
+    return (
+      <StartScreen
+        title="STICK AND FIX"
+        onHome={onHome}
+        sound={sound}
+        onStart={() => {
+          sound('click');
+          setOpeningComplete(true);
+        }}
+      >
+        <FloatingArt
+          source={art.stick.openingTurtle}
+          fit="xMidYMid meet"
+          style={[
+            styles.stickOpeningTurtle,
+            { left: '7%', top: '35%', width: turtleWidth, height: turtleWidth * (100 / 85) },
+          ]}
+        />
+        <FloatingArt
+          source={art.stick.openingBandage}
+          fit="xMidYMid meet"
+          reverse
+          style={[
+            styles.stickOpeningBandage,
+            { right: '7.2%', top: '38.5%', width: bandageWidth, height: bandageWidth },
+          ]}
+        />
+      </StartScreen>
+    );
+  }
 
   if (!started) {
     const startScale = Math.max(width / 5939, height / 4637);
@@ -2625,7 +2664,7 @@ function GameRouter({
     return <ParentsScreen sound={sound} onHome={onHome} />;
   }
   if (screen === 'safety') return <SafetyGame onHome={onHome} sound={sound} />;
-  if (screen === 'stick') return <StickGame sound={sound} />;
+  if (screen === 'stick') return <StickGame onHome={onHome} sound={sound} />;
   if (screen === 'dress') return <DressGame onHome={onHome} sound={sound} />;
   if (screen === 'clean') return <CleanGame onHome={onHome} sound={sound} />;
   return <MorningGame onHome={onHome} sound={sound} brushPlayer={brushPlayer} />;
@@ -2791,6 +2830,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  primaryButtonContent: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   primaryButtonText: { fontSize: 25, letterSpacing: 1, lineHeight: 1.05, textAlign: 'center' },
   headerButton: {
     minWidth: 90,
