@@ -22,7 +22,18 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Path, Svg, type SvgProps } from 'react-native-svg';
+import { Path, Rect, Svg, type SvgProps } from 'react-native-svg';
+import OpeningBandageBuddy from './assets/opening-bandage-buddy.svg';
+import OpeningCleanUp from './assets/opening-clean-up.svg';
+import OpeningDressUp from './assets/opening-dress-up.svg';
+import OpeningSafetyCheck from './assets/opening-safety-check.svg';
+import OpeningScreenArtwork from './assets/opening-screen-artwork.svg';
+import OpeningScreenGameClean from './assets/opening-screen-game-clean.svg';
+import OpeningScreenGameDress from './assets/opening-screen-game-dress.svg';
+import OpeningScreenGameMorning from './assets/opening-screen-game-morning.svg';
+import OpeningScreenGameSafety from './assets/opening-screen-game-safety.svg';
+import OpeningScreenGameStick from './assets/opening-screen-game-stick.svg';
+import OpeningTaylorsTeeth from './assets/opening-taylors-teeth.svg';
 import { art, rasterArt } from './src/art';
 
 type GameId = 'safety' | 'stick' | 'dress' | 'clean' | 'morning';
@@ -43,10 +54,50 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const GAME_INFO: Array<{ id: GameId; label: string }> = [
   { id: 'safety', label: 'SAFETY CHECK' },
-  { id: 'stick', label: 'STICK AND FIX' },
+  { id: 'stick', label: 'BANDAGE BUDDY' },
   { id: 'dress', label: 'DRESS UP' },
   { id: 'clean', label: 'CLEAN UP' },
-  { id: 'morning', label: 'MORNING CLEANSE' },
+  { id: 'morning', label: "TAYLOR'S TEETH" },
+];
+
+const OPENING_SCREENS: Record<GameId, { artwork: SvgComponent; closeButton: { x: number; y: number } }> = {
+  safety: { artwork: OpeningSafetyCheck, closeButton: { x: 1192, y: 73 } },
+  stick: { artwork: OpeningBandageBuddy, closeButton: { x: 1189, y: 87 } },
+  dress: { artwork: OpeningDressUp, closeButton: { x: 1194, y: 73 } },
+  clean: { artwork: OpeningCleanUp, closeButton: { x: 1161, y: 95 } },
+  morning: { artwork: OpeningTaylorsTeeth, closeButton: { x: 1173, y: 87 } },
+};
+const GAME_OPENING_STRIPE_X = [
+  19.8925, 146.633, 273.373, 400.114, 526.854, 653.594,
+  780.335, 907.076, 1033.82, 1160.56, 1287.3,
+];
+const HOME_ARTBOARD = { width: 1366, height: 1007, cardWidth: 276.476, cardHeight: 274 };
+const HOME_CARD_CENTERS: Record<GameId, { x: number; y: number }> = {
+  safety: { x: 345.678, y: 514.677 },
+  stick: { x: 845.681, y: 798.984 },
+  dress: { x: 1018.7, y: 520.953 },
+  clean: { x: 670.979, y: 457.048 },
+  morning: { x: 510.556, y: 809.773 },
+};
+const HOME_GAME_ARTWORK: Record<GameId, SvgComponent> = {
+  safety: OpeningScreenGameSafety,
+  stick: OpeningScreenGameMorning,
+  dress: OpeningScreenGameDress,
+  clean: OpeningScreenGameStick,
+  morning: OpeningScreenGameClean,
+};
+const HOME_BACKGROUND_STRIPES = [
+  { x: 67.7184, y: 4.00977 },
+  { x: 186.985, y: 4.00977 },
+  { x: 306.252, y: 4.00977 },
+  { x: 425.518, y: 4.00977 },
+  { x: 544.776, y: 4.00977 },
+  { x: 664.042, y: 4.00977 },
+  { x: 783.309, y: 4.00977 },
+  { x: 902.577, y: 4.00977 },
+  { x: 1021.85, y: 4.00977 },
+  { x: 1141.12, y: 4.00977 },
+  { x: 1260.39, y: 2.9209 },
 ];
 
 const ABOUT_APP_COPY =
@@ -92,7 +143,7 @@ function Label({
   );
 }
 
-function useButtonWiggle(active = true) {
+function useButtonWiggle(active = true, reverse = false) {
   const wiggle = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -125,7 +176,7 @@ function useButtonWiggle(active = true) {
 
   return wiggle.interpolate({
     inputRange: [-1, 0, 1],
-    outputRange: ['-1.2deg', '0deg', '1.2deg'],
+    outputRange: reverse ? ['1.2deg', '0deg', '-1.2deg'] : ['-1.2deg', '0deg', '1.2deg'],
   });
 }
 
@@ -184,23 +235,13 @@ function HeaderButton({ label, onPress }: { label: string; onPress: () => void }
   );
 }
 
-function SceneBackground({
-  pattern = 'home',
-}: {
-  pattern?: 'home' | 'opening' | 'game';
-}) {
+function SceneBackground({ pattern }: { pattern: 'opening' | 'game' }) {
   const vertical =
-    pattern === 'home'
-      ? { start: 6.4, step: 12.5, width: 6.1 }
-      : pattern === 'opening'
-        ? { start: 1.465, step: 9.297, width: 4.614 }
-        : { start: 6.1, step: 10.8, width: 4.7 };
+    pattern === 'opening'
+      ? { start: 1.465, step: 9.297, width: 4.614 }
+      : { start: 6.1, step: 10.8, width: 4.7 };
   const horizontal =
-    pattern === 'home'
-      ? [22, 50, 78]
-      : pattern === 'opening'
-        ? [12.207, 33.984, 58.398, 82.617]
-        : [18.2, 42.7, 67.2, 91.7];
+    pattern === 'opening' ? [12.207, 33.984, 58.398, 82.617] : [18.2, 42.7, 67.2, 91.7];
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -208,10 +249,13 @@ function SceneBackground({
       {Array.from({ length: 12 }, (_, index) => (
         <View
           key={`v-${index}`}
-          style={[styles.backgroundStripe, {
-            left: `${vertical.start + vertical.step * index}%` as `${number}%`,
-            width: `${vertical.width}%` as `${number}%`,
-          }]}
+          style={[
+            styles.backgroundStripe,
+            {
+              left: `${vertical.start + vertical.step * index}%` as `${number}%`,
+              width: `${vertical.width}%` as `${number}%`,
+            },
+          ]}
         />
       ))}
       {horizontal.map((top, index) => (
@@ -221,12 +265,37 @@ function SceneBackground({
             styles.backgroundStripeHorizontal,
             {
               top: `${top}%` as `${number}%`,
-              height: `${pattern === 'home' ? 6 : pattern === 'opening' ? 6.2 : 6.3}%` as `${number}%`,
+              height: `${pattern === 'opening' ? 6.2 : 6.3}%` as `${number}%`,
             },
           ]}
         />
       ))}
     </View>
+  );
+}
+
+function OpeningScreenBackground() {
+  return (
+    <Svg
+      width="100%"
+      height="100%"
+      viewBox={`0 0 ${HOME_ARTBOARD.width} ${HOME_ARTBOARD.height}`}
+      preserveAspectRatio="xMidYMid slice"
+      style={StyleSheet.absoluteFill}
+    >
+      <Rect width={1366} height={1007} fill="#f2f4e9" />
+      <Rect x={7} y={4.00977} width={1358.56} height={1002.99} fill="#f3f1e8" />
+      {HOME_BACKGROUND_STRIPES.map(({ x, y }) => (
+        <Rect
+          key={x}
+          x={x}
+          y={y}
+          width={59.6333}
+          height={1002.99}
+          fill="#f0edd9"
+        />
+      ))}
+    </Svg>
   );
 }
 
@@ -371,135 +440,71 @@ function Pulse({
 }
 
 function StartScreen({
-  title,
   onStart,
-  children,
+  game,
+  onHome,
+  sound,
 }: {
-  title: string;
   onStart: () => void;
+  game: GameId;
   onHome: () => void;
   sound: (name: SoundName) => void;
-  children: React.ReactNode;
 }) {
   const { width, height } = useWindowDimensions();
-  const designFrame = title === 'STICK AND FIX' || title === 'DRESS UP';
-  const frame = designFrame ? aspectFrame(width, height, 1366 / 1024) : null;
-  const titleText: Record<string, string> = {
-    'SAFETY CHECK': 'SAFETY\nCHECK',
-    'STICK AND FIX': 'STICK AND\nFIX',
-    'DRESS UP': 'DRESS UP',
-    'CLEAN UP': 'CLEAN UP',
-    'MORNING CLEANSE': 'MORNING\nCLEANSE',
-  };
-  const titleStyle =
-    title === 'SAFETY CHECK'
-      ? {
-          top: '12.5%',
-          left: 0,
-          width: '100%',
-          fontSize: Math.min(Math.max(width * 0.1, 51.2), 121.6),
-          lineHeight: Math.min(Math.max(width * 0.1, 51.2), 121.6) * 0.82,
-        }
-      : title === 'STICK AND FIX'
-        ? {
-            top: '12.59%',
-            left: '19.05%',
-            width: '61.2%',
-            height: '26.17%',
-            fontSize: (frame?.width ?? width) * 0.13177,
-            lineHeight: (frame?.width ?? width) * 0.13177 * 0.791,
-            letterSpacing: (frame?.width ?? width) * 0.00395,
-          }
-        : title === 'DRESS UP'
-          ? {
-              top: '12.7%',
-              left: 0,
-              width: '100%',
-              fontSize: Math.min(Math.max(width * 0.1, 64), 110),
-              lineHeight: Math.min(Math.max(width * 0.1, 64), 110) * 0.94,
-            }
-          : title === 'CLEAN UP'
-            ? {
-                top: '17%',
-                left: 0,
-                width: '100%',
-                fontSize: Math.min(Math.max(width * 0.11, 48), 121.6),
-                lineHeight: Math.min(Math.max(width * 0.11, 48), 121.6) * 0.9,
-              }
-            : {
-                top: '12.7%',
-                left: 0,
-                width: '100%',
-                fontSize: Math.min(Math.max(width * 0.1, 64), 110),
-                lineHeight: Math.min(Math.max(width * 0.1, 64), 110) * 0.94,
-              };
-  const buttonPosition = {
-    left: '50%',
-    bottom: '8%',
-  };
-  const buttonStyle =
-    title === 'SAFETY CHECK'
-      ? {
-          ...buttonPosition,
-          width: Math.min(Math.max(width * 0.235, 180), 240),
-          height: 72,
-          transform: [{ translateX: -Math.min(Math.max(width * 0.235, 180), 240) / 2 }],
-          borderWidth: 2,
-          borderRadius: 15,
-        }
-      : title === 'STICK AND FIX' || title === 'DRESS UP'
-        ? {
-            ...buttonPosition,
-            width: '24.231%',
-            height: '9.375%',
-            minWidth: 0,
-            minHeight: 0,
-            paddingHorizontal: 0,
-            borderWidth: (frame?.width ?? width) * 0.0022,
-            borderRadius: (frame?.width ?? width) * 0.01098,
-            transform: [
-              { translateX: -((frame?.width ?? width) * 0.24231) / 2 },
-              { rotate: '0.53deg' },
-            ],
-          }
-        : title === 'CLEAN UP'
-          ? {
-              ...buttonPosition,
-              width: Math.min(Math.max(width * 0.246, 180), 260),
-              height: Math.min(Math.max(height * 0.1, 60), 80),
-              transform: [{ translateX: -Math.min(Math.max(width * 0.246, 180), 260) / 2 }],
-              borderWidth: Math.min(Math.max(width * 0.003, 2), 3),
-              borderRadius: Math.min(Math.max(width * 0.015, 10), 16),
-            }
-          : {
-              ...buttonPosition,
-              width: Math.min(Math.max(width * 0.247, 250), 332),
-              height: Math.min(Math.max(height * 0.1, 70), 90),
-              transform: [{ translateX: -Math.min(Math.max(width * 0.247, 250), 332) / 2 }],
-              borderWidth: 3,
-              borderRadius: 15,
-            };
-  const buttonFontSize =
-    title === 'SAFETY CHECK'
-      ? Math.min(Math.max(width * 0.033, 25.6), 40)
-      : title === 'STICK AND FIX' || title === 'DRESS UP'
-        ? (frame?.width ?? width) * 0.03514
-        : title === 'CLEAN UP'
-          ? Math.min(Math.max(width * 0.032, 20), 38.4)
-          : Math.min(Math.max(width * 0.035, 32), 42);
+  const artworkScale = Math.min(1, width / 1366, height / 1024);
+  const frame = { width: 1366 * artworkScale, height: 1024 * artworkScale };
+  const { artwork: Artwork, closeButton } = OPENING_SCREENS[game];
 
   return (
     <View style={styles.startScene}>
-      <View style={[styles.startCanvas, frame && { alignSelf: 'center', ...frame }]}>
-        <SceneBackground pattern={designFrame ? 'opening' : 'game'} />
-        <Label style={[styles.startTitle, titleStyle]}>{titleText[title]}</Label>
-        {children}
-        <PrimaryButton
-          label="Start game"
-          text="START"
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 1366 1024"
+        preserveAspectRatio="xMidYMid slice"
+        style={StyleSheet.absoluteFill}
+      >
+        <Rect width={1366} height={1024} fill="#F3F1E8" />
+        {GAME_OPENING_STRIPE_X.map((x) => (
+          <Rect
+            key={x}
+            x={x}
+            y={-20.8428}
+            width={63.3703}
+            height={1065.84}
+            fill="#E0D586"
+            fillOpacity={0.15}
+          />
+        ))}
+      </Svg>
+      <View style={[styles.startCanvas, { alignSelf: 'center', ...frame }]}>
+        <Artwork width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Start game"
           onPress={onStart}
-          style={[styles.startAction, buttonStyle]}
-          textStyle={{ fontSize: buttonFontSize, letterSpacing: buttonFontSize * 0.03 }}
+          style={{
+            position: 'absolute',
+            left: `${(509.41 / 1366) * 100}%`,
+            top: `${(774.486 / 1024) * 100}%`,
+            width: `${(334 / 1366) * 100}%`,
+            height: `${(99 / 1024) * 100}%`,
+          }}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Return to game selection"
+          onPress={() => {
+            sound('click');
+            onHome();
+          }}
+          style={{
+            position: 'absolute',
+            left: `${(closeButton.x / 1366) * 100}%`,
+            top: `${(closeButton.y / 1024) * 100}%`,
+            width: `${(102 / 1366) * 100}%`,
+            height: `${(103 / 1024) * 100}%`,
+          }}
         />
       </View>
     </View>
@@ -510,12 +515,16 @@ function HoldForParents({
   sound,
   onComplete,
   size,
-  offset,
+  left,
+  top,
+  showBaseArtwork = true,
 }: {
   sound: (name: SoundName) => void;
   onComplete: () => void;
   size: number;
-  offset: number;
+  left: number;
+  top: number;
+  showBaseArtwork?: boolean;
 }) {
   const [progress, setProgress] = useState(0);
   const startedAt = useRef(0);
@@ -535,7 +544,7 @@ function HoldForParents({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Press and hold for five seconds to open parent information"
-      accessibilityHint="Keep holding until the progress circle is full."
+      accessibilityHint="Keep holding for five seconds to open parent information."
       hitSlop={10}
       onPressIn={() => {
         startedAt.current = Date.now();
@@ -553,15 +562,62 @@ function HoldForParents({
       onPressOut={stop}
       style={({ pressed }) => [
         styles.parentsHold,
-        { width: size, height: size, top: offset, right: offset },
+        { width: size, height: size, top, left },
         pressed && styles.buttonPressed,
       ]}
     >
-      <Art source={art.menu.menuBase} style={styles.fill} />
+      {showBaseArtwork && <Art source={art.menu.menuBase} style={styles.fill} />}
       <View style={[styles.holdFill, { height: `${progress * 100}%` }]}>
         <Art source={art.menu.menuFill} style={styles.fill} />
       </View>
     </Pressable>
+  );
+}
+
+function HomeGameCard({
+  game,
+  scale,
+  offsetX,
+  offsetY,
+  sound,
+  onSelect,
+}: {
+  game: (typeof GAME_INFO)[number];
+  scale: number;
+  offsetX: number;
+  offsetY: number;
+  sound: (name: SoundName) => void;
+  onSelect: (id: GameId) => void;
+}) {
+  const Artwork = HOME_GAME_ARTWORK[game.id];
+  const center = HOME_CARD_CENTERS[game.id];
+  const wiggle = useButtonWiggle(true, game.id === 'stick' || game.id === 'clean');
+  const width = HOME_ARTBOARD.cardWidth * scale;
+  const height = HOME_ARTBOARD.cardHeight * scale;
+
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        width,
+        height,
+        left: offsetX + center.x * scale - width / 2,
+        top: offsetY + center.y * scale - height / 2,
+        transform: [{ rotate: wiggle }],
+      }}
+    >
+      <Artwork width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Play ${game.label}`}
+        hitSlop={6}
+        onPress={() => {
+          sound('click');
+          onSelect(game.id);
+        }}
+        style={StyleSheet.absoluteFill}
+      />
+    </Animated.View>
   );
 }
 
@@ -574,99 +630,124 @@ function HomeScreen({
   onSelect: (id: GameId) => void;
   onParents: () => void;
 }) {
-  const { width } = useWindowDimensions();
-  const cardWidth = Math.min(Math.max(width * 0.23, 190), 320);
-  const cardHeight = cardWidth / 1.05;
-  const parentButtonSize = Math.min(Math.max(width * 0.07, 64), 100);
-  const parentButtonOffset = Math.min(Math.max(width * 0.04, 20), 44);
-  const menuArt: Record<GameId, React.ReactNode> = {
-    safety: (
-      <>
-        <Art source={art.menu.safety[0]} fit="xMidYMid meet" style={styles.tileArt} />
-        <Art source={art.menu.safety[1]} fit="xMidYMid meet" style={styles.tileArt} />
-      </>
-    ),
-    stick: <Art source={art.menu.stick} fit="xMidYMid meet" style={[styles.tileArt, styles.stickTileArt]} />,
-    dress: (
-      <>
-        <Art source={art.menu.dress[0]} fit="xMidYMid meet" style={styles.tileArt} />
-        <Art source={art.menu.dress[1]} fit="xMidYMid meet" style={styles.tileArt} />
-      </>
-    ),
-    clean: (
-      <>
-        <Art source={art.menu.clean[0]} fit="xMidYMid meet" style={[styles.tileArt, styles.cleanTileBook]} />
-        <Art source={art.menu.clean[1]} fit="xMidYMid meet" style={[styles.tileArt, styles.cleanTilePencil]} />
-      </>
-    ),
-    morning: (
-      <>
-        <Image
-          source={rasterArt.openingBrush}
-          resizeMode="contain"
-          style={[styles.tileArt, styles.morningTileBrush]}
-        />
-        <Art
-          source={art.menu.morningBrush}
-          fit="xMidYMid meet"
-          style={[styles.tileArt, styles.morningTileBubbles]}
-        />
-      </>
-    ),
-  };
+  const { width, height } = useWindowDimensions();
+  const scale = Math.min(1, width / HOME_ARTBOARD.width, height / HOME_ARTBOARD.height);
+  const artworkWidth = HOME_ARTBOARD.width * scale;
+  const artworkHeight = HOME_ARTBOARD.height * scale;
+  const artworkOffsetX = (width - artworkWidth) / 2;
+  const artworkOffsetY = (height - artworkHeight) / 2;
+  const edgeInset = 16 * scale;
+  const parentButtonSize = 94.103 * scale;
 
   return (
     <View style={styles.homeScreen}>
-      <SceneBackground />
-      <HoldForParents
-        sound={sound}
-        onComplete={onParents}
-        size={parentButtonSize}
-        offset={parentButtonOffset}
-      />
-      {GAME_INFO.map((game) => {
-        const placement: Record<GameId, object> = {
-          safety: { top: '21%', left: '7%' },
-          stick: { top: '14%', left: '38%' },
-          dress: { top: '21%', right: '7%' },
-          clean: { bottom: '7%', left: '21%' },
-          morning: { bottom: '6%', right: '21%' },
-        };
-        return (
-          <Wiggle
+      <View style={styles.homeCanvas}>
+        <OpeningScreenBackground />
+        <OpeningScreenArtwork
+          width={artworkWidth}
+          height={artworkHeight}
+          preserveAspectRatio="xMidYMid meet"
+          style={{ position: 'absolute', left: artworkOffsetX, top: artworkOffsetY }}
+        />
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: edgeInset,
+            top: edgeInset,
+            width: 94 * scale,
+            height: 94 * scale,
+            overflow: 'hidden',
+          }}
+        >
+          <Image
+            source={require('./assets/opening-screen-logo-top.jpg')}
+            resizeMode="stretch"
+            style={{ width: 93.999906 * scale, height: 94.0228608 * scale }}
+          />
+        </View>
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: edgeInset,
+            bottom: edgeInset,
+            width: 125 * scale,
+            height: 118 * scale,
+            overflow: 'hidden',
+          }}
+        >
+          <Image
+            source={require('./assets/opening-screen-logo-bottom.png')}
+            resizeMode="stretch"
+            style={{
+              position: 'absolute',
+              left: -0.33280125 * scale,
+              top: 0,
+              width: 125.665 * scale,
+              height: 117.99969792 * scale,
+            }}
+          />
+        </View>
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            right: 0,
+            bottom: 0,
+            width: 283 * scale,
+            height: 321 * scale,
+            overflow: 'hidden',
+          }}
+        >
+          <Image
+            source={require('./assets/opening-screen-turtle.png')}
+            resizeMode="stretch"
+            style={{ width: 353 * scale, height: 422 * scale }}
+          />
+        </View>
+        <Svg
+          width={94.103 * scale}
+          height={93.162 * scale}
+          viewBox="1225.64 48.0908 94.103 93.162"
+          preserveAspectRatio="xMidYMid meet"
+          style={{ position: 'absolute', right: edgeInset, top: edgeInset }}
+        >
+          <Rect
+            x={1225.64}
+            y={48.0908}
+            width={94.103}
+            height={93.162}
+            rx={46.581}
+            fill="white"
+          />
+          <Path
+            d="M1257.69 81.6719H1287.69M1257.69 93.9628H1287.69M1257.69 107.672H1287.69"
+            strokeWidth={6}
+            strokeLinecap="round"
+            stroke="#477745"
+          />
+        </Svg>
+        <HoldForParents
+          sound={sound}
+          onComplete={onParents}
+          size={parentButtonSize}
+          left={width - edgeInset - parentButtonSize}
+          top={edgeInset}
+          showBaseArtwork={false}
+        />
+        {GAME_INFO.map((game) => (
+          <HomeGameCard
             key={game.id}
-            style={[
-              styles.homeCardMotion,
-              { width: cardWidth, height: cardHeight, ...placement[game.id] },
-            ]}
-            reverse={game.id === 'stick'}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Play ${game.label}`}
-              hitSlop={6}
-              onPress={() => {
-                sound('click');
-                onSelect(game.id);
-              }}
-              style={({ pressed }) => [styles.homeCard, pressed && styles.cardPressed]}
-            >
-              {menuArt[game.id]}
-              <Label
-                style={[
-                  styles.homeCardText,
-                  {
-                    fontSize: Math.min(Math.max(width * 0.03, 19.2), 40),
-                    lineHeight: Math.min(Math.max(width * 0.03, 19.2), 40) * 0.85,
-                  },
-                ]}
-              >
-                {game.label}
-              </Label>
-            </Pressable>
-          </Wiggle>
-        );
-      })}
+            game={game}
+            scale={scale}
+            offsetX={artworkOffsetX}
+            offsetY={artworkOffsetY}
+            sound={sound}
+            onSelect={onSelect}
+          />
+        ))}
+      </View>
     </View>
   );
 }
@@ -964,21 +1045,17 @@ function SafetySadFace() {
   );
 }
 
-function SafetyGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundName) => void }) {
+function SafetyGame({
+  onHome,
+  onOpeningComplete,
+  sound,
+}: {
+  onHome: () => void;
+  onOpeningComplete: () => void;
+  sound: (name: SoundName) => void;
+}) {
   const { width, height } = useWindowDimensions();
   const frame = aspectFrame(width, height, 1.3731);
-  const turtleStyle = {
-    left: '10.5%',
-    bottom: '22%',
-    width: '27%',
-    height: '43%',
-  };
-  const helmetStyle = {
-    right: '7%',
-    bottom: '22%',
-    width: '27%',
-    height: '39%',
-  };
   const [started, setStarted] = useState(false);
   const [equipped, setEquipped] = useState<number | null>(null);
   const labels = ['sock', 'helmet', 'apple', 'basketball', 'bookset', 'bowl', 'cookie'];
@@ -1003,20 +1080,16 @@ function SafetyGame({ onHome, sound }: { onHome: () => void; sound: (name: Sound
   if (!started) {
     return (
       <StartScreen
-        title="SAFETY CHECK"
+        game="safety"
         onHome={onHome}
         sound={sound}
         onStart={() => {
           sound('click');
+          onOpeningComplete();
           setChoiceOrder(shuffledIndices(labels.length));
           setStarted(true);
         }}
-      >
-        <FloatingArt source={art.safety.startTurtle[0]} fit="xMidYMid meet" style={[styles.safetyTurtle, turtleStyle]} />
-        <Art source={art.safety.startTurtle[1]} fit="xMidYMid meet" style={[styles.safetyTurtleOverlay, turtleStyle]} />
-        <FloatingArt source={art.safety.startHelmet[0]} fit="xMidYMid meet" style={[styles.safetyHelmet, helmetStyle]} reverse />
-        <Art source={art.safety.startHelmet[1]} fit="xMidYMid meet" style={[styles.safetyHelmetOverlay, helmetStyle]} />
-      </StartScreen>
+      />
     );
   }
 
@@ -1125,7 +1198,15 @@ const RUNNER_HORIZON_Y = 2923.6;
 const RUNNER_MAX_CONE_WIDTH_RATIO = 0.15;
 const TOTAL_BANDAGES = 5;
 
-function StickGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundName) => void }) {
+function StickGame({
+  onHome,
+  onOpeningComplete,
+  sound,
+}: {
+  onHome: () => void;
+  onOpeningComplete: () => void;
+  sound: (name: SoundName) => void;
+}) {
   const { width, height } = useWindowDimensions();
   const [openingComplete, setOpeningComplete] = useState(false);
   const [started, setStarted] = useState(false);
@@ -1349,36 +1430,17 @@ function StickGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundN
   );
 
   if (!openingComplete) {
-    const turtleWidth = Math.min(Math.max(width * 0.26, 215), 298);
-    const bandageWidth = Math.min(Math.max(width * 0.265, 200), 310);
     return (
       <StartScreen
-        title="STICK AND FIX"
+        game="stick"
         onHome={onHome}
         sound={sound}
         onStart={() => {
           sound('click');
+          onOpeningComplete();
           setOpeningComplete(true);
         }}
-      >
-        <FloatingArt
-          source={art.stick.openingTurtle}
-          fit="xMidYMid meet"
-          style={[
-            styles.stickOpeningTurtle,
-            { left: '7%', top: '35%', width: turtleWidth, height: turtleWidth * (100 / 85) },
-          ]}
-        />
-        <FloatingArt
-          source={art.stick.openingBandage}
-          fit="xMidYMid meet"
-          reverse
-          style={[
-            styles.stickOpeningBandage,
-            { right: '7.2%', top: '38.5%', width: bandageWidth, height: bandageWidth },
-          ]}
-        />
-      </StartScreen>
+      />
     );
   }
 
@@ -1885,7 +1947,15 @@ function DressShellForeground() {
   );
 }
 
-function DressGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundName) => void }) {
+function DressGame({
+  onHome,
+  onOpeningComplete,
+  sound,
+}: {
+  onHome: () => void;
+  onOpeningComplete: () => void;
+  sound: (name: SoundName) => void;
+}) {
   const { width, height } = useWindowDimensions();
   const frame = aspectFrame(width, height, 1370 / 1030);
   const wardrobeItemHeight = Math.min(Math.max(frame.height * 0.18, 96), 160);
@@ -1931,29 +2001,16 @@ function DressGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundN
 
   if (!started) {
     return (
-      <StartScreen title="DRESS UP" onHome={onHome} sound={sound} onStart={() => { sound('click'); setStarted(true); }}>
-        <FloatingArt
-          source={art.dress.openingShadow}
-          fit="xMidYMid meet"
-          style={{ position: 'absolute', top: '33.581%', left: '4.157%', width: '28.079%', height: '54.648%' }}
-        />
-        <Art
-          source={art.dress.openingTurtle}
-          fit="xMidYMid meet"
-          style={{ position: 'absolute', top: '34.251%', left: '7.222%', width: '26.924%', height: '52.809%' }}
-        />
-        <FloatingArt
-          source={art.dress.openingCard}
-          fit="xMidYMid meet"
-          style={{ position: 'absolute', top: '40.723%', left: '60.835%', width: '26.428%', height: '31.152%' }}
-          reverse
-        />
-        <Art
-          source={art.dress.openingShirt}
-          fit="xMidYMid meet"
-          style={{ position: 'absolute', top: '39.935%', left: '59.384%', width: '28.223%', height: '31.919%' }}
-        />
-      </StartScreen>
+      <StartScreen
+        game="dress"
+        onHome={onHome}
+        sound={sound}
+        onStart={() => {
+          sound('click');
+          onOpeningComplete();
+          setStarted(true);
+        }}
+      />
     );
   }
 
@@ -2177,7 +2234,15 @@ function CleanObjectItem({
   );
 }
 
-function CleanGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundName) => void }) {
+function CleanGame({
+  onHome,
+  onOpeningComplete,
+  sound,
+}: {
+  onHome: () => void;
+  onOpeningComplete: () => void;
+  sound: (name: SoundName) => void;
+}) {
   const { width, height } = useWindowDimensions();
   const frame = aspectFrame(width, height, 4 / 3);
   const [started, setStarted] = useState(false);
@@ -2194,22 +2259,17 @@ function CleanGame({ onHome, sound }: { onHome: () => void; sound: (name: SoundN
   };
 
   if (!started) {
-    const turtleWidth = Math.min(Math.max(width * 0.26, 215), 298);
-    const pensWidth = Math.min(Math.max(width * 0.185, 180), 245);
-    const pensHeight = Math.min(Math.max(height * 0.49, 300), 380);
     return (
-      <StartScreen title="CLEAN UP" onHome={onHome} sound={sound} onStart={() => { sound('click'); setStarted(true); }}>
-        <FloatingArt
-          source={art.clean.openingTurtle}
-          fit="xMidYMid meet"
-          style={[styles.cleanOpeningTurtle, { left: '7%', top: '35%', width: turtleWidth, height: turtleWidth * (501.706 / 298.499) }]}
-        />
-        <FloatingArt
-          source={art.clean.openingPens}
-          style={[styles.cleanOpeningPens, { right: '7%', top: '32%', width: pensWidth, height: pensHeight }]}
-          reverse
-        />
-      </StartScreen>
+      <StartScreen
+        game="clean"
+        onHome={onHome}
+        sound={sound}
+        onStart={() => {
+          sound('click');
+          onOpeningComplete();
+          setStarted(true);
+        }}
+      />
     );
   }
 
@@ -2368,10 +2428,12 @@ function MorningWindowScene({
 
 function MorningGame({
   onHome,
+  onOpeningComplete,
   sound,
   brushPlayer,
 }: {
   onHome: () => void;
+  onOpeningComplete: () => void;
   sound: (name: SoundName) => void;
   brushPlayer: ReturnType<typeof useAudioPlayer>;
 }) {
@@ -2480,56 +2542,17 @@ function MorningGame({
   );
 
   if (!started) {
-    const turtleWidth = Math.min(Math.max(width * 0.26, 215), 298);
-    const turtleHeight = turtleWidth * (501.706 / 298.499);
-    const turtleLeft = width * 0.075;
-    const turtleTop = height - turtleHeight - height * 0.02;
-    const brushWidth = Math.min(Math.max(width * 0.28, 280), 350);
-    const brushHeight = brushWidth * (108.655 / 392.93);
-    const bubblesWidth = Math.min(Math.max(width * 0.065, 60), 82);
     return (
-      <StartScreen title="MORNING CLEANSE" onHome={onHome} sound={sound} onStart={() => { sound('click'); setStarted(true); }}>
-        <FloatingArt
-          source={art.morning.turtleShadow}
-          fit="xMidYMid meet"
-          style={{ position: 'absolute', left: turtleLeft - turtleWidth * 0.045, top: turtleTop - turtleHeight * 0.017, width: turtleWidth * 1.045, height: turtleHeight }}
-        />
-        <Art
-          source={art.morning.turtle}
-          fit="xMidYMid meet"
-          style={{ position: 'absolute', left: turtleLeft, top: turtleTop, width: turtleWidth, height: turtleHeight }}
-        />
-        <Wiggle
-          style={{
-            position: 'absolute',
-            right: width * 0.08,
-            bottom: height * 0.31,
-            width: brushWidth,
-            height: brushHeight,
-          }}
-          reverse
-        >
-          <View style={styles.morningBrushRotation}>
-            <Art source={art.morning.brushShadow} fit="xMidYMid meet" style={styles.fill} />
-            <Image
-              source={rasterArt.openingBrush}
-              resizeMode="contain"
-              style={styles.morningBrushColor}
-            />
-          </View>
-        </Wiggle>
-        <Art
-          source={art.morning.bubbles}
-          fit="xMidYMid meet"
-          style={{
-            position: 'absolute',
-            top: '43.5%',
-            right: '19.2%',
-            width: bubblesWidth,
-            height: bubblesWidth * (70 / 122.373),
-          }}
-        />
-      </StartScreen>
+      <StartScreen
+        game="morning"
+        onHome={onHome}
+        sound={sound}
+        onStart={() => {
+          sound('click');
+          onOpeningComplete();
+          setStarted(true);
+        }}
+      />
     );
   }
 
@@ -2647,6 +2670,7 @@ function GameRouter({
   onHome,
   onSelect,
   onParents,
+  onOpeningComplete,
   sound,
   brushPlayer,
 }: {
@@ -2654,6 +2678,7 @@ function GameRouter({
   onHome: () => void;
   onSelect: (id: GameId) => void;
   onParents: () => void;
+  onOpeningComplete: () => void;
   sound: (name: SoundName) => void;
   brushPlayer: ReturnType<typeof useAudioPlayer>;
 }) {
@@ -2663,15 +2688,16 @@ function GameRouter({
   if (screen === 'parents') {
     return <ParentsScreen sound={sound} onHome={onHome} />;
   }
-  if (screen === 'safety') return <SafetyGame onHome={onHome} sound={sound} />;
-  if (screen === 'stick') return <StickGame onHome={onHome} sound={sound} />;
-  if (screen === 'dress') return <DressGame onHome={onHome} sound={sound} />;
-  if (screen === 'clean') return <CleanGame onHome={onHome} sound={sound} />;
-  return <MorningGame onHome={onHome} sound={sound} brushPlayer={brushPlayer} />;
+  if (screen === 'safety') return <SafetyGame onHome={onHome} onOpeningComplete={onOpeningComplete} sound={sound} />;
+  if (screen === 'stick') return <StickGame onHome={onHome} onOpeningComplete={onOpeningComplete} sound={sound} />;
+  if (screen === 'dress') return <DressGame onHome={onHome} onOpeningComplete={onOpeningComplete} sound={sound} />;
+  if (screen === 'clean') return <CleanGame onHome={onHome} onOpeningComplete={onOpeningComplete} sound={sound} />;
+  return <MorningGame onHome={onHome} onOpeningComplete={onOpeningComplete} sound={sound} brushPlayer={brushPlayer} />;
 }
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
+  const [isOpeningScreen, setIsOpeningScreen] = useState(false);
   const { width } = useWindowDimensions();
   const logoSize = Math.min(Math.max(width * 0.09, 88), 128);
   const [fontsLoaded] = useFonts({
@@ -2696,8 +2722,14 @@ export default function App() {
     });
   };
 
-  const goHome = () => setScreen('home');
-  const selectGame = (id: GameId | 'parents') => setScreen(id);
+  const goHome = () => {
+    setScreen('home');
+    setIsOpeningScreen(false);
+  };
+  const selectGame = (id: GameId | 'parents') => {
+    setScreen(id);
+    setIsOpeningScreen(id !== 'parents');
+  };
 
   return (
     <SafeAreaProvider>
@@ -2710,33 +2742,39 @@ export default function App() {
                 screen={screen}
                 onHome={goHome}
                 onSelect={selectGame}
-                onParents={() => setScreen('parents')}
+                onParents={() => {
+                  setScreen('parents');
+                  setIsOpeningScreen(false);
+                }}
+                onOpeningComplete={() => setIsOpeningScreen(false)}
                 sound={sound}
                 brushPlayer={brushPlayer}
               />
-              {screen !== 'home' && screen !== 'parents' && (
+              {screen !== 'home' && screen !== 'parents' && !isOpeningScreen && (
                 <ReturnHomeButton onHome={goHome} sound={sound} />
               )}
-              <View
-                pointerEvents="none"
-                style={[
-                  styles.appLogo,
-                  { width: logoSize, height: logoSize, borderRadius: logoSize / 2 },
-                ]}
-              >
-                <Image
-                  source={require('./assets/logos/sac-brant.jpg')}
-                  resizeMode="contain"
+              {screen !== 'home' && (
+                <View
+                  pointerEvents="none"
                   style={[
-                    styles.appLogoImage,
-                    {
-                      width: logoSize,
-                      height: logoSize,
-                      borderRadius: logoSize / 2,
-                    },
+                    styles.appLogo,
+                    { width: logoSize, height: logoSize, borderRadius: logoSize / 2 },
                   ]}
-                />
-              </View>
+                >
+                  <Image
+                    source={require('./assets/logos/sac-brant.jpg')}
+                    resizeMode="contain"
+                    style={[
+                      styles.appLogoImage,
+                      {
+                        width: logoSize,
+                        height: logoSize,
+                        borderRadius: logoSize / 2,
+                      },
+                    ]}
+                  />
+                </View>
+              )}
             </>
           ) : (
             <View style={styles.loading}>
@@ -2772,6 +2810,24 @@ const styles = StyleSheet.create({
   buttonPressed: { transform: [{ scale: 0.97 }] },
   cardPressed: { transform: [{ scale: 0.96 }], backgroundColor: '#f7e9d7' },
   sceneBackground: { ...StyleSheet.absoluteFill, backgroundColor: COLORS.paper },
+  homeBackgroundFrame: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: '#f2f4e9',
+  },
+  homeBackgroundSurface: {
+    position: 'absolute',
+    left: '0.512%',
+    top: '0.398%',
+    right: '0.032%',
+    bottom: 0,
+    backgroundColor: COLORS.paper,
+  },
+  homeBackgroundStripe: {
+    position: 'absolute',
+    top: '0.398%',
+    bottom: 0,
+    backgroundColor: '#f0edd9',
+  },
   backgroundStripe: {
     position: 'absolute',
     top: 0,
@@ -2784,31 +2840,12 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: 'rgba(224, 213, 134, 0.15)',
   },
-  homeScreen: { flex: 1, overflow: 'hidden', backgroundColor: COLORS.paper },
-  homeCardMotion: { position: 'absolute' },
-  homeCard: {
+  homeScreen: {
     flex: 1,
-    backgroundColor: COLORS.paper,
-    borderWidth: 5,
-    borderColor: COLORS.red,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
+    backgroundColor: '#f2f4e9',
   },
-  tileArt: { position: 'absolute', left: '20%', top: '15%', width: '60%', height: '48%' },
-  stickTileArt: { transform: [{ rotate: '-8deg' }] },
-  cleanTileBook: { transform: [{ rotate: '-46deg' }] },
-  cleanTilePencil: { transform: [{ rotate: '134deg' }, { scaleY: -1 }] },
-  morningTileBrush: { left: '20%', top: '24%', width: '60%', height: '55%', transform: [{ rotate: '-14deg' }] },
-  morningTileBubbles: { left: '35%', top: '-10%', width: '55%', height: '65%' },
-  homeCardText: {
-    position: 'absolute',
-    left: '8%',
-    right: '8%',
-    bottom: '10%',
-    textAlign: 'center',
-    letterSpacing: 1,
-  },
+  homeCanvas: { flex: 1, width: '100%', height: '100%', position: 'relative', overflow: 'hidden' },
   parentsHold: {
     position: 'absolute',
     zIndex: 5,
@@ -2862,29 +2899,7 @@ const styles = StyleSheet.create({
   },
   returnHomeText: { fontSize: 16 },
   startScene: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.paper },
-  startCanvas: { position: 'relative', width: '100%', height: '100%', overflow: 'hidden', backgroundColor: COLORS.paper },
-  startTitle: {
-    position: 'absolute',
-    textAlign: 'center',
-    color: COLORS.red,
-    fontWeight: '900',
-    includeFontPadding: false,
-  },
-  startAction: {
-    position: 'absolute',
-    zIndex: 5,
-    minWidth: 180,
-    minHeight: 60,
-    paddingHorizontal: 0,
-    borderWidth: 2,
-    borderColor: COLORS.red,
-    borderRadius: 15,
-    backgroundColor: COLORS.cream,
-  },
-  safetyTurtle: { position: 'absolute' },
-  safetyTurtleOverlay: { position: 'absolute' },
-  safetyHelmet: { position: 'absolute' },
-  safetyHelmetOverlay: { position: 'absolute' },
+  startCanvas: { position: 'relative', width: '100%', height: '100%', overflow: 'hidden' },
   gameScreen: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   safetyGameFrame: { position: 'relative', overflow: 'hidden' },
   safetyStage: { position: 'absolute', width: '100%', height: '100%' },
@@ -3006,8 +3021,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     transform: [{ translateX: -100 }],
   },
-  stickOpeningTurtle: { position: 'absolute' },
-  stickOpeningBandage: { position: 'absolute' },
   dressScreen: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   dressStage: { position: 'relative', overflow: 'hidden', backgroundColor: COLORS.paper },
   dressStripedWall: { position: 'absolute', left: 0, top: 0, bottom: '16.7%', width: '50.15%', backgroundColor: COLORS.paper },
@@ -3048,8 +3061,6 @@ const styles = StyleSheet.create({
   cleanBasket: { position: 'absolute', zIndex: 2, top: '32.3%', left: '63.3%', width: '19.6%', height: '33.6%' },
   cleanObject: { position: 'absolute', zIndex: 4 },
   phone: { position: 'absolute', zIndex: 4, top: '66.5%', left: '56.7%', width: '5.2%', height: '11.4%', transform: [{ rotate: '-10deg' }] },
-  cleanOpeningTurtle: { position: 'absolute' },
-  cleanOpeningPens: { position: 'absolute' },
   parentsScreen: { flex: 1, overflow: 'hidden', backgroundColor: COLORS.paper },
   parentsContent: { paddingTop: 36, paddingBottom: 80 },
   parentsHeader: { minHeight: 74, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
@@ -3139,6 +3150,4 @@ const styles = StyleSheet.create({
   },
   tapRing: { width: 18, height: 18, borderWidth: 2, borderColor: '#5eae52', borderRadius: 9 },
   brushHintText: { color: '#3f5e3c', fontSize: 16, fontWeight: '600' },
-  morningBrushRotation: { ...StyleSheet.absoluteFill, transform: [{ rotate: '125deg' }] },
-  morningBrushColor: { position: 'absolute', left: 0, top: '0.5%', width: '100%', height: '84%' },
 });

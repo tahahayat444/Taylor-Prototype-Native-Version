@@ -34,7 +34,7 @@ Build signed store binaries with EAS Build after configuring the app identifiers
 ## Implementation notes
 
 - Game screens use native React Native components, with `react-native-svg` components for the existing vector illustrations.
-- Game actions retain tap controls and add direct drag/swipe gestures for safety items, the Stick and Fix rider and bandages, wardrobe pieces, cleanup objects, and the toothbrush. Bandage placement gives distinct feedback on the injury, elsewhere on the arm, and on the ground.
+- Game actions retain tap controls and add direct drag/swipe gestures for safety items, the Bandage Buddy rider and bandages, wardrobe pieces, cleanup objects, and Taylor's teeth. Bandage placement gives distinct feedback on the injury, elsewhere on the arm, and on the ground.
 - Dress Up keeps the original neutral wardrobe treatment; clothing choices are unframed and can be scrolled or dragged onto Taylor.
 - The game logic and art are bundled locally; the app does not load the web project or use a WebView.
 - The Nunito font is bundled as a native-compatible TTF and licensed under the SIL Open Font License.
