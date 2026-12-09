@@ -17,6 +17,7 @@ import {
   useWindowDimensions,
   type GestureResponderEvent,
   type LayoutChangeEvent,
+  type ScrollViewInstance,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
@@ -34,7 +35,14 @@ import OpeningScreenGameTaylorTeeth from './assets/opening-screen-game-dress.svg
 import OpeningScreenGameBandageBuddy from './assets/opening-screen-game-morning.svg';
 import OpeningScreenGameSafety from './assets/opening-screen-game-safety.svg';
 import OpeningScreenGameDress from './assets/opening-screen-game-stick.svg';
+import GameLaunchSplashArtwork from './assets/opening-game-splash.svg';
+import WelcomeChoiceArtwork from './assets/welcome-choice-screen.svg';
 import ForCaringAdultsArtwork from './assets/art/parents/for-caring-adults.svg';
+import ParentsSafetyArtwork from './assets/art/parents/safety-check.svg';
+import ParentsBandageArtwork from './assets/art/parents/bandage-buddy.svg';
+import ParentsDressArtwork from './assets/art/parents/dress-up.svg';
+import ParentsCleanArtwork from './assets/art/parents/clean-up.svg';
+import ParentsTeethArtwork from './assets/art/parents/taylors-teeth.svg';
 import { art, rasterArt } from './src/art';
 
 type GameId = 'safety' | 'stick' | 'dress' | 'clean' | 'morning';
@@ -104,13 +112,27 @@ const HOME_BACKGROUND_STRIPES = [
 const ABOUT_APP_COPY =
   'Taylor the Turtle is a collection of playful, hands-on games. Children can explore safety, caring for Taylor, getting dressed, tidying up, and daily routines through simple touch interactions.';
 
-const GAME_DESCRIPTIONS: Record<GameId, string> = {
-  safety: 'Choose a safety item for Taylor and see how it fits.',
-  stick: 'Help Taylor ride along the sidewalk, then place bandages after a tumble.',
-  dress: 'Explore clothing and colors by dressing Taylor in different outfits.',
-  clean: 'Tap or drag toys and supplies into the basket to tidy the room.',
-  morning: "Use the toothbrush to brush Taylor's teeth and clear away the foam.",
+const PARENTS_GAME_ARTWORK: Record<GameId, { artwork: SvgComponent; height: number }> = {
+  safety: { artwork: ParentsSafetyArtwork, height: 2523 },
+  stick: { artwork: ParentsBandageArtwork, height: 2765 },
+  dress: { artwork: ParentsDressArtwork, height: 2767 },
+  clean: { artwork: ParentsCleanArtwork, height: 3025 },
+  morning: { artwork: ParentsTeethArtwork, height: 2740 },
 };
+
+const PARENTS_GAME_BUBBLES: Array<{
+  game: (typeof GAME_INFO)[number];
+  centerX: number;
+  centerY: number;
+  radiusX: number;
+  radiusY: number;
+}> = [
+  { game: GAME_INFO[0], centerX: 289.236, centerY: 1959.95, radiusX: 186.866, radiusY: 129.947 },
+  { game: GAME_INFO[2], centerX: 688.369, centerY: 1915.95, radiusX: 186.866, radiusY: 129.947 },
+  { game: GAME_INFO[1], centerX: 1078.87, centerY: 1976.95, radiusX: 186.866, radiusY: 129.947 },
+  { game: GAME_INFO[3], centerX: 417.735, centerY: 2245.65, radiusX: 186.866, radiusY: 129.947 },
+  { game: GAME_INFO[4], centerX: 850.866, centerY: 2234.95, radiusX: 186.866, radiusY: 129.947 },
+];
 
 function Art({
   source: Source,
@@ -124,6 +146,157 @@ function Art({
   return (
     <View pointerEvents="none" style={[styles.artFrame, style]}>
       <Source width="100%" height="100%" preserveAspectRatio={fit} />
+    </View>
+  );
+}
+
+function WelcomeStripeBackground() {
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.welcomeSplashBackground]}>
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 1366 1007"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <Rect width={1366} height={1007} fill="#F3F1E8" />
+        {Array.from({ length: 11 }, (_, index) => (
+          <Rect
+            key={index}
+            x={25.8921 + 126.74 * index}
+            width={63.3703}
+            height={1007}
+            fill="#E0D586"
+            fillOpacity={0.15}
+          />
+        ))}
+      </Svg>
+    </View>
+  );
+}
+
+function WelcomeSplash({
+  onFadeStart,
+  onComplete,
+}: {
+  onFadeStart: () => void;
+  onComplete: () => void;
+}) {
+  const opacity = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onFadeStart();
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: 800,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start(({ finished }) => {
+        if (finished) onComplete();
+      });
+    }, 2000);
+
+    return () => {
+      clearTimeout(timer);
+      opacity.stopAnimation();
+    };
+  }, [onComplete, onFadeStart, opacity]);
+
+  return (
+    <Animated.View style={[styles.gameLaunchSplash, { opacity }]}>
+      <WelcomeStripeBackground />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.welcomeSplashArtwork]}>
+        <GameLaunchSplashArtwork width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />
+      </View>
+    </Animated.View>
+  );
+}
+
+function WelcomeChoiceScreen({
+  onPlay,
+  onParents,
+}: {
+  onPlay: () => void;
+  onParents: () => void;
+}) {
+  const { width, height } = useWindowDimensions();
+  const scale = Math.min(width / 1366, height / 1007);
+  const artworkWidth = 1366 * scale;
+  const artworkHeight = 1007 * scale;
+  const offsetX = (width - artworkWidth) / 2;
+  const offsetY = (height - artworkHeight) / 2;
+
+  return (
+    <View style={styles.welcomeChoiceScreen}>
+      <WelcomeStripeBackground />
+      <View
+        style={[
+          styles.welcomeChoiceCanvas,
+          { left: offsetX, top: offsetY, width: artworkWidth, height: artworkHeight },
+        ]}
+      >
+        <WelcomeChoiceArtwork width="100%" height="100%" preserveAspectRatio="none" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Let's play"
+          onPress={onPlay}
+          style={{
+            position: 'absolute',
+            left: 369.791 * scale,
+            top: 456.477 * scale,
+            width: 589.872 * scale,
+            height: 140.826 * scale,
+          }}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="For caring adults"
+          onPress={onParents}
+          style={{
+            position: 'absolute',
+            left: 393.382 * scale,
+            top: 647.486 * scale,
+            width: 541.372 * scale,
+            height: 95.9853 * scale,
+          }}
+        />
+      </View>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.welcomeChoiceCornerArtwork]}>
+        <Image
+          source={require('./assets/welcome-choice-mark.jpg')}
+          resizeMode="stretch"
+          style={{
+            position: 'absolute',
+            left: 12 * scale,
+            top: 12 * scale,
+            width: 99 * scale,
+            height: 99 * scale,
+          }}
+        />
+        <Image
+          source={require('./assets/welcome-choice-logo.png')}
+          resizeMode="stretch"
+          style={{
+            position: 'absolute',
+            left: 111 * scale,
+            top: 12 * scale,
+            width: 134 * scale,
+            height: 126 * scale,
+          }}
+        />
+        <Image
+          source={require('./assets/welcome-choice-character.png')}
+          resizeMode="stretch"
+          style={{
+            position: 'absolute',
+            right: -59 * scale,
+            bottom: -145 * scale,
+            width: 353 * scale,
+            height: 422 * scale,
+          }}
+        />
+      </View>
     </View>
   );
 }
@@ -528,8 +701,11 @@ function HoldForMenu({
   showBaseArtwork?: boolean;
 }) {
   const [progress, setProgress] = useState(0);
+  const [showHint, setShowHint] = useState(false);
   const startedAt = useRef(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openedByHold = useRef(false);
 
   const stop = () => {
     if (timer.current) clearInterval(timer.current);
@@ -537,41 +713,75 @@ function HoldForMenu({
     setProgress(0);
   };
 
-  useEffect(() => () => {
-    if (timer.current) clearInterval(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+      if (hintTimer.current) clearTimeout(hintTimer.current);
+    },
+    [],
+  );
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Press and hold for five seconds to open the menu"
-      accessibilityHint="Keep holding for five seconds to open the menu."
-      hitSlop={10}
-      onPressIn={() => {
-        startedAt.current = Date.now();
-        timer.current = setInterval(() => {
-          const next = Math.min((Date.now() - startedAt.current) / 5000, 1);
-          setProgress(next);
-          if (next >= 1) {
-            if (timer.current) clearInterval(timer.current);
-            timer.current = null;
-            sound('click');
-            onComplete();
-          }
-        }, 40);
-      }}
-      onPressOut={stop}
-      style={({ pressed }) => [
-        styles.parentsHold,
-        { width: size, height: size, top, left },
-        pressed && styles.buttonPressed,
-      ]}
-    >
-      {showBaseArtwork && <Art source={art.menu.menuBase} style={styles.fill} />}
-      <View style={[styles.holdFill, { height: `${progress * 100}%` }]}>
-        <Art source={art.menu.menuFill} style={styles.fill} />
-      </View>
-    </Pressable>
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Press and hold for five seconds to open the menu"
+        accessibilityHint="Keep holding for five seconds to open the menu."
+        hitSlop={10}
+        onPressIn={() => {
+          openedByHold.current = false;
+          if (hintTimer.current) clearTimeout(hintTimer.current);
+          hintTimer.current = null;
+          setShowHint(false);
+          startedAt.current = Date.now();
+          timer.current = setInterval(() => {
+            const next = Math.min((Date.now() - startedAt.current) / 5000, 1);
+            setProgress(next);
+            if (next >= 1) {
+              if (timer.current) clearInterval(timer.current);
+              timer.current = null;
+              openedByHold.current = true;
+              sound('click');
+              onComplete();
+            }
+          }, 40);
+        }}
+        onPress={() => {
+          if (openedByHold.current) return;
+          setShowHint(true);
+          if (hintTimer.current) clearTimeout(hintTimer.current);
+          hintTimer.current = setTimeout(() => {
+            setShowHint(false);
+            hintTimer.current = null;
+          }, 2400);
+        }}
+        onPressOut={stop}
+        style={({ pressed }) => [
+          styles.parentsHold,
+          { width: size, height: size, top, left },
+          pressed && styles.buttonPressed,
+        ]}
+      >
+        {showBaseArtwork && <Art source={art.menu.menuBase} style={styles.fill} />}
+        <View style={[styles.holdFill, { height: `${progress * 100}%` }]}>
+          <Art source={art.menu.menuFill} style={styles.fill} />
+        </View>
+      </Pressable>
+      {showHint && (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.menuTapHint,
+            {
+              top: top + size + 8,
+              left: left + size - 210,
+            },
+          ]}
+        >
+          <Label style={styles.menuTapHintText}>Tap and hold the button</Label>
+        </View>
+      )}
+    </>
   );
 }
 
@@ -845,34 +1055,6 @@ function ParentGameIllustration({ gameId }: { gameId: GameId }) {
   );
 }
 
-function ParentGameCard({
-  game,
-  width,
-  onPress,
-}: {
-  game: (typeof GAME_INFO)[number];
-  width: number;
-  onPress?: () => void;
-}) {
-  const contents = (
-    <>
-      <ParentGameIllustration gameId={game.id} />
-      <Label style={styles.parentCardLabel}>{game.label}</Label>
-    </>
-  );
-  if (!onPress) return <View style={[styles.parentGameCard, { width }]}>{contents}</View>;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Learn about ${game.label}`}
-      onPress={onPress}
-      style={({ pressed }) => [styles.parentGameCard, { width }, pressed && styles.cardPressed]}
-    >
-      {contents}
-    </Pressable>
-  );
-}
-
 function ParentsHomeButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
@@ -887,20 +1069,6 @@ function ParentsHomeButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-function ParentsBackButton({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Back to games"
-      onPress={onPress}
-      style={({ pressed }) => [styles.parentsBackButton, pressed && styles.buttonPressed]}
-    >
-      <Art source={art.menu.back} fit="xMidYMid meet" style={styles.parentsBackIcon} />
-      <Label style={styles.parentsBackLabel}>BACK</Label>
-    </Pressable>
-  );
-}
-
 function ParentsScreen({
   onHome,
   sound,
@@ -908,21 +1076,57 @@ function ParentsScreen({
   onHome: () => void;
   sound: (name: SoundName) => void;
 }) {
+  const [selected, setSelected] = useState<GameId | null>(null);
   const { width } = useWindowDimensions();
-  const artworkWidth = width;
-  const artworkHeight = artworkWidth * (2538 / 1366);
+  const scrollView = useRef<ScrollViewInstance>(null);
+  const listScrollOffset = useRef(0);
+  const restoringListOffset = useRef(false);
+  const selectedArtwork = selected ? PARENTS_GAME_ARTWORK[selected] : null;
+  const artwork = selectedArtwork?.artwork ?? ForCaringAdultsArtwork;
+  const artworkHeight = selectedArtwork?.height ?? 2538;
+  const scaledArtworkHeight = width * (artworkHeight / 1366);
+
+  useEffect(() => {
+    if (!selected) {
+      scrollView.current?.scrollTo({
+        y: listScrollOffset.current,
+        animated: false,
+      });
+    }
+  }, [selected]);
+
+  const openGame = (gameId: GameId) => {
+    sound('click');
+    setSelected(gameId);
+  };
 
   return (
     <View style={styles.parentsScreen}>
       <ScrollView
+        ref={scrollView}
         bounces={false}
-        contentContainerStyle={{ width: artworkWidth, height: artworkHeight }}
+        contentContainerStyle={{ width, height: scaledArtworkHeight }}
+        onScroll={(event) => {
+          if (selected) return;
+          const offset = event.nativeEvent.contentOffset.y;
+          if (restoringListOffset.current) {
+            if (Math.abs(offset - listScrollOffset.current) < 1) {
+              restoringListOffset.current = false;
+            }
+            return;
+          }
+          listScrollOffset.current = offset;
+        }}
+        onScrollBeginDrag={() => {
+          restoringListOffset.current = false;
+        }}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
       >
         <Art
-          source={ForCaringAdultsArtwork}
+          source={artwork}
           fit="none"
-          style={{ width: artworkWidth, height: artworkHeight }}
+          style={{ width, height: scaledArtworkHeight }}
         />
         <Pressable
           accessibilityRole="button"
@@ -934,13 +1138,51 @@ function ParentsScreen({
           style={[
             styles.parentsArtworkHomeHotspot,
             {
-              width: artworkWidth * (157 / 1366),
-              height: artworkHeight * (70 / 2538),
-              left: artworkWidth * (1150 / 1366),
-              top: artworkHeight * (66 / 2538),
+              width: width * (157 / 1366),
+              height: width * (70 / 1366),
+              left: width * (1150 / 1366),
+              top: width * (66 / 1366),
             },
           ]}
         />
+        {!selected &&
+          PARENTS_GAME_BUBBLES.map(({ game, centerX, centerY, radiusX, radiusY }) => (
+            <Pressable
+              key={game.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${game.label} description`}
+              onPress={() => openGame(game.id)}
+              style={[
+                styles.parentsGameHotspot,
+                {
+                  left: (width * (centerX - radiusX)) / 1366,
+                  top: (width * (centerY - radiusY)) / 1366,
+                  width: (width * radiusX * 2) / 1366,
+                  height: (width * radiusY * 2) / 1366,
+                },
+              ]}
+            />
+          ))}
+        {selected && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back to game buttons"
+            onPress={() => {
+              sound('click');
+              restoringListOffset.current = true;
+              setSelected(null);
+            }}
+            style={[
+              styles.parentsArtworkBackHotspot,
+              {
+                left: (width * 160) / 1366,
+                top: (width * 2140) / 1366,
+                width: (width * 280) / 1366,
+                height: (width * 180) / 1366,
+              },
+            ]}
+          />
+        )}
       </ScrollView>
     </View>
   );
@@ -2728,6 +2970,8 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [isOpeningScreen, setIsOpeningScreen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isWelcomeSplashVisible, setIsWelcomeSplashVisible] = useState(true);
+  const [isWelcomeChoiceVisible, setIsWelcomeChoiceVisible] = useState(false);
   const { width } = useWindowDimensions();
   const logoSize = Math.min(Math.max(width * 0.09, 88), 128);
   const [fontsLoaded] = useFonts({
@@ -2804,6 +3048,8 @@ export default function App() {
     setScreen(id);
     setIsOpeningScreen(id !== 'parents');
   };
+  const showWelcomeChoice = useCallback(() => setIsWelcomeChoiceVisible(true), []);
+  const hideWelcomeSplash = useCallback(() => setIsWelcomeSplashVisible(false), []);
 
   return (
     <SafeAreaProvider>
@@ -2860,6 +3106,27 @@ export default function App() {
                   />
                 </View>
               )}
+              {isWelcomeSplashVisible && (
+                <WelcomeSplash
+                  onFadeStart={showWelcomeChoice}
+                  onComplete={hideWelcomeSplash}
+                />
+              )}
+              {isWelcomeChoiceVisible && (
+                <WelcomeChoiceScreen
+                  onPlay={() => {
+                    sound('click');
+                    setIsWelcomeChoiceVisible(false);
+                  }}
+                  onParents={() => {
+                    sound('click');
+                    fadeOpeningMusic();
+                    setScreen('parents');
+                    setIsOpeningScreen(false);
+                    setIsWelcomeChoiceVisible(false);
+                  }}
+                />
+              )}
             </>
           ) : (
             <View style={styles.loading}>
@@ -2875,6 +3142,22 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.paper },
   appContent: { flex: 1, overflow: 'hidden' },
+  gameLaunchSplash: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.paper,
+  },
+  welcomeChoiceScreen: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 55,
+    backgroundColor: COLORS.paper,
+  },
+  welcomeChoiceCanvas: { position: 'absolute', overflow: 'hidden', zIndex: 1 },
+  welcomeChoiceCornerArtwork: { zIndex: 2 },
+  welcomeSplashBackground: { zIndex: 0 },
+  welcomeSplashArtwork: { zIndex: 1 },
   menuOverlay: {
     ...StyleSheet.absoluteFill,
     zIndex: 50,
@@ -2990,6 +3273,18 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     overflow: 'hidden',
   },
+  menuTapHint: {
+    position: 'absolute',
+    zIndex: 30,
+    width: 210,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    alignItems: 'center',
+    borderRadius: 10,
+    backgroundColor: COLORS.ink,
+    elevation: 8,
+  },
+  menuTapHintText: { color: COLORS.cream, fontSize: 14, lineHeight: 18, textAlign: 'center' },
   holdFill: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: COLORS.green },
   primaryButton: {
     minWidth: 180,
@@ -3198,6 +3493,8 @@ const styles = StyleSheet.create({
   phone: { position: 'absolute', zIndex: 4, top: '66.5%', left: '56.7%', width: '5.2%', height: '11.4%', transform: [{ rotate: '-10deg' }] },
   parentsScreen: { flex: 1, overflow: 'hidden', backgroundColor: COLORS.paper },
   parentsArtworkHomeHotspot: { position: 'absolute', zIndex: 10 },
+  parentsGameHotspot: { position: 'absolute', zIndex: 10 },
+  parentsArtworkBackHotspot: { position: 'absolute', zIndex: 10 },
   parentsContent: { paddingTop: 36, paddingBottom: 80 },
   parentsHeader: { minHeight: 74, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   pageTitle: { paddingTop: 8, fontSize: 32, letterSpacing: 1 },
@@ -3244,9 +3541,6 @@ const styles = StyleSheet.create({
   },
   parentsGameDetail: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 54, marginTop: 36 },
   parentsDetailLeft: { alignItems: 'flex-start' },
-  parentsBackButton: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, marginLeft: 20 },
-  parentsBackIcon: { position: 'relative', width: 42, height: 46, transform: [{ rotate: '-90deg' }] },
-  parentsBackLabel: { fontSize: 25, letterSpacing: 0.8 },
   parentsDetailCopy: { flex: 1, maxWidth: 1100, color: COLORS.ink, letterSpacing: 0.3, fontWeight: '600' },
   morningGame: { flex: 1, overflow: 'hidden', backgroundColor: '#d6dae4' },
   morningGridBackground: { ...StyleSheet.absoluteFill, backgroundColor: '#d6dae4' },
