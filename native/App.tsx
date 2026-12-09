@@ -29,6 +29,7 @@ import OpeningTaylorTeeth from './assets/opening-clean-up.svg';
 import OpeningCleanUp from './assets/opening-dress-up.svg';
 import OpeningDressUp from './assets/opening-taylors-teeth.svg';
 import OpeningSafetyCheck from './assets/opening-safety-check.svg';
+import OpeningStartLabel from './assets/opening-start-label.svg';
 import OpeningScreenArtwork from './assets/opening-screen-artwork.svg';
 import OpeningScreenGameClean from './assets/opening-screen-game-clean.svg';
 import OpeningScreenGameTaylorTeeth from './assets/opening-screen-game-dress.svg';
@@ -61,7 +62,7 @@ const COLORS = {
 const GAME_BUTTON_GREEN = '#477745';
 const GAME_BUTTON_TEXT = '#F3F1E8';
 const HOME_MUSIC_VOLUME = 0.35;
-const GAME_MUSIC_VOLUME = HOME_MUSIC_VOLUME * 0.75;
+const GAME_MUSIC_VOLUME = HOME_MUSIC_VOLUME * 0.75 * 0.85 * 0.9;
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -661,14 +662,26 @@ function StartScreen({
           accessibilityRole="button"
           accessibilityLabel="Start game"
           onPress={onStart}
-          style={{
-            position: 'absolute',
-            left: `${(509.41 / 1366) * 100}%`,
-            top: `${(774.486 / 1024) * 100}%`,
-            width: `${(334 / 1366) * 100}%`,
-            height: `${(99 / 1024) * 100}%`,
-          }}
-        />
+          style={({ pressed }) => [
+            styles.openingStartButton,
+            {
+              left: `${(507.41 / 1366) * 100}%`,
+              top: `${(772.486 / 1024) * 100}%`,
+              width: `${(338 / 1366) * 100}%`,
+              height: `${(103 / 1024) * 100}%`,
+              borderRadius: 18 * artworkScale,
+              backgroundColor: pressed ? GAME_BUTTON_GREEN : '#FFFFFF',
+            },
+          ]}
+        >
+          {({ pressed }) => (
+            <OpeningStartLabel
+              width="100%"
+              height="100%"
+              fill={pressed ? '#FFFFFF' : GAME_BUTTON_GREEN}
+            />
+          )}
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Return to game selection"
@@ -840,10 +853,14 @@ function HomeScreen({
   sound,
   onSelect,
   onMenu,
+  musicMuted,
+  onToggleMusic,
 }: {
   sound: (name: SoundName) => void;
   onSelect: (id: GameId) => void;
   onMenu: () => void;
+  musicMuted: boolean;
+  onToggleMusic: () => void;
 }) {
   const { width, height } = useWindowDimensions();
   const scale = Math.min(1, width / HOME_ARTBOARD.width, height / HOME_ARTBOARD.height);
@@ -948,6 +965,47 @@ function HomeScreen({
             stroke="#477745"
           />
         </Svg>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={musicMuted ? 'Unmute music' : 'Mute music'}
+          accessibilityHint="Toggles background music only; sound effects remain on."
+          hitSlop={8}
+          onPress={() => {
+            sound('click');
+            onToggleMusic();
+          }}
+          style={[
+            styles.musicToggle,
+            {
+              right: edgeInset + parentButtonSize + 12 * scale,
+              top: edgeInset,
+              width: parentButtonSize,
+              height: parentButtonSize,
+              borderRadius: parentButtonSize / 2,
+            },
+          ]}
+        >
+          <Svg width="54%" height="54%" viewBox="0 0 24 24">
+            <Path d="M3 9v6h4l5 4V5L7 9H3Z" fill="#477745" />
+            {musicMuted ? (
+              <Path
+                d="M16 9l5 6m0-6-5 6"
+                fill="none"
+                stroke="#477745"
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
+            ) : (
+              <Path
+                d="M16 9a5 5 0 0 1 0 6m2.5-9a9 9 0 0 1 0 12"
+                fill="none"
+                stroke="#477745"
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
+            )}
+          </Svg>
+        </Pressable>
         <HoldForMenu
           sound={sound}
           onComplete={onMenu}
@@ -1507,15 +1565,14 @@ function StickGame({
   const nextConeId = useRef(0);
   const [round, setRound] = useState(0);
   const groundScroll = useRef(new Animated.Value(0)).current;
-  const startRideWiggle = useButtonWiggle(!started);
   const bandageButtonWiggle = useButtonWiggle(fallen && !treatment);
   const runnerWidth = runnerStageSize.width > 1 ? runnerStageSize.width : width;
   const runnerHeight = runnerStageSize.height > 1 ? runnerStageSize.height : height;
   const runnerLanePositions = [0.252, 0.544, 0.836];
   const playerWidth = runnerWidth * 0.3;
   const playerHeight = playerWidth * (1564 / 1919);
-  const bandageButtonWidth = runnerWidth * (11819.1 / 18288);
-  const bandageButtonHeight = runnerHeight * (3374.47 / 14280);
+  const bandageButtonWidth = runnerWidth * 0.3;
+  const bandageButtonHeight = runnerHeight * 0.14;
   const backgroundScale = Math.max(runnerWidth / 7189, runnerHeight / 5403);
   const backgroundOffsetY = (runnerHeight - 5403 * backgroundScale) / 2;
   const horizonY = Math.max(0, RUNNER_HORIZON_Y * backgroundScale + backgroundOffsetY);
@@ -1763,59 +1820,9 @@ function StickGame({
           sound('click');
           onOpeningComplete();
           setOpeningComplete(true);
+          setStarted(true);
         }}
       />
-    );
-  }
-
-  if (!started) {
-    const startScale = Math.max(width / 5939, height / 4637);
-    const startOffsetY = height - 4637 * startScale;
-    const startButtonStyle = {
-      left: (width - 5939 * startScale) / 2 + 1862 * startScale,
-      top: startOffsetY + 1934 * startScale,
-      width: 2420.23 * startScale,
-      height: 691 * startScale,
-    };
-    return (
-      <View style={styles.startScene}>
-        <Art source={art.stick.startRiding} fit="xMidYMax slice" style={styles.fill} />
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.stickStartButton,
-            styles.bandageBuddyButton,
-            startButtonStyle,
-            {
-              borderRadius: startButtonStyle.height * 0.22,
-              transform: [{ rotate: startRideWiggle }],
-            },
-          ]}
-        >
-          <Label
-            style={[
-              styles.bandageBuddyButtonText,
-              { fontSize: startButtonStyle.height * 0.3 },
-            ]}
-          >
-            START RIDING
-          </Label>
-        </Animated.View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Start the sidewalk ride"
-          onPress={() => {
-            sound('click');
-            setRunnerLane(1);
-            runnerLaneRef.current = 1;
-            runnerSpeedRef.current = 1;
-            conesDodgedRef.current = 0;
-            setCone(null);
-            setStarted(true);
-          }}
-          style={[styles.stickRideStartHotspot, startButtonStyle]}
-        />
-      </View>
     );
   }
 
@@ -1935,8 +1942,8 @@ function StickGame({
               styles.bandageStartButton,
               styles.bandageBuddyButton,
               {
-                left: runnerWidth * (3479.81 / 18288),
-                top: runnerHeight * (4040 / 14280),
+                left: runnerWidth * 0.513 - bandageButtonWidth / 2,
+                top: runnerHeight * 0.401 - bandageButtonHeight / 2,
                 width: bandageButtonWidth,
                 height: bandageButtonHeight,
                 borderRadius: bandageButtonHeight * 0.22,
@@ -1947,7 +1954,12 @@ function StickGame({
             <Label
               style={[
                 styles.bandageBuddyButtonText,
-                { fontSize: Math.min(bandageButtonHeight * 0.3, bandageButtonWidth * 0.12) },
+                {
+                  fontSize: Math.min(
+                    bandageButtonHeight * 0.65,
+                    runnerWidth * 0.05,
+                  ),
+                },
               ]}
             >
               BANDAGE
@@ -1981,20 +1993,27 @@ function StickGame({
               <Art source={art.stick.injuryPatchFill} style={styles.treatmentInjuryFill} />
             </View>
             {bandages.length === 0 && (
-              <Label
+              <View
+                pointerEvents="none"
                 style={[
                   styles.tapBandagePrompt,
                   {
-                    fontSize: stageSize.width * 0.057,
                     transform: [
-                      { translateX: -(stageSize.width * 0.46) / 2 },
-                      { translateY: -(stageSize.width * 0.46 / (3222 / 690)) / 2 },
+                      { translateX: -(stageSize.width * 0.4) / 2 },
+                      { translateY: -(stageSize.width * 0.4 / 3.5) / 2 },
                     ],
                   },
                 ]}
               >
-                Tap
-              </Label>
+                <Label
+                  style={[
+                    styles.tapBandagePromptText,
+                    { fontSize: stageSize.width * 0.035 },
+                  ]}
+                >
+                  Tap on Taylor's arm
+                </Label>
+              </View>
             )}
             <Label
               style={[
@@ -3267,6 +3286,8 @@ function GameRouter({
   onOpeningComplete,
   sound,
   brushPlayer,
+  musicMuted,
+  onToggleMusic,
 }: {
   screen: Screen;
   onHome: () => void;
@@ -3275,9 +3296,19 @@ function GameRouter({
   onOpeningComplete: () => void;
   sound: (name: SoundName) => void;
   brushPlayer: ReturnType<typeof useAudioPlayer>;
+  musicMuted: boolean;
+  onToggleMusic: () => void;
 }) {
   if (screen === 'home') {
-    return <HomeScreen sound={sound} onSelect={onSelect} onMenu={onMenu} />;
+    return (
+      <HomeScreen
+        sound={sound}
+        onSelect={onSelect}
+        onMenu={onMenu}
+        musicMuted={musicMuted}
+        onToggleMusic={onToggleMusic}
+      />
+    );
   }
   if (screen === 'parents') {
     return <ParentsScreen sound={sound} onHome={onHome} />;
@@ -3295,6 +3326,7 @@ export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isWelcomeSplashVisible, setIsWelcomeSplashVisible] = useState(true);
   const [isWelcomeChoiceVisible, setIsWelcomeChoiceVisible] = useState(false);
+  const [musicMuted, setMusicMuted] = useState(false);
   const { width } = useWindowDimensions();
   const [fontsLoaded] = useFonts({
     Nunito: require('./assets/fonts/nunito-latin-variable.ttf'),
@@ -3305,6 +3337,18 @@ export default function App() {
   const incorrectPlayer = useAudioPlayer(require('./assets/sounds/incorrect.wav'));
   const brushPlayer = useAudioPlayer(require('./assets/sounds/brush-loop.wav'));
   const openingMusicPlayer = useAudioPlayer(require('./assets/sounds/sub-clair-kids.mp3'));
+  const dressVoiceoverPlayer = useAudioPlayer(
+    require('./assets/sounds/dress-up-voiceover.m4a'),
+  );
+  const safetyBandageVoiceoverPlayer = useAudioPlayer(
+    require('./assets/sounds/safe-body-voiceover.m4a'),
+  );
+  const cleanVoiceoverPlayer = useAudioPlayer(
+    require('./assets/sounds/clean-up-voiceover.m4a'),
+  );
+  const teethVoiceoverPlayer = useAudioPlayer(
+    require('./assets/sounds/taylors-teeth-voiceover.m4a'),
+  );
 
   useEffect(() => {
     openingMusicPlayer.loop = true;
@@ -3315,9 +3359,77 @@ export default function App() {
   }, [openingMusicPlayer]);
 
   useEffect(() => {
+    if (screen !== 'dress') return;
+
+    let active = true;
+    void dressVoiceoverPlayer.seekTo(0).then(() => {
+      if (active) dressVoiceoverPlayer.play();
+    }).catch((error) => {
+      console.error('Could not play the Dress Up voiceover.', error);
+    });
+
+    return () => {
+      active = false;
+      dressVoiceoverPlayer.pause();
+    };
+  }, [dressVoiceoverPlayer, screen]);
+
+  useEffect(() => {
+    if (screen !== 'safety' && screen !== 'stick') return;
+
+    let active = true;
+    void safetyBandageVoiceoverPlayer.seekTo(0).then(() => {
+      if (active) safetyBandageVoiceoverPlayer.play();
+    }).catch((error) => {
+      console.error('Could not play the Safety Check and Bandage Buddy voiceover.', error);
+    });
+
+    return () => {
+      active = false;
+      safetyBandageVoiceoverPlayer.pause();
+    };
+  }, [safetyBandageVoiceoverPlayer, screen]);
+
+  useEffect(() => {
+    if (screen !== 'clean') return;
+
+    let active = true;
+    void cleanVoiceoverPlayer.seekTo(0).then(() => {
+      if (active) cleanVoiceoverPlayer.play();
+    }).catch((error) => {
+      console.error('Could not play the Clean Up voiceover.', error);
+    });
+
+    return () => {
+      active = false;
+      cleanVoiceoverPlayer.pause();
+    };
+  }, [cleanVoiceoverPlayer, screen]);
+
+  useEffect(() => {
+    if (screen !== 'morning') return;
+
+    let active = true;
+    void teethVoiceoverPlayer.seekTo(0).then(() => {
+      if (active) teethVoiceoverPlayer.play();
+    }).catch((error) => {
+      console.error("Could not play Taylor's Teeth voiceover.", error);
+    });
+
+    return () => {
+      active = false;
+      teethVoiceoverPlayer.pause();
+    };
+  }, [screen, teethVoiceoverPlayer]);
+
+  useEffect(() => {
     const isGameScreen = screen !== 'home' && screen !== 'parents';
-    openingMusicPlayer.volume = isGameScreen ? GAME_MUSIC_VOLUME : HOME_MUSIC_VOLUME;
-  }, [screen, openingMusicPlayer]);
+    openingMusicPlayer.volume = musicMuted
+      ? 0
+      : isGameScreen
+        ? GAME_MUSIC_VOLUME
+        : HOME_MUSIC_VOLUME;
+  }, [musicMuted, screen, openingMusicPlayer]);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -3361,6 +3473,8 @@ export default function App() {
                 }}
                 sound={sound}
                 brushPlayer={brushPlayer}
+                musicMuted={musicMuted}
+                onToggleMusic={() => setMusicMuted((muted) => !muted)}
               />
               {isMenuOpen && (
                 <MenuDrawer
@@ -3568,6 +3682,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerButtonText: { fontSize: 17 },
+  musicToggle: {
+    position: 'absolute',
+    zIndex: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
   returnHomeButton: {
     position: 'absolute',
     zIndex: 30,
@@ -3578,6 +3699,12 @@ const styles = StyleSheet.create({
   },
   startScene: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.paper },
   startCanvas: { position: 'relative', width: '100%', height: '100%', overflow: 'hidden' },
+  openingStartButton: {
+    position: 'absolute',
+    borderWidth: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   gameScreen: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   safetyGameFrame: { position: 'relative', overflow: 'hidden' },
   safetyStage: { position: 'absolute', width: '100%', height: '100%' },
@@ -3626,16 +3753,6 @@ const styles = StyleSheet.create({
   runnerBackground: { ...StyleSheet.absoluteFill, zIndex: 0 },
   runnerGroundClip: { position: 'absolute', left: 0, right: 0, overflow: 'hidden', zIndex: 1 },
   runnerGroundLayer: { position: 'absolute', left: 0 },
-  stickRideStartHotspot: {
-    position: 'absolute',
-    zIndex: 5,
-    left: '31.35%',
-    top: '41.73%',
-    width: '40.75%',
-    height: '14.92%',
-    backgroundColor: 'transparent',
-  },
-  stickStartButton: { position: 'absolute', zIndex: 4 },
   bandageBuddyButton: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -3658,25 +3775,28 @@ const styles = StyleSheet.create({
   treatmentLeftGutter: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#439a1a' },
   treatmentRightGutter: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#acacac' },
   treatmentStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#439a1a' },
-  injuredTaylor: { position: 'absolute', left: '51.27%', top: '47.79%', width: '16.48%', height: '52.2%' },
-  treatmentInjury: { position: 'absolute', zIndex: 7, left: '58.18%', top: '72.6%', width: '2.8%', height: '8.8%' },
+  injuredTaylor: { position: 'absolute', left: '50.03%', top: '39.96%', width: '18.95%', height: '60.03%' },
+  treatmentInjury: { position: 'absolute', zIndex: 7, left: '58%', top: '68.53%', width: '3.22%', height: '10.12%' },
   treatmentInjuryFill: { position: 'absolute', left: '10%', top: '11%', width: '80%', height: '78%' },
   tapBandagePrompt: {
     position: 'absolute',
     zIndex: 7,
-    left: '52.3%',
-    top: '42%',
-    width: '46%',
-    aspectRatio: 3222 / 690,
+    left: '59.51%',
+    top: '28%',
+    width: '40%',
+    aspectRatio: 3.5,
     borderRadius: 999,
-    backgroundColor: GAME_BUTTON_GREEN,
+    backgroundColor: '#245B3A',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tapBandagePromptText: {
     color: GAME_BUTTON_TEXT,
     fontFamily: 'Nunito',
     textAlign: 'center',
-    textAlignVertical: 'center',
     fontWeight: '900',
     letterSpacing: -1,
-    transform: [{ translateX: -240 }, { translateY: -40 }],
+    includeFontPadding: false,
   },
   bandageCounter: {
     position: 'absolute',

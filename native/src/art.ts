@@ -45,7 +45,6 @@ import StickInjuryPatchFill from '../assets/art/stick/3cc40.svg';
 import StickBandage from '../assets/art/stick/5e9fd.svg';
 import StickTreatment from '../assets/art/stick/treatment-scene.svg';
 import StickInjuredTaylor from '../assets/art/stick/taylor-arm-injured.svg';
-import StickStartRiding from '../assets/art/stick/start-riding.svg';
 import StickRunnerEnvironment from '../assets/art/stick/runner-environment.svg';
 import StickRunnerGroundDetails from '../assets/art/stick/runner-ground-details.svg';
 import StickTaylorBikeBack from '../assets/art/stick/taylor-bike-back.svg';
@@ -164,7 +163,6 @@ export const art = {
     bandage: StickBandage,
     treatment: StickTreatment,
     injuredTaylor: StickInjuredTaylor,
-    startRiding: StickStartRiding,
     runnerEnvironment: StickRunnerEnvironment,
     runnerGroundDetails: StickRunnerGroundDetails,
     taylorBikeBack: StickTaylorBikeBack,
