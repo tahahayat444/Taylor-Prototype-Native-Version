@@ -11,6 +11,7 @@ import MenuMenuFill from '../assets/art/menu/655bb.svg';
 import MenuDrawerArtwork from '../assets/art/menu/parent-menu-drawer.svg';
 import MenuClose from '../assets/art/menu/e99d8.svg';
 import MenuHome from '../assets/art/menu/a389c.svg';
+import MenuHomeButton from '../assets/art/menu/home-button.svg';
 import MenuBack from '../assets/art/menu/cce3e.svg';
 
 import SafetyIdle from '../assets/art/safety/scene-idle-clean.svg';
@@ -45,13 +46,11 @@ import StickBandage from '../assets/art/stick/5e9fd.svg';
 import StickTreatment from '../assets/art/stick/treatment-scene.svg';
 import StickInjuredTaylor from '../assets/art/stick/taylor-arm-injured.svg';
 import StickStartRiding from '../assets/art/stick/start-riding.svg';
-import StickStartRidingButton from '../assets/art/stick/start-riding-button.svg';
 import StickRunnerEnvironment from '../assets/art/stick/runner-environment.svg';
 import StickRunnerGroundDetails from '../assets/art/stick/runner-ground-details.svg';
 import StickTaylorBikeBack from '../assets/art/stick/taylor-bike-back.svg';
 import StickTrafficCone from '../assets/art/stick/traffic-cone.svg';
 import StickBandageStartScreen from '../assets/art/stick/bandage-start-screen.svg';
-import StickBandageStartButton from '../assets/art/stick/bandage-start-button.svg';
 
 import DressOpeningShadow from '../assets/art/dress/opening/0e828.svg';
 import DressOpeningTurtle from '../assets/art/dress/opening/a1809.svg';
@@ -97,7 +96,12 @@ import CleanPurpleMarker from '../assets/art/clean/21eb5.svg';
 import CleanRedMarker from '../assets/art/clean/cbe0c.svg';
 import CleanGreenMarker from '../assets/art/clean/ee95c.svg';
 import CleanBasket from '../assets/art/clean/042a0.svg';
-import CleanPhone from '../assets/art/clean/69ea2.svg';
+import CleanTrashCan from '../assets/art/clean/trash-can.svg';
+import CleanTrashBananaPeel from '../assets/art/clean/trash-banana-peel.svg';
+import CleanTrashPinkWrapper from '../assets/art/clean/trash-pink-wrapper.svg';
+import CleanTrashBlueWrapper from '../assets/art/clean/trash-blue-wrapper.svg';
+import CleanTrashGreenWrapper from '../assets/art/clean/trash-green-wrapper.svg';
+import CleanTrashPaperBall from '../assets/art/clean/trash-paper-ball.svg';
 
 import MorningCharacter from '../assets/art/morning/35b6f.svg';
 import MorningBodyLineV from '../assets/art/morning/3b235.svg';
@@ -127,6 +131,7 @@ export const art = {
     drawer: MenuDrawerArtwork,
     close: MenuClose,
     home: MenuHome,
+    homeButton: MenuHomeButton,
     back: MenuBack,
   },
   safety: {
@@ -160,13 +165,11 @@ export const art = {
     treatment: StickTreatment,
     injuredTaylor: StickInjuredTaylor,
     startRiding: StickStartRiding,
-    startRidingButton: StickStartRidingButton,
     runnerEnvironment: StickRunnerEnvironment,
     runnerGroundDetails: StickRunnerGroundDetails,
     taylorBikeBack: StickTaylorBikeBack,
     trafficCone: StickTrafficCone,
     bandageStartScreen: StickBandageStartScreen,
-    bandageStartButton: StickBandageStartButton,
   },
   dress: {
     openingShadow: DressOpeningShadow,
@@ -211,7 +214,14 @@ export const art = {
       [CleanGreenMarker, CleanGreenMarker],
     ],
     basket: CleanBasket,
-    phone: CleanPhone,
+    trashCan: CleanTrashCan,
+    trash: [
+      CleanTrashPaperBall,
+      CleanTrashBananaPeel,
+      CleanTrashPinkWrapper,
+      CleanTrashBlueWrapper,
+      CleanTrashGreenWrapper,
+    ],
   },
   morning: {
     character: MorningCharacter,

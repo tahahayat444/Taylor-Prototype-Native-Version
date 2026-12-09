@@ -58,6 +58,10 @@ const COLORS = {
   green: '#347a39',
   blue: '#4ca2c7',
 };
+const GAME_BUTTON_GREEN = '#477745';
+const GAME_BUTTON_TEXT = '#F3F1E8';
+const HOME_MUSIC_VOLUME = 0.35;
+const GAME_MUSIC_VOLUME = HOME_MUSIC_VOLUME * 0.75;
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -869,12 +873,17 @@ function HomeScreen({
             width: 94 * scale,
             height: 94 * scale,
             overflow: 'hidden',
+            borderRadius: 47 * scale,
           }}
         >
           <Image
             source={require('./assets/opening-screen-logo-top.jpg')}
-            resizeMode="stretch"
-            style={{ width: 93.999906 * scale, height: 94.0228608 * scale }}
+            resizeMode="cover"
+            style={{
+              width: 93.999906 * scale,
+              height: 94.0228608 * scale,
+              borderRadius: 47 * scale,
+            }}
           />
         </View>
         <View
@@ -1208,7 +1217,7 @@ function ReturnHomeButton({
         pressed && styles.buttonPressed,
       ]}
     >
-      <Label style={styles.returnHomeText}>HOME</Label>
+      <Art source={art.menu.homeButton} fit="xMidYMid meet" style={styles.fill} />
     </Pressable>
   );
 }
@@ -1428,18 +1437,6 @@ function SafetyGame({
             ? 'Tap or swipe an item to try it on Taylor'
             : `Tap the ${labels[equipped]} on Taylor to take it off`}
         </Label>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Restart"
-          onPress={() => {
-            sound('click');
-            setEquipped(null);
-            setStarted(false);
-          }}
-          style={({ pressed }) => [styles.restartButton, pressed && styles.buttonPressed]}
-        >
-          <Label style={styles.restartText}>RESTART</Label>
-        </Pressable>
       </View>
     </View>
   );
@@ -1467,6 +1464,12 @@ const RUNNER_GROUND_SCROLL_DURATION_MS = 4500;
 const RUNNER_GROUND_TILE_HEIGHT = 939;
 const RUNNER_HORIZON_Y = 2923.6;
 const RUNNER_MAX_CONE_WIDTH_RATIO = 0.15;
+const RUNNER_MAX_SPEED_MULTIPLIER = 1.2;
+const RUNNER_SPEED_INCREMENT = 0.04;
+const RUNNER_CONES_BEFORE_ESCALATION = 4;
+const RUNNER_MIN_CONE_APPROACH_MS = 2200;
+const RUNNER_MAX_CONE_APPROACH_MS = 3200;
+const RUNNER_CONE_PASS_MS = 450;
 const TOTAL_BANDAGES = 5;
 
 function StickGame({
@@ -1496,9 +1499,11 @@ function StickGame({
   const runnerActiveRef = useRef(false);
   const setLaneRef = useRef(setRunnerLane);
   const soundRef = useRef(sound);
+  const runnerSpeedRef = useRef(1);
+  const conesDodgedRef = useRef(0);
   const laneTransition = useRef(new Animated.Value(1)).current;
   const coneProgress = useRef(new Animated.Value(0)).current;
-  const [cone, setCone] = useState<{ id: number; lane: number } | null>(null);
+  const [cone, setCone] = useState<{ id: number; lanes: number[] } | null>(null);
   const nextConeId = useRef(0);
   const [round, setRound] = useState(0);
   const groundScroll = useRef(new Animated.Value(0)).current;
@@ -1509,6 +1514,8 @@ function StickGame({
   const runnerLanePositions = [0.252, 0.544, 0.836];
   const playerWidth = runnerWidth * 0.3;
   const playerHeight = playerWidth * (1564 / 1919);
+  const bandageButtonWidth = runnerWidth * (11819.1 / 18288);
+  const bandageButtonHeight = runnerHeight * (3374.47 / 14280);
   const backgroundScale = Math.max(runnerWidth / 7189, runnerHeight / 5403);
   const backgroundOffsetY = (runnerHeight - 5403 * backgroundScale) / 2;
   const horizonY = Math.max(0, RUNNER_HORIZON_Y * backgroundScale + backgroundOffsetY);
@@ -1546,6 +1553,7 @@ function StickGame({
       setStarted(true);
       setRunnerLane(1);
       runnerLaneRef.current = 1;
+      conesDodgedRef.current = 0;
       setCone(null);
       coneProgress.setValue(0);
       setRound((current) => current + 1);
@@ -1557,19 +1565,46 @@ function StickGame({
 
   const spawnObstacle = useCallback(() => {
     if (!runnerActiveRef.current) return;
-    const obstacle = { id: nextConeId.current++, lane: Math.floor(Math.random() * 3) };
+    const conesSinceEscalation = Math.max(
+      0,
+      conesDodgedRef.current - RUNNER_CONES_BEFORE_ESCALATION,
+    );
+    const lanesToBlock =
+      conesDodgedRef.current < RUNNER_CONES_BEFORE_ESCALATION
+        ? 1
+        : Math.min(3, 2 + Math.floor(conesSinceEscalation / 2));
+    const openLane = Math.floor(Math.random() * 3);
+    const obstacle = {
+      id: nextConeId.current++,
+      lanes:
+        lanesToBlock === 1
+          ? [openLane]
+          : [0, 1, 2].filter((lane) => lanesToBlock === 3 || lane !== openLane),
+    };
+    const obstacleSpeed = runnerSpeedRef.current;
+    const naturalApproachDuration =
+      (coneContactProgress * RUNNER_GROUND_SCROLL_DURATION_MS) / obstacleSpeed;
+    const approachDuration = Math.min(
+      RUNNER_MAX_CONE_APPROACH_MS,
+      Math.max(RUNNER_MIN_CONE_APPROACH_MS, naturalApproachDuration),
+    );
+    const coneStartProgress = Math.max(
+      0,
+      coneContactProgress -
+        (approachDuration * obstacleSpeed) / RUNNER_GROUND_SCROLL_DURATION_MS,
+    );
     setCone(obstacle);
-    coneProgress.setValue(0);
+    coneProgress.setValue(coneStartProgress);
     const animation = Animated.timing(coneProgress, {
       toValue: coneContactProgress,
-      duration: coneContactProgress * RUNNER_GROUND_SCROLL_DURATION_MS,
+      duration: approachDuration,
       easing: Easing.linear,
       useNativeDriver: false,
     });
     obstacleAnimation.current = animation;
     animation.start(({ finished }) => {
       if (!finished || !runnerActiveRef.current) return;
-      if (runnerLaneRef.current === obstacle.lane) {
+      if (obstacle.lanes.includes(runnerLaneRef.current)) {
         setFallen(true);
         soundRef.current('incorrect');
         return;
@@ -1577,15 +1612,33 @@ function StickGame({
 
       const passAnimation = Animated.timing(coneProgress, {
         toValue: coneExitProgress,
-        duration: (coneExitProgress - coneContactProgress) * RUNNER_GROUND_SCROLL_DURATION_MS,
+        duration: Math.min(
+          RUNNER_CONE_PASS_MS,
+          ((coneExitProgress - coneContactProgress) * RUNNER_GROUND_SCROLL_DURATION_MS) /
+            obstacleSpeed,
+        ),
         easing: Easing.linear,
         useNativeDriver: false,
       });
       obstacleAnimation.current = passAnimation;
       passAnimation.start(({ finished: passed }) => {
         if (!passed || !runnerActiveRef.current) return;
+        conesDodgedRef.current += 1;
+        runnerSpeedRef.current = Math.min(
+          RUNNER_MAX_SPEED_MULTIPLIER,
+          runnerSpeedRef.current + RUNNER_SPEED_INCREMENT,
+        );
         setCone(null);
-        obstacleTimer.current = setTimeout(spawnObstacle, 1000 + Math.random() * 1100);
+        const escalation = Math.max(
+          0,
+          conesDodgedRef.current - RUNNER_CONES_BEFORE_ESCALATION,
+        );
+        const delay = Math.max(350, 600 - escalation * 50);
+        const delayVariation = Math.max(300, 700 - escalation * 75);
+        obstacleTimer.current = setTimeout(
+          spawnObstacle,
+          delay + Math.random() * delayVariation,
+        );
       });
     });
   }, [coneContactProgress, coneExitProgress, coneProgress]);
@@ -1622,7 +1675,7 @@ function StickGame({
       groundScroll.setValue(0);
       scroll = Animated.timing(groundScroll, {
         toValue: 1,
-        duration: RUNNER_GROUND_SCROLL_DURATION_MS,
+        duration: RUNNER_GROUND_SCROLL_DURATION_MS / runnerSpeedRef.current,
         easing: Easing.linear,
         useNativeDriver: true,
       });
@@ -1731,11 +1784,22 @@ function StickGame({
           pointerEvents="none"
           style={[
             styles.stickStartButton,
+            styles.bandageBuddyButton,
             startButtonStyle,
-            { transform: [{ rotate: startRideWiggle }] },
+            {
+              borderRadius: startButtonStyle.height * 0.22,
+              transform: [{ rotate: startRideWiggle }],
+            },
           ]}
         >
-          <Art source={art.stick.startRidingButton} fit="xMidYMid meet" style={styles.fill} />
+          <Label
+            style={[
+              styles.bandageBuddyButtonText,
+              { fontSize: startButtonStyle.height * 0.3 },
+            ]}
+          >
+            START RIDING
+          </Label>
         </Animated.View>
         <Pressable
           accessibilityRole="button"
@@ -1744,6 +1808,8 @@ function StickGame({
             sound('click');
             setRunnerLane(1);
             runnerLaneRef.current = 1;
+            runnerSpeedRef.current = 1;
+            conesDodgedRef.current = 0;
             setCone(null);
             setStarted(true);
           }}
@@ -1822,22 +1888,24 @@ function StickGame({
       {!fallen && !treatment && (
         <>
           {cone && (
-            <Animated.View
-              key={cone.id}
-              pointerEvents="none"
-              style={[
-                styles.runnerCone,
-                {
-                  left: runnerWidth * runnerLanePositions[cone.lane],
-                  bottom: coneBottom,
-                  width: coneWidth,
-                  height: coneHeight,
-                  marginLeft: coneMarginLeft,
-                },
-              ]}
-            >
-              <Art source={art.stick.trafficCone} fit="xMidYMid meet" style={styles.fill} />
-            </Animated.View>
+            cone.lanes.map((lane) => (
+              <Animated.View
+                key={`${cone.id}-${lane}`}
+                pointerEvents="none"
+                style={[
+                  styles.runnerCone,
+                  {
+                    left: runnerWidth * runnerLanePositions[lane],
+                    bottom: coneBottom,
+                    width: coneWidth,
+                    height: coneHeight,
+                    marginLeft: coneMarginLeft,
+                  },
+                ]}
+              >
+                <Art source={art.stick.trafficCone} fit="xMidYMid meet" style={styles.fill} />
+              </Animated.View>
+            ))
           )}
           <Animated.View
             pointerEvents="none"
@@ -1865,16 +1933,25 @@ function StickGame({
             onPress={() => { sound('click'); setBandages([]); setTreatment(true); }}
             style={[
               styles.bandageStartButton,
+              styles.bandageBuddyButton,
               {
                 left: runnerWidth * (3479.81 / 18288),
                 top: runnerHeight * (4040 / 14280),
-                width: runnerWidth * (11819.1 / 18288),
-                height: runnerHeight * (3374.47 / 14280),
+                width: bandageButtonWidth,
+                height: bandageButtonHeight,
+                borderRadius: bandageButtonHeight * 0.22,
                 transform: [{ rotate: bandageButtonWiggle }],
               },
             ]}
           >
-            <Art source={art.stick.bandageStartButton} style={styles.fill} />
+            <Label
+              style={[
+                styles.bandageBuddyButtonText,
+                { fontSize: Math.min(bandageButtonHeight * 0.3, bandageButtonWidth * 0.12) },
+              ]}
+            >
+              BANDAGE
+            </Label>
           </AnimatedPressable>
         </View>
       )}
@@ -1884,7 +1961,7 @@ function StickGame({
           <View style={styles.treatmentRightGutter} />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Tap or swipe anywhere to place a bandage on Taylor"
+            accessibilityLabel="Tap anywhere to place a bandage on Taylor"
             {...bandageSwipe.panHandlers}
             ref={treatmentStageRef}
             onPress={addBandage}
@@ -1916,7 +1993,7 @@ function StickGame({
                   },
                 ]}
               >
-                Tap or swipe
+                Tap
               </Label>
             )}
             <Label
@@ -2402,16 +2479,60 @@ type CleanObject = {
   sorted: { left: number; top: number; width: number; height: number; rotation: number };
 };
 
+type CleanTrash = {
+  id: string;
+  name: string;
+  layout: CleanObject['unsorted'];
+};
+
 const CLEAN_OBJECTS: CleanObject[] = [
-  { id: 'blue-book', name: 'blue coloring book', unsorted: { left: 27, top: 25, width: 5.6, height: 8.4, rotation: -8 }, sorted: { left: 74.25, top: 55.7, width: 5.35, height: 8, rotation: -0.74 } },
-  { id: 'orange-book', name: 'orange coloring book', unsorted: { left: 42, top: 55, width: 5.6, height: 8.4, rotation: 7 }, sorted: { left: 67.25, top: 54.8, width: 5.35, height: 8, rotation: 0.2 } },
-  { id: 'green-block-one', name: 'green building block', unsorted: { left: 24, top: 48, width: 3.9, height: 7, rotation: -16 }, sorted: { left: 66.3, top: 35.5, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'green-block-two', name: 'second green building block', unsorted: { left: 35, top: 67, width: 3.9, height: 7, rotation: 13 }, sorted: { left: 69.9, top: 35.5, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'red-block-one', name: 'red building block', unsorted: { left: 34.5, top: 37.8, width: 3.8, height: 7, rotation: 10 }, sorted: { left: 73.3, top: 35.7, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'red-block-two', name: 'second red building block', unsorted: { left: 46.5, top: 27.5, width: 3.8, height: 7, rotation: -12 }, sorted: { left: 76.8, top: 35.7, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'purple-marker', name: 'purple marker', unsorted: { left: 48.5, top: 64.5, width: 4.25, height: 11.8, rotation: 18 }, sorted: { left: 69.8, top: 42.8, width: 4.25, height: 11.8, rotation: -3.33 } },
-  { id: 'red-marker', name: 'red marker', unsorted: { left: 30.5, top: 57.5, width: 4.25, height: 11.8, rotation: -20 }, sorted: { left: 74.1, top: 42.7, width: 4.25, height: 11.8, rotation: 0 } },
-  { id: 'green-marker', name: 'green marker', unsorted: { left: 40.5, top: 21.5, width: 1.75, height: 12, rotation: -6 }, sorted: { left: 78.4, top: 43.1, width: 1.75, height: 12, rotation: -3.33 } },
+  { id: 'blue-book', name: 'blue coloring book', unsorted: { left: 27, top: 25, width: 5.6, height: 8.4, rotation: -8 }, sorted: { left: 79.2, top: 70.5, width: 5.35, height: 8, rotation: -0.74 } },
+  { id: 'orange-book', name: 'orange coloring book', unsorted: { left: 42, top: 55, width: 5.6, height: 8.4, rotation: 7 }, sorted: { left: 72.2, top: 69.6, width: 5.35, height: 8, rotation: 0.2 } },
+  { id: 'green-block-one', name: 'green building block', unsorted: { left: 24, top: 48, width: 3.9, height: 7, rotation: -16 }, sorted: { left: 71.25, top: 50.3, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'green-block-two', name: 'second green building block', unsorted: { left: 35, top: 67, width: 3.9, height: 7, rotation: 13 }, sorted: { left: 74.85, top: 50.3, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'red-block-one', name: 'red building block', unsorted: { left: 34.5, top: 37.8, width: 3.8, height: 7, rotation: 10 }, sorted: { left: 78.25, top: 50.5, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'red-block-two', name: 'second red building block', unsorted: { left: 46.5, top: 27.5, width: 3.8, height: 7, rotation: -12 }, sorted: { left: 81.75, top: 50.5, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'purple-marker', name: 'purple marker', unsorted: { left: 48.5, top: 64.5, width: 4.25, height: 11.8, rotation: 18 }, sorted: { left: 74.75, top: 57.6, width: 4.25, height: 11.8, rotation: -3.33 } },
+  { id: 'red-marker', name: 'red marker', unsorted: { left: 30.5, top: 57.5, width: 4.25, height: 11.8, rotation: -20 }, sorted: { left: 79.05, top: 57.5, width: 4.25, height: 11.8, rotation: 0 } },
+  { id: 'green-marker', name: 'green marker', unsorted: { left: 40.5, top: 21.5, width: 1.75, height: 12, rotation: -6 }, sorted: { left: 83.35, top: 57.9, width: 1.75, height: 12, rotation: -3.33 } },
+];
+
+const CLEAN_STAGE_SCALE = 1.1;
+const CLEAN_BASKET_DROP_ZONE = { left: 68.25, top: 47.1, width: 19.6, height: 33.6 };
+const CLEAN_TRASH_CAN_POSITION = { left: 73.91, top: 2.95, width: 10.33, height: 32.9 };
+const CLEAN_TRASH_CAN_ARTBOARD = { width: 536, height: 1282 };
+const CLEAN_TRASH_CAN_OPENING = {
+  centerX: 263.391,
+  centerY: 597.481,
+  radiusX: 223.461,
+  radiusY: 173.648,
+};
+const CLEAN_TRASH_ITEMS: CleanTrash[] = [
+  {
+    id: 'paper-ball',
+    name: 'crumpled paper',
+    layout: { left: 20.5, top: 31, width: 5.23, height: 7.11, rotation: 0 },
+  },
+  {
+    id: 'banana-peel',
+    name: 'banana peel',
+    layout: { left: 51.3, top: 27.7, width: 8.04, height: 14.76, rotation: 0 },
+  },
+  {
+    id: 'pink-wrapper',
+    name: 'pink wrapper',
+    layout: { left: 17.2, top: 57, width: 8.24, height: 10.4, rotation: 0 },
+  },
+  {
+    id: 'blue-wrapper',
+    name: 'blue wrapper',
+    layout: { left: 50.8, top: 43.8, width: 8.37, height: 9.7, rotation: 0 },
+  },
+  {
+    id: 'green-wrapper',
+    name: 'green wrapper',
+    layout: { left: 60, top: 35, width: 8.18, height: 7.93, rotation: 0 },
+  },
 ];
 
 function CleanObjectItem({
@@ -2419,48 +2540,105 @@ function CleanObjectItem({
   index,
   sorted,
   onToggle,
+  stageWidth,
+  stageHeight,
 }: {
   object: CleanObject;
   index: number;
   sorted: boolean;
   onToggle: () => void;
+  stageWidth: number;
+  stageHeight: number;
 }) {
   const progress = useRef(new Animated.Value(sorted ? 1 : 0)).current;
   const dragOffset = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+  const [isDragging, setIsDragging] = useState(false);
+  const gestureActive = useRef(false);
+  const dragSession = useRef(0);
   const dragResponder = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => false,
         onMoveShouldSetPanResponderCapture: (_, gesture) =>
           Math.hypot(gesture.dx, gesture.dy) > 10,
-        onPanResponderMove: (_, gesture) => dragOffset.setValue({ x: gesture.dx, y: gesture.dy }),
+        onPanResponderGrant: () => {
+          dragSession.current += 1;
+          gestureActive.current = true;
+          setIsDragging(true);
+        },
+        onPanResponderMove: (_, gesture) =>
+          dragOffset.setValue({
+            x: gesture.dx / CLEAN_STAGE_SCALE,
+            y: gesture.dy / CLEAN_STAGE_SCALE,
+          }),
         onPanResponderRelease: (_, gesture) => {
-          if (sorted ? gesture.dx < -30 : gesture.dx > 30) onToggle();
+          const layout = sorted ? object.sorted : object.unsorted;
+          const dropX =
+            ((layout.left + layout.width / 2) * stageWidth) / 100 +
+            gesture.dx / CLEAN_STAGE_SCALE;
+          const dropY =
+            ((layout.top + layout.height / 2) * stageHeight) / 100 +
+            gesture.dy / CLEAN_STAGE_SCALE;
+          const isInsideBasket =
+            dropX >= (CLEAN_BASKET_DROP_ZONE.left * stageWidth) / 100 &&
+            dropX <=
+              ((CLEAN_BASKET_DROP_ZONE.left + CLEAN_BASKET_DROP_ZONE.width) * stageWidth) / 100 &&
+            dropY >= (CLEAN_BASKET_DROP_ZONE.top * stageHeight) / 100 &&
+            dropY <=
+              ((CLEAN_BASKET_DROP_ZONE.top + CLEAN_BASKET_DROP_ZONE.height) * stageHeight) / 100;
+
+          const currentDragSession = dragSession.current;
+          const shouldToggle = isInsideBasket !== sorted;
+          gestureActive.current = false;
+          if (shouldToggle) onToggle();
           Animated.spring(dragOffset, {
             toValue: { x: 0, y: 0 },
             speed: 24,
             bounciness: 5,
             useNativeDriver: USE_NATIVE_DRIVER,
-          }).start();
+          }).start(({ finished }) => {
+            if (
+              finished &&
+              !shouldToggle &&
+              dragSession.current === currentDragSession
+            ) {
+              setIsDragging(false);
+            }
+          });
         },
         onPanResponderTerminate: () => {
+          const currentDragSession = dragSession.current;
+          gestureActive.current = false;
           Animated.spring(dragOffset, {
             toValue: { x: 0, y: 0 },
             speed: 24,
             bounciness: 5,
             useNativeDriver: USE_NATIVE_DRIVER,
-          }).start();
+          }).start(({ finished }) => {
+            if (finished && dragSession.current === currentDragSession) {
+              setIsDragging(false);
+            }
+          });
         },
       }),
-    [dragOffset, onToggle],
+    [dragOffset, object, onToggle, sorted, stageHeight, stageWidth],
   );
   useEffect(() => {
+    const currentDragSession = dragSession.current;
     Animated.timing(progress, {
       toValue: sorted ? 1 : 0,
       duration: 520,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
-    }).start();
+    }).start(({ finished }) => {
+      if (
+        finished &&
+        !gestureActive.current &&
+        dragSession.current === currentDragSession
+      ) {
+        setIsDragging(false);
+      }
+    });
   }, [progress, sorted]);
   const from = object.unsorted;
   const to = object.sorted;
@@ -2477,6 +2655,7 @@ function CleanObjectItem({
       {...dragResponder.panHandlers}
       style={[
         styles.cleanObject,
+        isDragging && styles.cleanObjectDragging,
         {
           left: position(from.left, to.left),
           top: position(from.top, to.top),
@@ -2494,12 +2673,135 @@ function CleanObjectItem({
         accessibilityRole="button"
         accessibilityLabel={`${sorted ? 'Take out' : 'Put away'} ${object.name}`}
         accessibilityState={{ selected: sorted }}
-        accessibilityHint={sorted ? 'Swipe left or tap to take it back out' : 'Swipe right or tap to put it away'}
+        accessibilityHint={sorted ? 'Drag out of the basket to take it back out' : 'Drag into the basket to put it away'}
         hitSlop={12}
-        onPress={onToggle}
         style={styles.fill}
       >
         <Art source={sorted ? sortedSource : unsortedSource} fit="xMidYMid meet" style={styles.fill} />
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function CleanTrashItem({
+  item,
+  source,
+  onDispose,
+  stageWidth,
+  stageHeight,
+}: {
+  item: CleanTrash;
+  source: SvgComponent;
+  onDispose: () => void;
+  stageWidth: number;
+  stageHeight: number;
+}) {
+  const dragOffset = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+  const [isDragging, setIsDragging] = useState(false);
+  const dragSession = useRef(0);
+  const dragResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponderCapture: (_, gesture) =>
+          Math.hypot(gesture.dx, gesture.dy) > 10,
+        onPanResponderGrant: () => {
+          dragSession.current += 1;
+          setIsDragging(true);
+        },
+        onPanResponderMove: (_, gesture) =>
+          dragOffset.setValue({
+            x: gesture.dx / CLEAN_STAGE_SCALE,
+            y: gesture.dy / CLEAN_STAGE_SCALE,
+          }),
+        onPanResponderRelease: (_, gesture) => {
+          const dropX =
+            item.layout.left +
+            item.layout.width / 2 +
+            (gesture.dx / CLEAN_STAGE_SCALE / stageWidth) * 100;
+          const dropY =
+            item.layout.top +
+            item.layout.height / 2 +
+            (gesture.dy / CLEAN_STAGE_SCALE / stageHeight) * 100;
+          const openingCenterX =
+            CLEAN_TRASH_CAN_POSITION.left +
+            (CLEAN_TRASH_CAN_POSITION.width * CLEAN_TRASH_CAN_OPENING.centerX) /
+              CLEAN_TRASH_CAN_ARTBOARD.width;
+          const openingCenterY =
+            CLEAN_TRASH_CAN_POSITION.top +
+            (CLEAN_TRASH_CAN_POSITION.height * CLEAN_TRASH_CAN_OPENING.centerY) /
+              CLEAN_TRASH_CAN_ARTBOARD.height;
+          const openingRadiusX =
+            (CLEAN_TRASH_CAN_POSITION.width * CLEAN_TRASH_CAN_OPENING.radiusX) /
+            CLEAN_TRASH_CAN_ARTBOARD.width;
+          const openingRadiusY =
+            (CLEAN_TRASH_CAN_POSITION.height * CLEAN_TRASH_CAN_OPENING.radiusY) /
+            CLEAN_TRASH_CAN_ARTBOARD.height;
+          const normalizedX = (dropX - openingCenterX) / openingRadiusX;
+          const normalizedY = (dropY - openingCenterY) / openingRadiusY;
+
+          if (normalizedX ** 2 + normalizedY ** 2 <= 1) {
+            onDispose();
+            return;
+          }
+
+          const currentDragSession = dragSession.current;
+          Animated.spring(dragOffset, {
+            toValue: { x: 0, y: 0 },
+            speed: 24,
+            bounciness: 5,
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }).start(({ finished }) => {
+            if (finished && dragSession.current === currentDragSession) {
+              setIsDragging(false);
+            }
+          });
+        },
+        onPanResponderTerminate: () => {
+          const currentDragSession = dragSession.current;
+          Animated.spring(dragOffset, {
+            toValue: { x: 0, y: 0 },
+            speed: 24,
+            bounciness: 5,
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }).start(({ finished }) => {
+            if (finished && dragSession.current === currentDragSession) {
+              setIsDragging(false);
+            }
+          });
+        },
+      }),
+    [dragOffset, item, onDispose, stageHeight, stageWidth],
+  );
+  const { left, top, width, height, rotation } = item.layout;
+
+  return (
+    <Animated.View
+      {...dragResponder.panHandlers}
+      style={[
+        styles.cleanObject,
+        isDragging && styles.cleanObjectDragging,
+        {
+          left: `${left}%`,
+          top: `${top}%`,
+          width: `${width}%`,
+          height: `${height}%`,
+          transform: [
+            { translateX: dragOffset.x },
+            { translateY: dragOffset.y },
+            { rotate: `${rotation}deg` },
+          ],
+        },
+      ]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Throw away ${item.name}`}
+        accessibilityHint="Drag into the red trash can to throw it away"
+        hitSlop={12}
+        style={styles.fill}
+      >
+        <Art source={source} fit="xMidYMid meet" style={styles.fill} />
       </Pressable>
     </Animated.View>
   );
@@ -2518,16 +2820,7 @@ function CleanGame({
   const frame = aspectFrame(width, height, 4 / 3);
   const [started, setStarted] = useState(false);
   const [sorted, setSorted] = useState<string[]>([]);
-  const phoneSwing = useRef(new Animated.Value(0)).current;
-
-  const wigglePhone = () => {
-    sound('incorrect');
-    phoneSwing.setValue(0);
-    Animated.sequence([
-      Animated.timing(phoneSwing, { toValue: 1, duration: 280, useNativeDriver: USE_NATIVE_DRIVER }),
-      Animated.timing(phoneSwing, { toValue: 0, duration: 280, useNativeDriver: USE_NATIVE_DRIVER }),
-    ]).start();
-  };
+  const [disposedTrash, setDisposedTrash] = useState<string[]>([]);
 
   if (!started) {
     return (
@@ -2544,17 +2837,17 @@ function CleanGame({
     );
   }
 
-  const phoneRotation = phoneSwing.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['-10deg', '8deg'],
-  });
+  const isComplete =
+    CLEAN_OBJECTS.every((object) => sorted.includes(object.id)) &&
+    CLEAN_TRASH_ITEMS.every((item) => disposedTrash.includes(item.id));
 
   return (
     <View style={styles.cleanGameRoot}>
-      <View style={[styles.cleanStage, frame, { transform: [{ scale: 1.1 }] }]}>
-        <Label style={styles.cleanPrompt}>TAP OR SWIPE RIGHT TO PUT TOYS AWAY</Label>
+      <View style={[styles.cleanStage, frame, { transform: [{ scale: CLEAN_STAGE_SCALE }] }]}>
+        <Label style={styles.cleanPrompt}>DRAG OBJECTS INTO THE BASKET OR TRASH CAN</Label>
         <Art source={art.clean.rugFringe} style={styles.rugFringe} />
         <View style={styles.rug} />
+        <Art source={art.clean.trashCan} style={styles.cleanTrashCan} />
         <Art source={art.clean.basket} style={styles.cleanBasket} />
         {CLEAN_OBJECTS.map((object, index) => (
           <CleanObjectItem
@@ -2562,6 +2855,8 @@ function CleanGame({
             object={object}
             index={index}
             sorted={sorted.includes(object.id)}
+            stageWidth={frame.width}
+            stageHeight={frame.height}
             onToggle={() => {
               sound('yay');
               setSorted((current) =>
@@ -2572,17 +2867,45 @@ function CleanGame({
             }}
           />
         ))}
-        <Animated.View style={[styles.phone, { transform: [{ rotate: phoneRotation }] }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Wiggle phone"
-            hitSlop={20}
-            onPress={wigglePhone}
-            style={styles.fill}
-          >
-            <Art source={art.clean.phone} fit="xMidYMid meet" style={styles.fill} />
-          </Pressable>
-        </Animated.View>
+        {CLEAN_TRASH_ITEMS.map((item, index) =>
+          disposedTrash.includes(item.id) ? null : (
+            <CleanTrashItem
+              key={item.id}
+              item={item}
+              source={art.clean.trash[index]}
+              stageWidth={frame.width}
+              stageHeight={frame.height}
+              onDispose={() => {
+                sound('yay');
+                setDisposedTrash((current) =>
+                  current.includes(item.id) ? current : [...current, item.id],
+                );
+              }}
+            />
+          ),
+        )}
+        {isComplete && (
+          <View style={styles.cleanCompletionOverlay}>
+            <View style={styles.cleanCompletionCard}>
+              <Text style={styles.cleanCompletionTitle}>Good Job!</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Replay clean up game"
+              onPress={() => {
+                sound('click');
+                setSorted([]);
+                setDisposedTrash([]);
+              }}
+              style={({ pressed }) => [
+                styles.cleanReplayButton,
+                pressed && styles.buttonPressed,
+              ]}
+            >
+              <Text style={styles.cleanReplayText}>REPLAY</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -2973,31 +3296,28 @@ export default function App() {
   const [isWelcomeSplashVisible, setIsWelcomeSplashVisible] = useState(true);
   const [isWelcomeChoiceVisible, setIsWelcomeChoiceVisible] = useState(false);
   const { width } = useWindowDimensions();
-  const logoSize = Math.min(Math.max(width * 0.09, 88), 128);
   const [fontsLoaded] = useFonts({
     Nunito: require('./assets/fonts/nunito-latin-variable.ttf'),
+    Fraunces: require('./assets/fonts/fraunces-variable.ttf'),
   });
   const clickPlayer = useAudioPlayer(require('./assets/sounds/click.wav'));
   const yayPlayer = useAudioPlayer(require('./assets/sounds/yay.wav'));
   const incorrectPlayer = useAudioPlayer(require('./assets/sounds/incorrect.wav'));
   const brushPlayer = useAudioPlayer(require('./assets/sounds/brush-loop.wav'));
   const openingMusicPlayer = useAudioPlayer(require('./assets/sounds/sub-clair-kids.mp3'));
-  const openingFadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (screen !== 'home' && !isOpeningScreen) return;
-
     openingMusicPlayer.loop = true;
-    openingMusicPlayer.volume = 0.35;
     void openingMusicPlayer.seekTo(0).then(() => openingMusicPlayer.play()).catch((error) => {
       console.error('Could not play the opening music.', error);
     });
-  }, [screen, isOpeningScreen, openingMusicPlayer]);
-
-  useEffect(() => () => {
-    if (openingFadeRef.current) clearInterval(openingFadeRef.current);
-    openingMusicPlayer.pause();
+    return () => openingMusicPlayer.pause();
   }, [openingMusicPlayer]);
+
+  useEffect(() => {
+    const isGameScreen = screen !== 'home' && screen !== 'parents';
+    openingMusicPlayer.volume = isGameScreen ? GAME_MUSIC_VOLUME : HOME_MUSIC_VOLUME;
+  }, [screen, openingMusicPlayer]);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -3013,38 +3333,11 @@ export default function App() {
     });
   };
 
-  const fadeOpeningMusic = () => {
-    if (openingFadeRef.current) clearInterval(openingFadeRef.current);
-
-    const fadeDuration = 1500;
-    const fadeSteps = 30;
-    const startingVolume = openingMusicPlayer.volume;
-    let step = 0;
-
-    openingFadeRef.current = setInterval(() => {
-      step += 1;
-      openingMusicPlayer.volume = Math.max(0, startingVolume * (1 - step / fadeSteps));
-
-      if (step >= fadeSteps) {
-        if (openingFadeRef.current) clearInterval(openingFadeRef.current);
-        openingFadeRef.current = null;
-        openingMusicPlayer.pause();
-        openingMusicPlayer.volume = 0.35;
-      }
-    }, fadeDuration / fadeSteps);
-  };
-
   const goHome = () => {
-    if (openingFadeRef.current) {
-      clearInterval(openingFadeRef.current);
-      openingFadeRef.current = null;
-    }
-    openingMusicPlayer.volume = 0.35;
     setScreen('home');
     setIsOpeningScreen(false);
   };
   const selectGame = (id: GameId | 'parents') => {
-    fadeOpeningMusic();
     setScreen(id);
     setIsOpeningScreen(id !== 'parents');
   };
@@ -3064,7 +3357,6 @@ export default function App() {
                 onSelect={selectGame}
                 onMenu={() => setIsMenuOpen(true)}
                 onOpeningComplete={() => {
-                  fadeOpeningMusic();
                   setIsOpeningScreen(false);
                 }}
                 sound={sound}
@@ -3084,28 +3376,6 @@ export default function App() {
               {screen !== 'home' && screen !== 'parents' && !isOpeningScreen && (
                 <ReturnHomeButton onHome={goHome} sound={sound} />
               )}
-              {screen !== 'home' && (
-                <View
-                  pointerEvents="none"
-                  style={[
-                    styles.appLogo,
-                    { width: logoSize, height: logoSize, borderRadius: logoSize / 2 },
-                  ]}
-                >
-                  <Image
-                    source={require('./assets/logos/sac-brant.jpg')}
-                    resizeMode="contain"
-                    style={[
-                      styles.appLogoImage,
-                      {
-                        width: logoSize,
-                        height: logoSize,
-                        borderRadius: logoSize / 2,
-                      },
-                    ]}
-                  />
-                </View>
-              )}
               {isWelcomeSplashVisible && (
                 <WelcomeSplash
                   onFadeStart={showWelcomeChoice}
@@ -3120,7 +3390,6 @@ export default function App() {
                   }}
                   onParents={() => {
                     sound('click');
-                    fadeOpeningMusic();
                     setScreen('parents');
                     setIsOpeningScreen(false);
                     setIsWelcomeChoiceVisible(false);
@@ -3208,18 +3477,6 @@ const styles = StyleSheet.create({
     width: '81%',
     height: '7.7%',
   },
-  appLogo: {
-    position: 'absolute',
-    zIndex: 40,
-    top: 16,
-    left: 16,
-    overflow: 'hidden',
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 8,
-  },
-  appLogoImage: { overflow: 'hidden' },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.paper },
   loadingText: { color: COLORS.red, fontSize: 28, fontWeight: '900' },
   artFrame: { position: 'absolute', overflow: 'visible' },
@@ -3316,18 +3573,9 @@ const styles = StyleSheet.create({
     zIndex: 30,
     right: 16,
     bottom: 16,
-    minWidth: 80,
-    minHeight: 48,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderWidth: 2,
-    borderColor: COLORS.red,
-    borderRadius: 13,
-    backgroundColor: COLORS.cream,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 112,
+    height: 50,
   },
-  returnHomeText: { fontSize: 16 },
   startScene: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.paper },
   startCanvas: { position: 'relative', width: '100%', height: '100%', overflow: 'hidden' },
   gameScreen: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
@@ -3374,23 +3622,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '700',
   },
-  restartButton: {
-    position: 'absolute',
-    zIndex: 12,
-    top: 14,
-    right: 16,
-    minWidth: 104,
-    minHeight: 46,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderWidth: 2,
-    borderColor: COLORS.red,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,254,245,0.94)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  restartText: { fontSize: 14.7, letterSpacing: 0.6 },
   stickStage: { flex: 1, overflow: 'hidden', backgroundColor: '#acacac' },
   runnerBackground: { ...StyleSheet.absoluteFill, zIndex: 0 },
   runnerGroundClip: { position: 'absolute', left: 0, right: 0, overflow: 'hidden', zIndex: 1 },
@@ -3405,6 +3636,20 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   stickStartButton: { position: 'absolute', zIndex: 4 },
+  bandageBuddyButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: GAME_BUTTON_GREEN,
+  },
+  bandageBuddyButtonText: {
+    color: GAME_BUTTON_TEXT,
+    fontFamily: 'Nunito',
+    fontWeight: '900',
+    letterSpacing: 1,
+    lineHeight: 1.05,
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
   runnerCone: { position: 'absolute', zIndex: 3 },
   runnerPlayer: { position: 'absolute', zIndex: 4 },
   fallenLayer: { ...StyleSheet.absoluteFill, zIndex: 10 },
@@ -3424,8 +3669,9 @@ const styles = StyleSheet.create({
     width: '46%',
     aspectRatio: 3222 / 690,
     borderRadius: 999,
-    backgroundColor: '#f24747',
-    color: COLORS.cream,
+    backgroundColor: GAME_BUTTON_GREEN,
+    color: GAME_BUTTON_TEXT,
+    fontFamily: 'Nunito',
     textAlign: 'center',
     textAlignVertical: 'center',
     fontWeight: '900',
@@ -3486,11 +3732,31 @@ const styles = StyleSheet.create({
   cleanGameRoot: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f0edd9' },
   cleanStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#f0edd9' },
   cleanPrompt: { position: 'absolute', zIndex: 10, top: '2.5%', left: 0, right: 0, color: COLORS.ink, fontSize: 14, fontWeight: '900', textAlign: 'center' },
+  cleanCompletionOverlay: { position: 'absolute', zIndex: 15, top: '35%', left: 0, right: 0, alignItems: 'center' },
+  cleanCompletionCard: { minWidth: 230, paddingHorizontal: 28, paddingVertical: 12, alignItems: 'center', backgroundColor: '#477745', borderRadius: 16 },
+  cleanCompletionTitle: { color: '#fff', fontFamily: 'Fraunces', fontSize: 48, fontWeight: '700', lineHeight: 58, textAlign: 'center', includeFontPadding: false },
+  cleanReplayButton: { width: 200, height: 90, marginTop: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#477745', borderRadius: 45 },
+  cleanReplayText: { color: '#fff', fontFamily: 'Nunito', fontSize: 28, fontWeight: '900', letterSpacing: 1, lineHeight: 34, textAlign: 'center', includeFontPadding: false },
   rugFringe: { position: 'absolute', zIndex: 0, top: '17.3%', left: '9.2%', width: '13.2%', height: '64.3%' },
   rug: { position: 'absolute', zIndex: 1, top: '17.3%', left: '16%', width: '73%', height: '64.3%', backgroundColor: '#a58e8e' },
-  cleanBasket: { position: 'absolute', zIndex: 2, top: '32.3%', left: '63.3%', width: '19.6%', height: '33.6%' },
+  cleanBasket: {
+    position: 'absolute',
+    zIndex: 2,
+    top: `${CLEAN_BASKET_DROP_ZONE.top}%`,
+    left: `${CLEAN_BASKET_DROP_ZONE.left}%`,
+    width: `${CLEAN_BASKET_DROP_ZONE.width}%`,
+    height: `${CLEAN_BASKET_DROP_ZONE.height}%`,
+  },
+  cleanTrashCan: {
+    position: 'absolute',
+    zIndex: 2,
+    top: `${CLEAN_TRASH_CAN_POSITION.top}%`,
+    left: `${CLEAN_TRASH_CAN_POSITION.left}%`,
+    width: `${CLEAN_TRASH_CAN_POSITION.width}%`,
+    height: `${CLEAN_TRASH_CAN_POSITION.height}%`,
+  },
   cleanObject: { position: 'absolute', zIndex: 4 },
-  phone: { position: 'absolute', zIndex: 4, top: '66.5%', left: '56.7%', width: '5.2%', height: '11.4%', transform: [{ rotate: '-10deg' }] },
+  cleanObjectDragging: { zIndex: 20, elevation: 20 },
   parentsScreen: { flex: 1, overflow: 'hidden', backgroundColor: COLORS.paper },
   parentsArtworkHomeHotspot: { position: 'absolute', zIndex: 10 },
   parentsGameHotspot: { position: 'absolute', zIndex: 10 },
