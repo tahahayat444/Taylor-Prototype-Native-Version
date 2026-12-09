@@ -8,6 +8,7 @@ import MenuCleanPencil from '../assets/art/menu/177a8.svg';
 import MenuMorningBrush from '../assets/art/menu/17e06.svg';
 import MenuMenuBase from '../assets/art/menu/b8b0b.svg';
 import MenuMenuFill from '../assets/art/menu/655bb.svg';
+import MenuDrawerArtwork from '../assets/art/menu/parent-menu-drawer.svg';
 import MenuClose from '../assets/art/menu/e99d8.svg';
 import MenuHome from '../assets/art/menu/a389c.svg';
 import MenuBack from '../assets/art/menu/cce3e.svg';
@@ -123,6 +124,7 @@ export const art = {
     morningBrush: MenuMorningBrush,
     menuBase: MenuMenuBase,
     menuFill: MenuMenuFill,
+    drawer: MenuDrawerArtwork,
     close: MenuClose,
     home: MenuHome,
     back: MenuBack,
@@ -228,4 +230,9 @@ export const art = {
 export const rasterArt = {
   openingBrush: require('../assets/art/morning/243f1.png') as number,
   brushingBubbles: require('../assets/art/morning/game/bubbles.png') as number,
+  menuLogos: [
+    require('../assets/art/menu/drawer-logo-family.png') as number,
+    require('../assets/art/menu/drawer-logo-brant.png') as number,
+    require('../assets/art/menu/drawer-logo-taylor.png') as number,
+  ],
 };

@@ -34,6 +34,7 @@ import OpeningScreenGameTaylorTeeth from './assets/opening-screen-game-dress.svg
 import OpeningScreenGameBandageBuddy from './assets/opening-screen-game-morning.svg';
 import OpeningScreenGameSafety from './assets/opening-screen-game-safety.svg';
 import OpeningScreenGameDress from './assets/opening-screen-game-stick.svg';
+import ForCaringAdultsArtwork from './assets/art/parents/for-caring-adults.svg';
 import { art, rasterArt } from './src/art';
 
 type GameId = 'safety' | 'stick' | 'dress' | 'clean' | 'morning';
@@ -511,7 +512,7 @@ function StartScreen({
   );
 }
 
-function HoldForParents({
+function HoldForMenu({
   sound,
   onComplete,
   size,
@@ -543,8 +544,8 @@ function HoldForParents({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Press and hold for five seconds to open parent information"
-      accessibilityHint="Keep holding for five seconds to open parent information."
+      accessibilityLabel="Press and hold for five seconds to open the menu"
+      accessibilityHint="Keep holding for five seconds to open the menu."
       hitSlop={10}
       onPressIn={() => {
         startedAt.current = Date.now();
@@ -624,11 +625,11 @@ function HomeGameCard({
 function HomeScreen({
   sound,
   onSelect,
-  onParents,
+  onMenu,
 }: {
   sound: (name: SoundName) => void;
   onSelect: (id: GameId) => void;
-  onParents: () => void;
+  onMenu: () => void;
 }) {
   const { width, height } = useWindowDimensions();
   const scale = Math.min(1, width / HOME_ARTBOARD.width, height / HOME_ARTBOARD.height);
@@ -728,9 +729,9 @@ function HomeScreen({
             stroke="#477745"
           />
         </Svg>
-        <HoldForParents
+        <HoldForMenu
           sound={sound}
-          onComplete={onParents}
+          onComplete={onMenu}
           size={parentButtonSize}
           left={width - edgeInset - parentButtonSize}
           top={edgeInset}
@@ -747,6 +748,62 @@ function HomeScreen({
             onSelect={onSelect}
           />
         ))}
+      </View>
+    </View>
+  );
+}
+
+function MenuDrawer({
+  onClose,
+  onParents,
+  sound,
+}: {
+  onClose: () => void;
+  onParents: () => void;
+  sound: (name: SoundName) => void;
+}) {
+  return (
+    <View style={styles.menuOverlay}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Close menu"
+        onPress={onClose}
+        style={styles.menuBackdrop}
+      />
+      <View style={styles.menuDrawer}>
+        <Art source={art.menu.drawer} style={styles.fill} />
+        <View pointerEvents="none" style={styles.menuLogoLayer}>
+          <Image
+            source={rasterArt.menuLogos[0]}
+            resizeMode="stretch"
+            style={styles.menuFamilyLogo}
+          />
+          <Image
+            source={rasterArt.menuLogos[1]}
+            resizeMode="stretch"
+            style={styles.menuBrantLogo}
+          />
+          <Image
+            source={rasterArt.menuLogos[2]}
+            resizeMode="stretch"
+            style={styles.menuTaylorLogo}
+          />
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close menu"
+          onPress={onClose}
+          style={styles.menuCloseHotspot}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open parent information"
+          onPress={() => {
+            sound('click');
+            onParents();
+          }}
+          style={styles.menuParentsHotspot}
+        />
       </View>
     </View>
   );
@@ -851,67 +908,39 @@ function ParentsScreen({
   onHome: () => void;
   sound: (name: SoundName) => void;
 }) {
-  const [selected, setSelected] = useState<GameId | null>(null);
-  const details = GAME_INFO.find((game) => game.id === selected);
   const { width } = useWindowDimensions();
-  const pagePadding = Math.min(Math.max(width * 0.07, 24), 96);
-  const cardWidth = Math.min(Math.max((width - pagePadding * 2 - 48) / 3, 210), 390);
-  const copyFontSize = Math.min(Math.max(width * 0.022, 18), 34);
-  const headingFontSize = Math.min(Math.max(width * 0.028, 20), 38);
+  const artworkWidth = width;
+  const artworkHeight = artworkWidth * (2538 / 1366);
 
   return (
     <View style={styles.parentsScreen}>
-      <ScrollView contentContainerStyle={[styles.parentsContent, { paddingHorizontal: pagePadding }]}>
-        <View style={styles.parentsHeader}>
-          <Label style={styles.pageTitle}>FOR PARENTS</Label>
-          <ParentsHomeButton
-            onPress={() => {
-              sound('click');
-              onHome();
-            }}
-          />
-        </View>
-        <View style={styles.parentsIntro}>
-          <Label style={styles.parentsAboutTitle}>ABOUT THE APP</Label>
-          <Label style={[styles.parentsBodyCopy, { fontSize: copyFontSize, lineHeight: copyFontSize * 1.25 }]}>
-            {ABOUT_APP_COPY}
-          </Label>
-        </View>
-        <View style={styles.parentsGameInfo}>
-          <Label style={[styles.parentsGameHeading, { fontSize: headingFontSize, lineHeight: headingFontSize * 1.2 }]}>
-            TAP ON A GAME TO LEARN HOW TO INCORPORATE ITS TEACHINGS
-          </Label>
-          {!details ? (
-            <View style={styles.parentsGameGrid}>
-              {GAME_INFO.map((game) => (
-                <ParentGameCard
-                  key={game.id}
-                  game={game}
-                  width={cardWidth}
-                  onPress={() => {
-                    sound('click');
-                    setSelected(game.id);
-                  }}
-                />
-              ))}
-            </View>
-          ) : (
-            <View style={styles.parentsGameDetail}>
-              <View style={[styles.parentsDetailLeft, { width: cardWidth }]}>
-                <ParentGameCard game={details} width={cardWidth} />
-                <ParentsBackButton
-                  onPress={() => {
-                    sound('click');
-                    setSelected(null);
-                  }}
-                />
-              </View>
-              <Label style={[styles.parentsDetailCopy, { fontSize: copyFontSize, lineHeight: copyFontSize * 1.25 }]}>
-                {GAME_DESCRIPTIONS[details.id]}
-              </Label>
-            </View>
-          )}
-        </View>
+      <ScrollView
+        bounces={false}
+        contentContainerStyle={{ width: artworkWidth, height: artworkHeight }}
+        showsVerticalScrollIndicator={false}
+      >
+        <Art
+          source={ForCaringAdultsArtwork}
+          fit="none"
+          style={{ width: artworkWidth, height: artworkHeight }}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Home"
+          onPress={() => {
+            sound('click');
+            onHome();
+          }}
+          style={[
+            styles.parentsArtworkHomeHotspot,
+            {
+              width: artworkWidth * (157 / 1366),
+              height: artworkHeight * (70 / 2538),
+              left: artworkWidth * (1150 / 1366),
+              top: artworkHeight * (66 / 2538),
+            },
+          ]}
+        />
       </ScrollView>
     </View>
   );
@@ -2669,7 +2698,7 @@ function GameRouter({
   screen,
   onHome,
   onSelect,
-  onParents,
+  onMenu,
   onOpeningComplete,
   sound,
   brushPlayer,
@@ -2677,13 +2706,13 @@ function GameRouter({
   screen: Screen;
   onHome: () => void;
   onSelect: (id: GameId) => void;
-  onParents: () => void;
+  onMenu: () => void;
   onOpeningComplete: () => void;
   sound: (name: SoundName) => void;
   brushPlayer: ReturnType<typeof useAudioPlayer>;
 }) {
   if (screen === 'home') {
-    return <HomeScreen sound={sound} onSelect={onSelect} onParents={onParents} />;
+    return <HomeScreen sound={sound} onSelect={onSelect} onMenu={onMenu} />;
   }
   if (screen === 'parents') {
     return <ParentsScreen sound={sound} onHome={onHome} />;
@@ -2698,6 +2727,7 @@ function GameRouter({
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [isOpeningScreen, setIsOpeningScreen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { width } = useWindowDimensions();
   const logoSize = Math.min(Math.max(width * 0.09, 88), 128);
   const [fontsLoaded] = useFonts({
@@ -2707,6 +2737,23 @@ export default function App() {
   const yayPlayer = useAudioPlayer(require('./assets/sounds/yay.wav'));
   const incorrectPlayer = useAudioPlayer(require('./assets/sounds/incorrect.wav'));
   const brushPlayer = useAudioPlayer(require('./assets/sounds/brush-loop.wav'));
+  const openingMusicPlayer = useAudioPlayer(require('./assets/sounds/sub-clair-kids.mp3'));
+  const openingFadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (screen !== 'home' && !isOpeningScreen) return;
+
+    openingMusicPlayer.loop = true;
+    openingMusicPlayer.volume = 0.35;
+    void openingMusicPlayer.seekTo(0).then(() => openingMusicPlayer.play()).catch((error) => {
+      console.error('Could not play the opening music.', error);
+    });
+  }, [screen, isOpeningScreen, openingMusicPlayer]);
+
+  useEffect(() => () => {
+    if (openingFadeRef.current) clearInterval(openingFadeRef.current);
+    openingMusicPlayer.pause();
+  }, [openingMusicPlayer]);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -2722,11 +2769,38 @@ export default function App() {
     });
   };
 
+  const fadeOpeningMusic = () => {
+    if (openingFadeRef.current) clearInterval(openingFadeRef.current);
+
+    const fadeDuration = 1500;
+    const fadeSteps = 30;
+    const startingVolume = openingMusicPlayer.volume;
+    let step = 0;
+
+    openingFadeRef.current = setInterval(() => {
+      step += 1;
+      openingMusicPlayer.volume = Math.max(0, startingVolume * (1 - step / fadeSteps));
+
+      if (step >= fadeSteps) {
+        if (openingFadeRef.current) clearInterval(openingFadeRef.current);
+        openingFadeRef.current = null;
+        openingMusicPlayer.pause();
+        openingMusicPlayer.volume = 0.35;
+      }
+    }, fadeDuration / fadeSteps);
+  };
+
   const goHome = () => {
+    if (openingFadeRef.current) {
+      clearInterval(openingFadeRef.current);
+      openingFadeRef.current = null;
+    }
+    openingMusicPlayer.volume = 0.35;
     setScreen('home');
     setIsOpeningScreen(false);
   };
   const selectGame = (id: GameId | 'parents') => {
+    fadeOpeningMusic();
     setScreen(id);
     setIsOpeningScreen(id !== 'parents');
   };
@@ -2742,14 +2816,25 @@ export default function App() {
                 screen={screen}
                 onHome={goHome}
                 onSelect={selectGame}
-                onParents={() => {
-                  setScreen('parents');
+                onMenu={() => setIsMenuOpen(true)}
+                onOpeningComplete={() => {
+                  fadeOpeningMusic();
                   setIsOpeningScreen(false);
                 }}
-                onOpeningComplete={() => setIsOpeningScreen(false)}
                 sound={sound}
                 brushPlayer={brushPlayer}
               />
+              {isMenuOpen && (
+                <MenuDrawer
+                  onClose={() => setIsMenuOpen(false)}
+                  onParents={() => {
+                    setIsMenuOpen(false);
+                    setScreen('parents');
+                    setIsOpeningScreen(false);
+                  }}
+                  sound={sound}
+                />
+              )}
               {screen !== 'home' && screen !== 'parents' && !isOpeningScreen && (
                 <ReturnHomeButton onHome={goHome} sound={sound} />
               )}
@@ -2790,6 +2875,56 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.paper },
   appContent: { flex: 1, overflow: 'hidden' },
+  menuOverlay: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 50,
+    backgroundColor: 'rgba(0,0,0,0.32)',
+  },
+  menuBackdrop: { ...StyleSheet.absoluteFill },
+  menuDrawer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    aspectRatio: 363 / 1007,
+    overflow: 'hidden',
+  },
+  menuLogoLayer: { ...StyleSheet.absoluteFill },
+  menuFamilyLogo: {
+    position: 'absolute',
+    left: '31.68%',
+    top: '87.19%',
+    width: '36.91%',
+    height: '12.51%',
+  },
+  menuBrantLogo: {
+    position: 'absolute',
+    left: '4.41%',
+    top: '88.38%',
+    width: '27.27%',
+    height: '9.83%',
+  },
+  menuTaylorLogo: {
+    position: 'absolute',
+    left: '64.74%',
+    top: '87.69%',
+    width: '31.96%',
+    height: '11.52%',
+  },
+  menuCloseHotspot: {
+    position: 'absolute',
+    top: '3.8%',
+    right: '8%',
+    width: '13%',
+    height: '4.5%',
+  },
+  menuParentsHotspot: {
+    position: 'absolute',
+    left: '9.8%',
+    top: '14%',
+    width: '81%',
+    height: '7.7%',
+  },
   appLogo: {
     position: 'absolute',
     zIndex: 40,
@@ -2855,7 +2990,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     overflow: 'hidden',
   },
-  holdFill: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: COLORS.red },
+  holdFill: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: COLORS.green },
   primaryButton: {
     minWidth: 180,
     minHeight: 58,
@@ -3062,6 +3197,7 @@ const styles = StyleSheet.create({
   cleanObject: { position: 'absolute', zIndex: 4 },
   phone: { position: 'absolute', zIndex: 4, top: '66.5%', left: '56.7%', width: '5.2%', height: '11.4%', transform: [{ rotate: '-10deg' }] },
   parentsScreen: { flex: 1, overflow: 'hidden', backgroundColor: COLORS.paper },
+  parentsArtworkHomeHotspot: { position: 'absolute', zIndex: 10 },
   parentsContent: { paddingTop: 36, paddingBottom: 80 },
   parentsHeader: { minHeight: 74, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   pageTitle: { paddingTop: 8, fontSize: 32, letterSpacing: 1 },
