@@ -1014,6 +1014,7 @@ function HomeScreen({
           />
         </View>
         <Svg
+          pointerEvents="none"
           width={94.103 * scale}
           height={93.162 * scale}
           viewBox="1225.64 48.0908 94.103 93.162"
