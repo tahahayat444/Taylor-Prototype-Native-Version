@@ -59,6 +59,7 @@ jobs:
         run: |
           npm ci
           npx expo export --platform web --output-dir ../dist/apps/native
+          node scripts/prepare-pwa.mjs ../dist/apps/native
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

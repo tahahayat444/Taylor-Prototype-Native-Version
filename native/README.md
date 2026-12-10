@@ -11,7 +11,19 @@ npm run web
 
 Expo opens the React Native screens in a browser using React Native Web. This is useful for a quick visual preview; final touch behavior, native audio, and SVG rendering should also be checked on an iPad and an Android tablet.
 
-The GitHub Pages workflow also publishes a browser preview at `apps/native/` alongside the original Vite game apps. This web build is for previewing; the intended production target is the Android tablet app.
+The GitHub Pages workflow publishes an installable web app at `apps/native/` alongside the original Vite game apps. On Android Chrome, open the app link and use **Install app** (or **Add to Home screen**) in the browser menu to install it on a tablet.
+
+To build the web app locally, run:
+
+```sh
+npm run build:web
+```
+
+The static export in `dist/` includes the PWA manifest, offline service worker, and app icons. For the GitHub Pages subpath, set `EXPO_BASE_URL` when building:
+
+```sh
+EXPO_BASE_URL=/Taylor-Prototype-Native-Version/apps/native npm run build:web
+```
 
 To preview on a device with Expo Go, run:
 

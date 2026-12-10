@@ -19,7 +19,15 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Taylor the Turtle",
+      "shortName": "Taylor",
+      "display": "standalone",
+      "startUrl": "./",
+      "scope": "./",
+      "orientation": "landscape",
+      "backgroundColor": "#E6F4FE",
+      "themeColor": "#E6F4FE"
     },
     "plugins": [
       "expo-audio",
