@@ -2,6 +2,7 @@ import { useAudioPlayer } from 'expo-audio';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
+import { Board } from '@board.fun/web-sdk';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
@@ -24,6 +25,7 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Path, Rect, Svg, type SvgProps } from 'react-native-svg';
+import { subscribeToBoardInput } from './src/boardInput';
 import OpeningBandageBuddy from './assets/opening-bandage-buddy.svg';
 import OpeningTaylorTeeth from './assets/opening-clean-up.svg';
 import OpeningCleanUp from './assets/opening-dress-up.svg';
@@ -3425,6 +3427,22 @@ export default function App() {
   const teethVoiceoverPlayer = useAudioPlayer(
     require('./assets/sounds/taylors-teeth-voiceover.m4a'),
   );
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !Board.isOnDevice) return;
+
+    const unsubscribeInput = subscribeToBoardInput();
+    Board.pause.setContext({ gameName: 'Taylor the Turtle' });
+    const unsubscribePause = Board.pause.onResult((result) => {
+      if (result.action === 'quit') Board.application.quit();
+    });
+
+    return () => {
+      unsubscribeInput();
+      unsubscribePause();
+      Board.pause.clearContext();
+    };
+  }, []);
 
   useEffect(() => {
     if (fontError) {

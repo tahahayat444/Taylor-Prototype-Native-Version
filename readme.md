@@ -3,6 +3,6 @@
 
 An educational 2D game prototype with an opening menu and five tap and drag based games.
 
-## Native tablet app
+## Web and native apps
 
-The separate Expo/React Native application is in [`native/`](./native/README.md). It uses the original game artwork, supports Expo Go on iOS and Android, and includes a React Native Web preview. The existing Vite apps and GitHub Pages deployment remain unchanged.
+The Expo/React Native application in [`native/`](./native/README.md) uses the original game artwork and supports Board Web SDK input and static web export as well as Expo Go on iOS and Android. The GitHub Pages workflow publishes the web app at `apps/native/` alongside the original Vite games.

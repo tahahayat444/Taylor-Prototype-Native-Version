@@ -11,7 +11,30 @@ npm run web
 
 Expo opens the React Native screens in a browser using React Native Web. This is useful for a quick visual preview; final touch behavior, native audio, and SVG rendering should also be checked on an iPad and an Android tablet.
 
-The GitHub Pages workflow also publishes a browser preview at `apps/native/` alongside the original Vite game apps. This web build is for previewing; the intended production target is the Android tablet app.
+## Build the web app
+
+```sh
+npm run build:web
+```
+
+Expo creates a static web export in `dist/` with relative asset paths, as required for Board packaging. The GitHub Pages workflow publishes this app at `apps/native/` alongside the original Vite game apps. For a local build that matches the Pages subpath, set `EXPO_BASE_URL` before running the command:
+
+```sh
+EXPO_BASE_URL=/Taylor-Prototype-Native-Version/apps/native npm run build:web
+```
+
+## Package for Board
+
+Board packages require a Piece Set `model.tflite` file from the developer portal and a reverse-domain package ID. Build with the relative default path, then pack with the model and your chosen ID:
+
+```sh
+npm run build:web
+web-pack dist --package-id fun.board.yourgame --name "Taylor the Turtle" --model /path/to/model.tflite
+```
+
+Commit the generated `board.config.json` so future packages retain the same app ID. Install the resulting `.webapp.zip` on a Board with `board-connect`; see the [Board build and deploy guide](https://docs.dev.board.fun/web/getting-started/build-and-deploy).
+
+The Android and iOS apps can still be run separately with Expo.
 
 To preview on a device with Expo Go, run:
 
