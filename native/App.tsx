@@ -38,6 +38,7 @@ import OpeningScreenGameSafety from './assets/opening-screen-game-safety.svg';
 import OpeningScreenGameDress from './assets/opening-screen-game-stick.svg';
 import GameLaunchSplashArtwork from './assets/opening-game-splash.svg';
 import WelcomeChoiceArtwork from './assets/welcome-choice-screen.svg';
+import WelcomeChoicePlayLabel from './assets/welcome-choice-play-label.svg';
 import ForCaringAdultsArtwork from './assets/art/parents/for-caring-adults.svg';
 import ParentsSafetyArtwork from './assets/art/parents/safety-check.svg';
 import ParentsBandageArtwork from './assets/art/parents/bandage-buddy.svg';
@@ -63,6 +64,7 @@ const GAME_BUTTON_GREEN = '#477745';
 const GAME_BUTTON_TEXT = '#F3F1E8';
 const HOME_MUSIC_VOLUME = 0.35;
 const GAME_MUSIC_VOLUME = HOME_MUSIC_VOLUME * 0.75 * 0.85 * 0.9;
+const WELCOME_SPLASH_MAX_DURATION = 5_000;
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -190,20 +192,39 @@ function WelcomeSplash({
   const opacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    let completed = false;
+    let choiceShown = false;
+    const showChoice = () => {
+      if (choiceShown) return;
+      choiceShown = true;
       onFadeStart();
+    };
+    const finish = () => {
+      if (completed) return;
+      completed = true;
+      onComplete();
+    };
+    const fadeTimer = setTimeout(() => {
+      showChoice();
       Animated.timing(opacity, {
         toValue: 0,
         duration: 800,
         easing: Easing.out(Easing.quad),
         useNativeDriver: USE_NATIVE_DRIVER,
-      }).start(({ finished }) => {
-        if (finished) onComplete();
-      });
+      }).start(finish);
     }, 2000);
+    const fallbackTimer = setTimeout(() => {
+      if (completed) return;
+      showChoice();
+      completed = true;
+      opacity.stopAnimation();
+      onComplete();
+    }, WELCOME_SPLASH_MAX_DURATION);
 
     return () => {
-      clearTimeout(timer);
+      completed = true;
+      clearTimeout(fadeTimer);
+      clearTimeout(fallbackTimer);
       opacity.stopAnimation();
     };
   }, [onComplete, onFadeStart, opacity]);
@@ -253,7 +274,39 @@ function WelcomeChoiceScreen({
             width: 589.872 * scale,
             height: 140.826 * scale,
           }}
-        />
+        >
+          {({ pressed }) =>
+            pressed ? (
+              <>
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    left: -5.991 * scale,
+                    top: -4.677 * scale,
+                    width: 602 * scale,
+                    height: 156 * scale,
+                    borderRadius: 22 * scale,
+                    borderWidth: 4 * scale,
+                    borderColor: '#FFFFFF',
+                    backgroundColor: GAME_BUTTON_GREEN,
+                  }}
+                />
+                <WelcomeChoicePlayLabel
+                  pointerEvents="none"
+                  width={602 * scale}
+                  height={156 * scale}
+                  fill="#FFFFFF"
+                  style={{
+                    position: 'absolute',
+                    left: -5.991 * scale,
+                    top: -4.677 * scale,
+                  }}
+                />
+              </>
+            ) : null
+          }
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="For caring adults"
@@ -268,17 +321,27 @@ function WelcomeChoiceScreen({
         />
       </View>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.welcomeChoiceCornerArtwork]}>
-        <Image
-          source={require('./assets/welcome-choice-mark.jpg')}
-          resizeMode="stretch"
+        <View
           style={{
             position: 'absolute',
             left: 12 * scale,
             top: 12 * scale,
-            width: 99 * scale,
-            height: 99 * scale,
+            width: 94 * scale,
+            height: 94 * scale,
+            borderRadius: 47 * scale,
+            overflow: 'hidden',
           }}
-        />
+        >
+          <Image
+            source={require('./assets/welcome-choice-mark.jpg')}
+            resizeMode="cover"
+            style={{
+              width: 93.999906 * scale,
+              height: 94.0228608 * scale,
+              borderRadius: 47 * scale,
+            }}
+          />
+        </View>
         <Image
           source={require('./assets/welcome-choice-logo.png')}
           resizeMode="stretch"
@@ -1055,11 +1118,18 @@ function MenuDrawer({
             resizeMode="stretch"
             style={styles.menuFamilyLogo}
           />
-          <Image
-            source={rasterArt.menuLogos[1]}
-            resizeMode="stretch"
-            style={styles.menuBrantLogo}
-          />
+          <View
+            style={[
+              styles.menuBrantLogo,
+              { borderRadius: 999, overflow: 'hidden' },
+            ]}
+          >
+            <Image
+              source={rasterArt.menuLogos[1]}
+              resizeMode="cover"
+              style={{ width: '100%', height: '100%', borderRadius: 999 }}
+            />
+          </View>
           <Image
             source={rasterArt.menuLogos[2]}
             resizeMode="stretch"
@@ -2094,7 +2164,7 @@ const WORN_PLACEMENTS: Record<string, object> = {
   'top-hat': { left: '15.58%', top: '2.5%', width: '16.8%', height: '24%' },
   socks: { left: '14.88%', top: '80.87%', width: '18.48%', height: '12.35%' },
   'black-shoes': { left: '14.88%', top: '81.65%', width: '18.48%', height: '10.85%' },
-  glasses: { left: '14.98%', top: '27.18%', width: '18.25%', height: '7.05%' },
+  glasses: { left: '14.98%', top: '26.86%', width: '18.25%', height: '7.05%' },
 };
 
 function SocksPairArt({ style }: { style?: object }) {
@@ -2552,6 +2622,11 @@ const CLEAN_TRASH_ITEMS: CleanTrash[] = [
     name: 'green wrapper',
     layout: { left: 60, top: 35, width: 8.18, height: 7.93, rotation: 0 },
   },
+  {
+    id: 'paper-ball-two',
+    name: 'crumpled paper',
+    layout: { left: 56.7, top: 68.65, width: 5.23, height: 7.11, rotation: 0 },
+  },
 ];
 
 function CleanObjectItem({
@@ -2865,6 +2940,7 @@ function CleanGame({
       <View style={[styles.cleanStage, frame, { transform: [{ scale: CLEAN_STAGE_SCALE }] }]}>
         <Label style={styles.cleanPrompt}>DRAG OBJECTS INTO THE BASKET OR TRASH CAN</Label>
         <Art source={art.clean.rugFringe} style={styles.rugFringe} />
+        <Art source={art.clean.rugFringe} style={styles.rugFringeOpposite} />
         <View style={styles.rug} />
         <Art source={art.clean.trashCan} style={styles.cleanTrashCan} />
         <Art source={art.clean.basket} style={styles.cleanBasket} />
@@ -3328,7 +3404,7 @@ export default function App() {
   const [isWelcomeChoiceVisible, setIsWelcomeChoiceVisible] = useState(false);
   const [musicMuted, setMusicMuted] = useState(false);
   const { width } = useWindowDimensions();
-  const [fontsLoaded] = useFonts({
+  const [, fontError] = useFonts({
     Nunito: require('./assets/fonts/nunito-latin-variable.ttf'),
     Fraunces: require('./assets/fonts/fraunces-variable.ttf'),
   });
@@ -3351,17 +3427,26 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (fontError) {
+      console.error('Could not load the app fonts; using system fallbacks.', fontError);
+    }
+  }, [fontError]);
+
+  useEffect(() => {
     openingMusicPlayer.loop = true;
-    void openingMusicPlayer.seekTo(0).then(() => openingMusicPlayer.play()).catch((error) => {
-      console.error('Could not play the opening music.', error);
-    });
+    if (Platform.OS !== 'web') {
+      void openingMusicPlayer.seekTo(0).then(() => openingMusicPlayer.play()).catch((error) => {
+        console.error('Could not play the opening music.', error);
+      });
+    }
     return () => openingMusicPlayer.pause();
   }, [openingMusicPlayer]);
 
   useEffect(() => {
-    if (screen !== 'dress') return;
+    if (screen !== 'dress' || !isOpeningScreen) return;
 
     let active = true;
+    dressVoiceoverPlayer.loop = false;
     void dressVoiceoverPlayer.seekTo(0).then(() => {
       if (active) dressVoiceoverPlayer.play();
     }).catch((error) => {
@@ -3372,12 +3457,13 @@ export default function App() {
       active = false;
       dressVoiceoverPlayer.pause();
     };
-  }, [dressVoiceoverPlayer, screen]);
+  }, [dressVoiceoverPlayer, isOpeningScreen, screen]);
 
   useEffect(() => {
-    if (screen !== 'safety' && screen !== 'stick') return;
+    if (!isOpeningScreen || (screen !== 'safety' && screen !== 'stick')) return;
 
     let active = true;
+    safetyBandageVoiceoverPlayer.loop = false;
     void safetyBandageVoiceoverPlayer.seekTo(0).then(() => {
       if (active) safetyBandageVoiceoverPlayer.play();
     }).catch((error) => {
@@ -3388,12 +3474,13 @@ export default function App() {
       active = false;
       safetyBandageVoiceoverPlayer.pause();
     };
-  }, [safetyBandageVoiceoverPlayer, screen]);
+  }, [isOpeningScreen, safetyBandageVoiceoverPlayer, screen]);
 
   useEffect(() => {
-    if (screen !== 'clean') return;
+    if (screen !== 'clean' || !isOpeningScreen) return;
 
     let active = true;
+    cleanVoiceoverPlayer.loop = false;
     void cleanVoiceoverPlayer.seekTo(0).then(() => {
       if (active) cleanVoiceoverPlayer.play();
     }).catch((error) => {
@@ -3404,12 +3491,13 @@ export default function App() {
       active = false;
       cleanVoiceoverPlayer.pause();
     };
-  }, [cleanVoiceoverPlayer, screen]);
+  }, [cleanVoiceoverPlayer, isOpeningScreen, screen]);
 
   useEffect(() => {
-    if (screen !== 'morning') return;
+    if (screen !== 'morning' || !isOpeningScreen) return;
 
     let active = true;
+    teethVoiceoverPlayer.loop = false;
     void teethVoiceoverPlayer.seekTo(0).then(() => {
       if (active) teethVoiceoverPlayer.play();
     }).catch((error) => {
@@ -3420,7 +3508,7 @@ export default function App() {
       active = false;
       teethVoiceoverPlayer.pause();
     };
-  }, [screen, teethVoiceoverPlayer]);
+  }, [isOpeningScreen, screen, teethVoiceoverPlayer]);
 
   useEffect(() => {
     const isGameScreen = screen !== 'home' && screen !== 'parents';
@@ -3461,60 +3549,57 @@ export default function App() {
       <StatusBar hidden />
       <SafeAreaView edges={[]} style={styles.safeArea}>
         <View style={styles.appContent}>
-          {fontsLoaded ? (
-            <>
-              <GameRouter
-                screen={screen}
-                onHome={goHome}
-                onSelect={selectGame}
-                onMenu={() => setIsMenuOpen(true)}
-                onOpeningComplete={() => {
-                  setIsOpeningScreen(false);
-                }}
-                sound={sound}
-                brushPlayer={brushPlayer}
-                musicMuted={musicMuted}
-                onToggleMusic={() => setMusicMuted((muted) => !muted)}
-              />
-              {isMenuOpen && (
-                <MenuDrawer
-                  onClose={() => setIsMenuOpen(false)}
-                  onParents={() => {
-                    setIsMenuOpen(false);
-                    setScreen('parents');
-                    setIsOpeningScreen(false);
-                  }}
-                  sound={sound}
-                />
-              )}
-              {screen !== 'home' && screen !== 'parents' && !isOpeningScreen && (
-                <ReturnHomeButton onHome={goHome} sound={sound} />
-              )}
-              {isWelcomeSplashVisible && (
-                <WelcomeSplash
-                  onFadeStart={showWelcomeChoice}
-                  onComplete={hideWelcomeSplash}
-                />
-              )}
-              {isWelcomeChoiceVisible && (
-                <WelcomeChoiceScreen
-                  onPlay={() => {
-                    sound('click');
-                    setIsWelcomeChoiceVisible(false);
-                  }}
-                  onParents={() => {
-                    sound('click');
-                    setScreen('parents');
-                    setIsOpeningScreen(false);
-                    setIsWelcomeChoiceVisible(false);
-                  }}
-                />
-              )}
-            </>
-          ) : (
-            <View style={styles.loading}>
-              <Label style={styles.loadingText}>TAYLOR THE TURTLE</Label>
-            </View>
+          <GameRouter
+            screen={screen}
+            onHome={goHome}
+            onSelect={selectGame}
+            onMenu={() => setIsMenuOpen(true)}
+            onOpeningComplete={() => {
+              setIsOpeningScreen(false);
+            }}
+            sound={sound}
+            brushPlayer={brushPlayer}
+            musicMuted={musicMuted}
+            onToggleMusic={() => {
+              if (musicMuted) openingMusicPlayer.play();
+              setMusicMuted((muted) => !muted);
+            }}
+          />
+          {isMenuOpen && (
+            <MenuDrawer
+              onClose={() => setIsMenuOpen(false)}
+              onParents={() => {
+                setIsMenuOpen(false);
+                setScreen('parents');
+                setIsOpeningScreen(false);
+              }}
+              sound={sound}
+            />
+          )}
+          {screen !== 'home' && screen !== 'parents' && !isOpeningScreen && (
+            <ReturnHomeButton onHome={goHome} sound={sound} />
+          )}
+          {isWelcomeSplashVisible && (
+            <WelcomeSplash
+              onFadeStart={showWelcomeChoice}
+              onComplete={hideWelcomeSplash}
+            />
+          )}
+          {isWelcomeChoiceVisible && (
+            <WelcomeChoiceScreen
+              onPlay={() => {
+                openingMusicPlayer.play();
+                sound('click');
+                setIsWelcomeChoiceVisible(false);
+              }}
+              onParents={() => {
+                openingMusicPlayer.play();
+                sound('click');
+                setScreen('parents');
+                setIsOpeningScreen(false);
+                setIsWelcomeChoiceVisible(false);
+              }}
+            />
           )}
         </View>
       </SafeAreaView>
@@ -3591,8 +3676,6 @@ const styles = StyleSheet.create({
     width: '81%',
     height: '7.7%',
   },
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.paper },
-  loadingText: { color: COLORS.red, fontSize: 28, fontWeight: '900' },
   artFrame: { position: 'absolute', overflow: 'visible' },
   fill: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 },
   label: { color: COLORS.red, fontFamily: 'Nunito', fontWeight: '900', includeFontPadding: false },
@@ -3858,6 +3941,15 @@ const styles = StyleSheet.create({
   cleanReplayButton: { width: 200, height: 90, marginTop: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#477745', borderRadius: 45 },
   cleanReplayText: { color: '#fff', fontFamily: 'Nunito', fontSize: 28, fontWeight: '900', letterSpacing: 1, lineHeight: 34, textAlign: 'center', includeFontPadding: false },
   rugFringe: { position: 'absolute', zIndex: 0, top: '17.3%', left: '9.2%', width: '13.2%', height: '64.3%' },
+  rugFringeOpposite: {
+    position: 'absolute',
+    zIndex: 0,
+    top: '17.3%',
+    right: '4.2%',
+    width: '13.2%',
+    height: '64.3%',
+    transform: [{ scaleX: -1 }],
+  },
   rug: { position: 'absolute', zIndex: 1, top: '17.3%', left: '16%', width: '73%', height: '64.3%', backgroundColor: '#a58e8e' },
   cleanBasket: {
     position: 'absolute',

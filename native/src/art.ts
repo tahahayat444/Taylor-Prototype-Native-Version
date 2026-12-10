@@ -219,6 +219,7 @@ export const art = {
       CleanTrashPinkWrapper,
       CleanTrashBlueWrapper,
       CleanTrashGreenWrapper,
+      CleanTrashPaperBall,
     ],
   },
   morning: {

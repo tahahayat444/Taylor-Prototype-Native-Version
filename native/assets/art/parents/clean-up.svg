@@ -75,7 +75,7 @@
 <rect width="2.43526" height="91.105" transform="matrix(-0.341571 -0.939507 0.942688 -0.33464 154.974 1979.93)" fill="#477745"/>
 <path d="M152.344 1973.31L151.891 1970.78L237.31 1940.82L238.43 1942.65L152.344 1973.31Z" fill="#477745"/>
 <rect x="857" y="46" width="134" height="126" fill="url(#pattern0_293_3390)"/>
-<rect x="758" y="59" width="99" height="99" fill="url(#pattern1_293_3390)"/>
+<rect x="758" y="59" width="99" height="99" rx="49.5" fill="url(#pattern1_293_3390)"/>
 <rect x="977" y="51" width="116" height="116" fill="url(#pattern2_293_3390)"/>
 </g>
 <defs>
