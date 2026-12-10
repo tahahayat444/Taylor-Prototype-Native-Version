@@ -786,6 +786,7 @@ function HoldForMenu({
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openedByHold = useRef(false);
+  const holdDuration = 5000;
 
   const stop = () => {
     if (timer.current) clearInterval(timer.current);
@@ -808,6 +809,15 @@ function HoldForMenu({
         accessibilityLabel="Press and hold for five seconds to open the menu"
         accessibilityHint="Keep holding for five seconds to open the menu."
         hitSlop={10}
+        delayLongPress={holdDuration}
+        onLongPress={() => {
+          openedByHold.current = true;
+          if (timer.current) clearInterval(timer.current);
+          timer.current = null;
+          setProgress(1);
+          sound('click');
+          onComplete();
+        }}
         onPressIn={() => {
           openedByHold.current = false;
           if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -815,14 +825,11 @@ function HoldForMenu({
           setShowHint(false);
           startedAt.current = Date.now();
           timer.current = setInterval(() => {
-            const next = Math.min((Date.now() - startedAt.current) / 5000, 1);
+            const next = Math.min((Date.now() - startedAt.current) / holdDuration, 1);
             setProgress(next);
             if (next >= 1) {
               if (timer.current) clearInterval(timer.current);
               timer.current = null;
-              openedByHold.current = true;
-              sound('click');
-              onComplete();
             }
           }, 40);
         }}
