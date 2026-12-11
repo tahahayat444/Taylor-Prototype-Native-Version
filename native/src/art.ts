@@ -15,18 +15,8 @@ import MenuHomeButton from '../assets/art/menu/home-button.svg';
 import MenuBack from '../assets/art/menu/cce3e.svg';
 
 import SafetyIdle from '../assets/art/safety/scene-idle-clean.svg';
-import SafetySock from '../assets/art/safety/b24ef.svg';
-import SafetyHelmet from '../assets/art/safety/d34f7.svg';
-import SafetyApple from '../assets/art/safety/07960.svg';
 import SafetyBasketball from '../assets/art/safety/basketball.svg';
-import SafetyBookset from '../assets/art/safety/bookset.svg';
-import SafetyBowl from '../assets/art/safety/bowl.svg';
-import SafetyCookie from '../assets/art/safety/cookie.svg';
-import SafetyCookieFlat from '../assets/art/safety/cookie-flat.svg';
 import SafetyAppleBase from '../assets/art/safety/apple-equipped-base.svg';
-import SafetyAppleOn from '../assets/art/safety/acf1e.svg';
-import SafetyHelmetOn from '../assets/art/safety/f3e00.svg';
-import SafetySockOn from '../assets/art/safety/d17f5.svg';
 import SafetyStartTurtleBase from '../assets/art/safety/8e40a.svg';
 import SafetyStartTurtle from '../assets/art/safety/42db8.svg';
 import SafetyStartHelmetBase from '../assets/art/safety/c32ec.svg';
@@ -118,6 +108,13 @@ import MorningWindowNight from '../assets/art/morning/window-night.svg';
 import MorningWindowMorningClouds from '../assets/art/morning/window-morning-clouds.svg';
 import MorningWindowNightClouds from '../assets/art/morning/window-night-clouds.svg';
 
+const SafetySandwich = require('../assets/art/safety/sandwich.png') as number;
+const SafetyStrainer = require('../assets/art/safety/strainer.png') as number;
+const SafetyAppleArt = require('../assets/art/safety/apple.png') as number;
+const SafetyHelmetArt = require('../assets/art/safety/helmet.png') as number;
+const SafetyPot = require('../assets/art/safety/pot.png') as number;
+const SafetySockArt = require('../assets/art/safety/sock.png') as number;
+
 export const art = {
   menu: {
     safety: [MenuSafetyTurtle, MenuSafetyHelmet],
@@ -136,17 +133,19 @@ export const art = {
   safety: {
     idle: SafetyIdle,
     choices: [
-      SafetySock,
-      SafetyHelmet,
-      SafetyApple,
+      SafetySockArt,
+      SafetyHelmetArt,
+      SafetyAppleArt,
       SafetyBasketball,
-      SafetyBookset,
-      SafetyBowl,
-      SafetyCookie,
+      SafetyPot,
+      SafetyStrainer,
+      SafetySandwich,
     ],
-    equipped: [SafetySockOn, SafetyHelmetOn, SafetyAppleBase],
-    apple: SafetyAppleOn,
-    extrasOn: [SafetyBasketball, SafetyBookset, SafetyBowl, SafetyCookieFlat],
+    equipped: [SafetyAppleBase, SafetyAppleBase, SafetyAppleBase],
+    sock: SafetySockArt,
+    helmet: SafetyHelmetArt,
+    apple: SafetyAppleArt,
+    extrasOn: [SafetyBasketball, SafetyPot, SafetyStrainer],
     startTurtle: [SafetyStartTurtleBase, SafetyStartTurtle],
     startHelmet: [SafetyStartHelmetBase, SafetyStartHelmet],
   },
@@ -239,6 +238,7 @@ export const art = {
 export const rasterArt = {
   openingBrush: require('../assets/art/morning/243f1.png') as number,
   brushingBubbles: require('../assets/art/morning/game/bubbles.png') as number,
+  safetySandwich: SafetySandwich,
   menuLogos: [
     require('../assets/art/menu/drawer-logo-family.png') as number,
     require('../assets/art/menu/drawer-logo-brant.png') as number,
