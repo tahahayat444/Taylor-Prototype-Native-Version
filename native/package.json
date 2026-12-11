@@ -22,6 +22,8 @@
     "@board.fun/web-pack": "^1.0.0-beta.3",
     "@react-native/metro-babel-transformer": "^0.88.1",
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "react-native-svg-transformer": "^1.5.3",
     "typescript": "~6.0.3"
   },
@@ -30,7 +32,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build:web": "expo export --platform web"
+    "build:web": "expo export --platform web",
+    "pack:board": "node scripts/pack-board.mjs"
   },
   "private": true
 }

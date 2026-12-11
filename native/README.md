@@ -25,14 +25,15 @@ EXPO_BASE_URL=/Taylor-Prototype-Native-Version/apps/native npm run build:web
 
 ## Package for Board
 
-Board packages require a Piece Set `model.tflite` file from the developer portal and a reverse-domain package ID. Build with the relative default path, then pack with the model and your chosen ID:
+Use Node 22.13 or newer in the Node 22 series. From `native/`, install the locked dependencies, export with the default relative paths, and pass your downloaded Piece Set model to the packaging script. Leave `EXPO_BASE_URL` unset for the Board export.
 
 ```sh
+npm ci
 npm run build:web
-web-pack dist --package-id fun.board.yourgame --name "Taylor the Turtle" --model /path/to/model.tflite
+npm run pack:board -- arcade_v1.4.2.tflite
 ```
 
-Commit the generated `board.config.json` so future packages retain the same app ID. Install the resulting `.webapp.zip` on a Board with `board-connect`; see the [Board build and deploy guide](https://docs.dev.board.fun/web/getting-started/build-and-deploy).
+The script uses the app identity in `board.config.json` and writes the `<appId>.webapp.zip` beside it. Upload the ZIP in the Board Connect Apps tab or install it with `board-connect install <appId>.webapp.zip --launch`. See the [Board build and deploy guide](https://docs.dev.board.fun/web/getting-started/build-and-deploy).
 
 The Android and iOS apps can still be run separately with Expo.
 
