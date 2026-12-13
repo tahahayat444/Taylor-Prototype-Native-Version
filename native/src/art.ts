@@ -84,7 +84,7 @@ import CleanRedBlockTwo from '../assets/art/clean/a9d62.svg';
 import CleanPurpleMarker from '../assets/art/clean/21eb5.svg';
 import CleanRedMarker from '../assets/art/clean/cbe0c.svg';
 import CleanGreenMarker from '../assets/art/clean/ee95c.svg';
-import CleanBasket from '../assets/art/clean/042a0.svg';
+const CleanBasket = require('../assets/art/clean/9cbb3.png') as number;
 import CleanTrashCan from '../assets/art/clean/trash-can.svg';
 import CleanTrashBananaPeel from '../assets/art/clean/trash-banana-peel.svg';
 import CleanTrashPinkWrapper from '../assets/art/clean/trash-pink-wrapper.svg';

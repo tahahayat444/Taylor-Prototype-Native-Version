@@ -142,6 +142,7 @@ export default function App() {
         <div className="rug" />
 
         <img className="basket" src={asset("042a0")} alt="" aria-hidden="true" />
+        <img className="trash-can" src={asset("trash-can")} alt="" aria-hidden="true" />
 
         {objects.map((object) => {
           const isSorted = sortedIds.includes(object.id);
