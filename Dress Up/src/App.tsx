@@ -1,4 +1,7 @@
 import { useState } from "react";
+import flowerSkirtAsset from "../../native/assets/art/clean/Skirt02 1.svg?url";
+import stripedShirtAsset from "../../native/assets/art/clean/Tshirt03 1.svg?url";
+import redBandTopHatAsset from "../../native/assets/art/clean/Tophat 1.svg?url";
 
 type Slot = "top" | "bottom" | "outfit" | "head" | "shoes" | "accessory";
 
@@ -9,6 +12,7 @@ type ClothingItem = {
   asset: string;
   className: string;
   wornClassName: string;
+  viewBox?: string;
 };
 
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/frame32/${name}.svg`;
@@ -63,6 +67,18 @@ function SweaterArt() {
   );
 }
 
+function ClothingArtwork({ item }: { item: ClothingItem }) {
+  if (!item.viewBox) {
+    return <img src={item.asset} alt="" draggable={false} />;
+  }
+
+  return (
+    <svg viewBox={item.viewBox} preserveAspectRatio="none" aria-hidden="true">
+      <image href={item.asset} x="0" y="0" width="256" height="256" />
+    </svg>
+  );
+}
+
 const clothing: ClothingItem[] = [
   {
     id: "blue-shirt",
@@ -71,6 +87,15 @@ const clothing: ClothingItem[] = [
     asset: asset("56251"),
     className: "item-blue-shirt",
     wornClassName: "worn-blue-shirt",
+  },
+  {
+    id: "striped-shirt",
+    label: "Blue striped shirt",
+    slot: "top",
+    asset: stripedShirtAsset,
+    className: "item-striped-shirt",
+    wornClassName: "worn-striped-shirt",
+    viewBox: "6 39 244 177",
   },
   {
     id: "purple-sweater",
@@ -105,6 +130,15 @@ const clothing: ClothingItem[] = [
     wornClassName: "worn-skirt",
   },
   {
+    id: "flower-skirt",
+    label: "Yellow flower skirt",
+    slot: "bottom",
+    asset: flowerSkirtAsset,
+    className: "item-flower-skirt",
+    wornClassName: "worn-flower-skirt",
+    viewBox: "6 31 244 194",
+  },
+  {
     id: "dress",
     label: "Pink dress",
     slot: "outfit",
@@ -121,12 +155,13 @@ const clothing: ClothingItem[] = [
     wornClassName: "worn-beanie",
   },
   {
-    id: "top-hat",
-    label: "Black top hat",
+    id: "red-band-top-hat",
+    label: "Black top hat with red band",
     slot: "head",
-    asset: asset("15344"),
-    className: "item-top-hat",
-    wornClassName: "worn-top-hat",
+    asset: redBandTopHatAsset,
+    className: "item-red-band-top-hat",
+    wornClassName: "worn-red-band-top-hat",
+    viewBox: "42 59 172 138",
   },
   {
     id: "socks",
@@ -221,7 +256,7 @@ export default function App() {
         onClick={() => toggleItem(item)}
         aria-label={`Remove ${item.label}`}
       >
-        <img src={item.asset} alt="" draggable={false} />
+        <ClothingArtwork item={item} />
       </button>
     );
   };
@@ -282,7 +317,7 @@ export default function App() {
                   <img src={group89Asset("6592e")} alt="" draggable={false} />
                 </span>
               ) : (
-                <img src={item.asset} alt="" draggable={false} />
+                <ClothingArtwork item={item} />
               )}
             </button>
           ))}

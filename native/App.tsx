@@ -145,14 +145,21 @@ function Art({
   source: Source,
   style,
   fit = 'none',
+  viewBox,
 }: {
   source: SvgComponent;
   style?: object;
   fit?: 'none' | 'xMidYMid meet' | 'xMidYMid slice' | 'xMidYMax slice';
+  viewBox?: string;
 }) {
   return (
     <View pointerEvents="none" style={[styles.artFrame, style]}>
-      <Source width="100%" height="100%" preserveAspectRatio={fit} />
+      <Source
+        width="100%"
+        height="100%"
+        preserveAspectRatio={fit}
+        {...(viewBox ? { viewBox } : {})}
+      />
     </View>
   );
 }
@@ -2133,17 +2140,19 @@ function StickGame({
 }
 
 type Slot = 'top' | 'bottom' | 'outfit' | 'head' | 'shoes' | 'accessory';
-type Clothing = {
+type ClothingBase = {
   id: string;
   label: string;
   slot: Slot;
-  source: SvgComponent;
   placement: string;
+  viewBox?: string;
 };
+type Clothing = ClothingBase & { source: SvgComponent };
 
 const CLOTHING: Clothing[] = [
   { id: 'blue-shirt', label: 'Blue shirt', slot: 'top', source: art.dress.blueShirt, placement: 'blue-shirt' },
   { id: 'coral-shirt', label: 'Coral shirt', slot: 'top', source: art.dress.coralShirt, placement: 'blue-shirt' },
+  { id: 'striped-shirt', label: 'Blue striped shirt', slot: 'top', source: art.dress.stripedShirt, placement: 'blue-shirt', viewBox: '6 39 244 177' },
   { id: 'purple-sweater', label: 'Purple sweater', slot: 'top', source: art.dress.purpleSweater, placement: 'purple-sweater' },
   { id: 'pants', label: 'Blue pants', slot: 'bottom', source: art.dress.pants, placement: 'pants' },
   { id: 'sage-pants', label: 'Sage pants', slot: 'bottom', source: art.dress.sagePants, placement: 'pants' },
@@ -2151,11 +2160,12 @@ const CLOTHING: Clothing[] = [
   { id: 'orange-shorts', label: 'Orange shorts', slot: 'bottom', source: art.dress.orangeShorts, placement: 'shorts' },
   { id: 'skirt', label: 'Red skirt', slot: 'bottom', source: art.dress.skirt, placement: 'skirt' },
   { id: 'violet-skirt', label: 'Violet skirt', slot: 'bottom', source: art.dress.violetSkirt, placement: 'skirt' },
+  { id: 'flower-skirt', label: 'Yellow flower skirt', slot: 'bottom', source: art.dress.flowerSkirt, placement: 'skirt', viewBox: '6 31 244 194' },
   { id: 'dress', label: 'Pink dress', slot: 'outfit', source: art.dress.dress, placement: 'dress' },
   { id: 'mint-dress', label: 'Mint dress', slot: 'outfit', source: art.dress.mintDress, placement: 'dress' },
   { id: 'beanie', label: 'Red beanie', slot: 'head', source: art.dress.beanie, placement: 'beanie' },
   { id: 'blue-beanie', label: 'Blue beanie', slot: 'head', source: art.dress.blueBeanie, placement: 'beanie' },
-  { id: 'top-hat', label: 'Black top hat', slot: 'head', source: art.dress.topHat, placement: 'top-hat' },
+  { id: 'red-band-top-hat', label: 'Black top hat with red band', slot: 'head', source: art.dress.redBandTopHat, placement: 'top-hat', viewBox: '42 59 172 138' },
   { id: 'socks', label: 'Red and grey socks', slot: 'shoes', source: art.dress.socks, placement: 'socks' },
   { id: 'black-shoes', label: 'Black shoes', slot: 'shoes', source: art.dress.shoes, placement: 'black-shoes' },
   { id: 'glasses', label: 'Black sunglasses', slot: 'accessory', source: art.dress.glasses, placement: 'glasses' },
@@ -2229,7 +2239,35 @@ function ClothingArtwork({
 }) {
   if (item.id === 'socks') return <SocksPairArt style={style} />;
   if (item.id === 'purple-sweater') return <SweaterArt style={style} />;
-  return <Art source={item.source} fit={fit} style={style} />;
+  if (item.id === 'flower-skirt' && fit === 'xMidYMid meet') {
+    return (
+      <View pointerEvents="none" style={[styles.artFrame, style]}>
+        <View style={styles.flowerSkirtMenuFrame}>
+          <Art
+            source={item.source}
+            fit="none"
+            style={styles.flowerSkirtMenuArt}
+            viewBox={item.viewBox}
+          />
+        </View>
+      </View>
+    );
+  }
+  if (item.id === 'red-band-top-hat' && fit === 'xMidYMid meet') {
+    return (
+      <View pointerEvents="none" style={[styles.artFrame, style]}>
+        <View style={styles.redBandTopHatMenuFrame}>
+          <Art
+            source={item.source}
+            fit="none"
+            style={styles.redBandTopHatMenuArt}
+            viewBox={item.viewBox}
+          />
+        </View>
+      </View>
+    );
+  }
+  return <Art source={item.source} fit={fit} style={style} viewBox={item.viewBox} />;
 }
 
 function WardrobeItem({
@@ -3686,6 +3724,10 @@ const styles = StyleSheet.create({
   },
   artFrame: { position: 'absolute', overflow: 'visible' },
   fill: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 },
+  flowerSkirtMenuFrame: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  flowerSkirtMenuArt: { position: 'relative', width: '100%', aspectRatio: 164.858 / 119.859 },
+  redBandTopHatMenuFrame: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  redBandTopHatMenuArt: { position: 'relative', width: '100%', aspectRatio: 139.616 / 126.435 },
   label: { color: COLORS.red, fontFamily: 'Nunito', fontWeight: '900', includeFontPadding: false },
   buttonPressed: { transform: [{ scale: 0.97 }] },
   cardPressed: { transform: [{ scale: 0.96 }], backgroundColor: '#f7e9d7' },

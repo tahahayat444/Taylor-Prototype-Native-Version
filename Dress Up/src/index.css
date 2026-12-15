@@ -99,6 +99,13 @@
   pointer-events: none;
 }
 
+.clothing-item > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .opening-turtle-motion {
   transform-origin: 20.7% 61.3%;
   animation: turtle-wiggle 2.8s ease-in-out infinite;
@@ -359,6 +366,13 @@
   pointer-events: none;
 }
 
+.worn-item-button > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .leg-items {
   z-index: 3;
 }
@@ -413,7 +427,8 @@
   outline-offset: 3px;
 }
 
-.worn-blue-shirt {
+.worn-blue-shirt,
+.worn-striped-shirt {
   left: 10.25%;
   top: 46.8%;
   width: 27%;
@@ -441,7 +456,8 @@
   height: 11.1%;
 }
 
-.worn-skirt {
+.worn-skirt,
+.worn-flower-skirt {
   left: 15.25%;
   top: 67.25%;
   width: 17.15%;
@@ -462,7 +478,7 @@
   height: 18.3%;
 }
 
-.worn-top-hat {
+.worn-red-band-top-hat {
   left: 15.58%;
   top: 4.2%;
   width: 16.8%;
@@ -649,17 +665,24 @@
 }
 
 .item-blue-shirt {
-  left: 55.999%;
-  top: 7.821%;
-  width: 15.61%;
-  height: 15.751%;
+  left: 53.7%;
+  top: 8.5%;
+  width: 13.5%;
+  height: 14.5%;
+}
+
+.item-striped-shirt {
+  left: 69.3%;
+  top: 8.5%;
+  width: 13.5%;
+  height: 14.5%;
 }
 
 .item-purple-sweater {
-  left: 77.758%;
-  top: 6.952%;
-  width: 18.106%;
-  height: 16.234%;
+  left: 84.9%;
+  top: 8.5%;
+  width: 13.5%;
+  height: 14.5%;
 }
 
 .item-pants {
@@ -683,6 +706,13 @@
   height: 11.637%;
 }
 
+.item-flower-skirt {
+  left: 84.714%;
+  top: 45.8%;
+  width: 12.033%;
+  height: 11.637%;
+}
+
 .item-dress {
   left: 55.435%;
   top: 52.903%;
@@ -697,9 +727,9 @@
   height: 9.668%;
 }
 
-.item-top-hat {
-  left: 86.007%;
-  top: 59.204%;
+.item-red-band-top-hat {
+  left: 71.773%;
+  top: 70%;
   width: 10.191%;
   height: 12.275%;
 }

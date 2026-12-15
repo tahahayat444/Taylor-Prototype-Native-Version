@@ -68,7 +68,6 @@ import DressPinkDress from '../assets/art/dress/frame32/b7d85.svg';
 import DressMintDress from '../assets/art/dress/variants/dress-mint.svg';
 import DressBeanie from '../assets/art/dress/frame32/a982d.svg';
 import DressBlueBeanie from '../assets/art/dress/variants/beanie-blue.svg';
-import DressTopHat from '../assets/art/dress/frame32/15344.svg';
 import DressSocks from '../assets/art/dress/frame32/333c0.svg';
 import DressShoes from '../assets/art/dress/frame32/e448b.svg';
 import DressGlasses from '../assets/art/dress/frame32/091fe.svg';
@@ -78,7 +77,9 @@ import DressSweaterCuffLeft from '../assets/art/dress/alignment/77dcb.svg';
 import DressSweaterCuffRight from '../assets/art/dress/alignment/7c8e7.svg';
 import DressSockLeft from '../assets/art/dress/group89/6371d.svg';
 import DressSockRight from '../assets/art/dress/group89/6592e.svg';
-
+import DressStripedShirt from '../assets/art/clean/Tshirt03 1.svg';
+import DressFlowerSkirt from '../assets/art/clean/Skirt02 1.svg';
+import DressRedBandTopHat from '../assets/art/clean/Tophat 1.svg';
 import CleanOpeningTurtle from '../assets/art/clean/opening-turtle.svg';
 import CleanOpeningPens from '../assets/art/clean/opening-pens.svg';
 import CleanRugFringe from '../assets/art/clean/23d77.svg';
@@ -187,7 +188,6 @@ export const art = {
     mintDress: DressMintDress,
     beanie: DressBeanie,
     blueBeanie: DressBlueBeanie,
-    topHat: DressTopHat,
     socks: DressSocks,
     shoes: DressShoes,
     glasses: DressGlasses,
@@ -195,6 +195,9 @@ export const art = {
     sweaterCollar: DressSweaterCollar,
     sweaterCuffs: [DressSweaterCuffLeft, DressSweaterCuffRight],
     sockPair: [DressSockLeft, DressSockRight],
+    stripedShirt: DressStripedShirt,
+    flowerSkirt: DressFlowerSkirt,
+    redBandTopHat: DressRedBandTopHat,
   },
   clean: {
     openingTurtle: CleanOpeningTurtle,
