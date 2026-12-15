@@ -164,6 +164,27 @@ function Art({
   );
 }
 
+function SafetyArt({
+  source,
+  style,
+  fit = 'xMidYMid meet',
+  scale = 1,
+}: {
+  source: SvgComponent | number;
+  style: object;
+  fit?: 'none' | 'xMidYMid meet' | 'xMidYMid slice' | 'xMidYMax slice';
+  scale?: number;
+}) {
+  const scaledStyle = [style, { transform: [{ scale }] }];
+  return typeof source === 'function' ? (
+    <Art source={source} fit={fit} style={scaledStyle} />
+  ) : (
+    <View pointerEvents="none" style={[styles.artFrame, scaledStyle]}>
+      <Image source={source} resizeMode="contain" style={{ width: '100%', height: '100%' }} />
+    </View>
+  );
+}
+
 function WelcomeStripeBackground() {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.welcomeSplashBackground]}>
@@ -1370,12 +1391,14 @@ function SwipeSafetyChoice({
   source,
   style,
   artScale = 1,
+  hitSlop = 18,
   onSelect,
 }: {
   label: string;
-  source: SvgComponent;
+  source: SvgComponent | number;
   style: object;
   artScale?: number;
+  hitSlop?: number;
   onSelect: () => void;
 }) {
   const dragOffset = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
@@ -1406,15 +1429,11 @@ function SwipeSafetyChoice({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Put the ${label} on Taylor`}
-        hitSlop={18}
+        hitSlop={hitSlop}
         onPress={onSelect}
         style={styles.fill}
       >
-        <Art
-          source={source}
-          fit="xMidYMid meet"
-          style={[styles.fill, { transform: [{ scale: artScale }] }]}
-        />
+        <SafetyArt source={source} style={styles.fill} scale={artScale} />
       </Pressable>
     </Animated.View>
   );
@@ -1481,14 +1500,13 @@ function SafetyGame({
   const frame = aspectFrame(width, height, 1.3731);
   const [started, setStarted] = useState(false);
   const [equipped, setEquipped] = useState<number | null>(null);
-  const labels = ['sock', 'helmet', 'apple', 'basketball', 'bookset', 'bowl', 'cookie'];
+  const labels = ['sock', 'helmet', 'apple', 'basketball', 'pot', 'strainer', 'sandwich'];
   const [choiceOrder, setChoiceOrder] = useState(() => shuffledIndices(labels.length));
   const equippedArt = art.safety.equipped;
   const equippedExtraStyles = [
     styles.safetyBasketballOn,
-    styles.safetyBooksetOn,
-    styles.safetyBowlOn,
-    styles.safetyCookieOn,
+    styles.safetyPotOn,
+    styles.safetyStrainerOn,
   ];
   const choiceCurveStyles = [
     styles.safetyChoiceCurveOuter,
@@ -1520,6 +1538,13 @@ function SafetyGame({
     sound(index === 1 ? 'yay' : 'incorrect');
     setEquipped(index);
   };
+  const equippedExtra =
+    equipped !== null && equipped >= 3 && equipped < 6
+      ? {
+          source: art.safety.extrasOn[equipped - 3],
+          style: equippedExtraStyles[equipped - 3],
+        }
+      : null;
 
   return (
     <View style={styles.gameScreen}>
@@ -1531,15 +1556,26 @@ function SafetyGame({
             <View style={styles.safetyChoiceRow}>
               {choiceOrder.map((itemIndex, position) => (
                 <View
-                  key={labels[itemIndex]}
+                  key={position}
                   style={[styles.safetyChoiceCell, choiceCurveStyles[position]]}
                 >
                   <Wiggle style={styles.fill}>
                     <SwipeSafetyChoice
                       label={labels[itemIndex]}
                       source={art.safety.choices[itemIndex]}
-                      style={styles.fill}
-                      artScale={itemIndex === 2 || itemIndex === 6 ? 0.8 : 1}
+                      style={
+                        itemIndex === 1 ? styles.safetyHelmetChoiceHitArea : styles.fill
+                      }
+                      artScale={
+                        itemIndex === 0
+                          ? 1.75
+                          : itemIndex === 1 || itemIndex === 6
+                            ? 1.32
+                            : itemIndex === 3
+                              ? 0.96
+                              : 1.2
+                      }
+                      hitSlop={itemIndex === 1 ? 0 : 18}
                       onSelect={() => onChoice(itemIndex)}
                     />
                   </Wiggle>
@@ -1553,14 +1589,30 @@ function SafetyGame({
               source={equipped < equippedArt.length ? equippedArt[equipped] : equippedArt[2]}
               style={styles.safetySceneArt}
             />
-            {equipped === 2 && (
-              <Art source={art.safety.apple} fit="xMidYMid meet" style={styles.safetyAppleOn} />
+            {equipped === 0 && (
+              <Image
+                source={art.safety.sock}
+                resizeMode="contain"
+                style={styles.safetySockOn}
+              />
             )}
-            {equipped >= 3 && (
-              <Art
-                source={art.safety.extrasOn[equipped - 3]}
-                fit="xMidYMid meet"
-                style={[styles.safetyExtraOn, equippedExtraStyles[equipped - 3]]}
+            {equipped === 1 && (
+              <SafetyArt source={art.safety.helmet} style={styles.safetyHelmetOn} />
+            )}
+            {equipped === 2 && (
+              <SafetyArt source={art.safety.apple} style={styles.safetyAppleOn} />
+            )}
+            {equippedExtra && (
+              <SafetyArt
+                source={equippedExtra.source}
+                style={[styles.safetyExtraOn, equippedExtra.style]}
+              />
+            )}
+            {equipped === 6 && (
+              <Image
+                source={rasterArt.safetySandwich}
+                resizeMode="contain"
+                style={[styles.safetyExtraOn, styles.safetySandwichOn]}
               />
             )}
             {equipped !== 1 && <SafetySadFace />}
@@ -2621,20 +2673,21 @@ type CleanTrash = {
 };
 
 const CLEAN_OBJECTS: CleanObject[] = [
-  { id: 'blue-book', name: 'blue coloring book', unsorted: { left: 27, top: 25, width: 5.6, height: 8.4, rotation: -8 }, sorted: { left: 79.2, top: 70.5, width: 5.35, height: 8, rotation: -0.74 } },
-  { id: 'orange-book', name: 'orange coloring book', unsorted: { left: 42, top: 55, width: 5.6, height: 8.4, rotation: 7 }, sorted: { left: 72.2, top: 69.6, width: 5.35, height: 8, rotation: 0.2 } },
-  { id: 'green-block-one', name: 'green building block', unsorted: { left: 24, top: 48, width: 3.9, height: 7, rotation: -16 }, sorted: { left: 71.25, top: 50.3, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'green-block-two', name: 'second green building block', unsorted: { left: 35, top: 67, width: 3.9, height: 7, rotation: 13 }, sorted: { left: 74.85, top: 50.3, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'red-block-one', name: 'red building block', unsorted: { left: 34.5, top: 37.8, width: 3.8, height: 7, rotation: 10 }, sorted: { left: 78.25, top: 50.5, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'red-block-two', name: 'second red building block', unsorted: { left: 46.5, top: 27.5, width: 3.8, height: 7, rotation: -12 }, sorted: { left: 81.75, top: 50.5, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'purple-marker', name: 'purple marker', unsorted: { left: 48.5, top: 64.5, width: 4.25, height: 11.8, rotation: 18 }, sorted: { left: 74.75, top: 57.6, width: 4.25, height: 11.8, rotation: -3.33 } },
-  { id: 'red-marker', name: 'red marker', unsorted: { left: 30.5, top: 57.5, width: 4.25, height: 11.8, rotation: -20 }, sorted: { left: 79.05, top: 57.5, width: 4.25, height: 11.8, rotation: 0 } },
-  { id: 'green-marker', name: 'green marker', unsorted: { left: 40.5, top: 21.5, width: 1.75, height: 12, rotation: -6 }, sorted: { left: 83.35, top: 57.9, width: 1.75, height: 12, rotation: -3.33 } },
+  { id: 'blue-book', name: 'blue coloring book', unsorted: { left: 27, top: 25, width: 5.6, height: 8.4, rotation: -8 }, sorted: { left: 78.8, top: 72.8, width: 5.35, height: 8, rotation: -0.74 } },
+  { id: 'orange-book', name: 'orange coloring book', unsorted: { left: 42, top: 55, width: 5.6, height: 8.4, rotation: 7 }, sorted: { left: 72.9, top: 72.8, width: 5.35, height: 8, rotation: 0.2 } },
+  { id: 'green-block-one', name: 'green building block', unsorted: { left: 24, top: 48, width: 3.9, height: 7, rotation: -16 }, sorted: { left: 75.1, top: 48.1, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'green-block-two', name: 'second green building block', unsorted: { left: 35, top: 67, width: 3.9, height: 7, rotation: 13 }, sorted: { left: 78.3, top: 48.1, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'red-block-one', name: 'red building block', unsorted: { left: 34.5, top: 37.8, width: 3.8, height: 7, rotation: 10 }, sorted: { left: 75.9, top: 54.7, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'red-block-two', name: 'second red building block', unsorted: { left: 46.5, top: 27.5, width: 3.8, height: 7, rotation: -12 }, sorted: { left: 78.8, top: 54.7, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'purple-marker', name: 'purple marker', unsorted: { left: 48.5, top: 64.5, width: 4.25, height: 11.8, rotation: 18 }, sorted: { left: 76.3, top: 61.3, width: 4.25, height: 11.8, rotation: -3.33 } },
+  { id: 'red-marker', name: 'red marker', unsorted: { left: 30.5, top: 57.5, width: 4.25, height: 11.8, rotation: -20 }, sorted: { left: 77.9, top: 61.3, width: 4.25, height: 11.8, rotation: 0 } },
+  { id: 'green-marker', name: 'green marker', unsorted: { left: 40.5, top: 21.5, width: 1.75, height: 12, rotation: -6 }, sorted: { left: 79.9, top: 61.3, width: 1.75, height: 12, rotation: -3.33 } },
 ];
 
 const CLEAN_STAGE_SCALE = 1.1;
-const CLEAN_BASKET_DROP_ZONE = { left: 68.25, top: 47.1, width: 19.6, height: 33.6 };
-const CLEAN_TRASH_CAN_POSITION = { left: 73.91, top: 2.95, width: 10.33, height: 32.9 };
+const CLEAN_BASKET_DROP_ZONE = { left: 65.938, top: 39.708, width: 28.224, height: 48.384 };
+const CLEAN_BASKET_POSITION = { left: 62.41, top: 39.708, width: 35.28, height: 48.384 };
+const CLEAN_TRASH_CAN_POSITION = { left: 73.91, top: 2.95, width: 12.396, height: 39.48 };
 const CLEAN_TRASH_CAN_ARTBOARD = { width: 536, height: 1282 };
 const CLEAN_TRASH_CAN_OPENING = {
   centerX: 263.391,
@@ -2989,7 +3042,12 @@ function CleanGame({
         <Art source={art.clean.rugFringe} style={styles.rugFringeOpposite} />
         <View style={styles.rug} />
         <Art source={art.clean.trashCan} style={styles.cleanTrashCan} />
-        <Art source={art.clean.basket} style={styles.cleanBasket} />
+        <Image
+          pointerEvents="none"
+          source={art.clean.basket}
+          resizeMode="contain"
+          style={styles.cleanBasket}
+        />
         {CLEAN_OBJECTS.map((object, index) => (
           <CleanObjectItem
             key={object.id}
@@ -3854,17 +3912,33 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  safetyChoiceCell: { width: '12.6%', height: '100%' },
+  safetyChoiceCell: { position: 'relative', width: '12.6%', height: '100%' },
   safetyChoiceCurveOuter: { top: '35%' },
   safetyChoiceCurveMiddle: { top: '20%' },
   safetyChoiceCurveInner: { top: '7%' },
   safetyChoiceCurveCenter: { top: '0%' },
-  safetyAppleOn: { position: 'absolute', left: '41.1%', top: '3.8%', width: '18%', height: '25%' },
+  safetyHelmetChoiceHitArea: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '8%',
+    height: '55%',
+  },
+  safetyHelmetOn: { position: 'absolute', left: '19%', top: '12%', width: '62%', height: '62%' },
+  safetySockOn: {
+    position: 'absolute',
+    left: '36%',
+    top: '8.5%',
+    width: '28%',
+    height: '38.2%',
+    transform: [{ rotate: '-136.8deg' }],
+  },
+  safetyAppleOn: { position: 'absolute', left: '35%', top: '1.3%', width: '30%', height: '30%' },
   safetyExtraOn: { position: 'absolute' },
   safetyBasketballOn: { left: '40%', top: '7%', width: '20%', height: '21%' },
-  safetyBooksetOn: { left: '33%', top: '12%', width: '34%', height: '16%' },
-  safetyBowlOn: { left: '35%', top: '17%', width: '30%', height: '15%' },
-  safetyCookieOn: { left: '38%', top: '20%', width: '24%', height: '9%' },
+  safetyPotOn: { left: '24%', top: '4%', width: '52%', height: '40%' },
+  safetyStrainerOn: { left: '29%', top: '4%', width: '42%', height: '42%' },
+  safetySandwichOn: { left: '26%', top: '10%', width: '48%', height: '32%' },
   safetySadFace: { position: 'absolute', left: 0, top: 0, width: '100%', height: '115.6%' },
   safetyRemoveTarget: { position: 'absolute', left: '28%', top: '13%', width: '45%', height: '61%' },
   hint: {
@@ -4004,10 +4078,11 @@ const styles = StyleSheet.create({
   cleanBasket: {
     position: 'absolute',
     zIndex: 2,
-    top: `${CLEAN_BASKET_DROP_ZONE.top}%`,
-    left: `${CLEAN_BASKET_DROP_ZONE.left}%`,
-    width: `${CLEAN_BASKET_DROP_ZONE.width}%`,
-    height: `${CLEAN_BASKET_DROP_ZONE.height}%`,
+    top: `${CLEAN_BASKET_POSITION.top}%`,
+    left: `${CLEAN_BASKET_POSITION.left}%`,
+    width: `${CLEAN_BASKET_POSITION.width}%`,
+    height: `${CLEAN_BASKET_POSITION.height}%`,
+    transform: [{ rotate: '90deg' }],
   },
   cleanTrashCan: {
     position: 'absolute',

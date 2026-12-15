@@ -194,6 +194,16 @@
   pointer-events: none;
 }
 
+.trash-can {
+  position: absolute;
+  z-index: 2;
+  top: 2.95%;
+  left: 73.91%;
+  width: 12.396%;
+  height: 39.48%;
+  pointer-events: none;
+}
+
 .sortable-object {
   position: absolute;
   z-index: 4;
