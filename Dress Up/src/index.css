@@ -346,7 +346,6 @@
 
 .character {
   position: absolute;
-  z-index: 2;
   left: 3.285%;
   top: 18.738%;
   width: 41.453%;
@@ -373,13 +372,8 @@
   pointer-events: none;
 }
 
-.leg-items {
-  z-index: 3;
-}
-
 .shell-foreground {
   position: absolute;
-  z-index: 4;
   left: 3.285%;
   top: 18.738%;
   width: 41.453%;
@@ -392,10 +386,6 @@
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.worn-items {
-  z-index: 5;
 }
 
 .worn-item {

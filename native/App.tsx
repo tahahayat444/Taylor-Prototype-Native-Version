@@ -7,6 +7,7 @@ import {
   Animated,
   Easing,
   Image,
+  Linking,
   PanResponder,
   Platform,
   Pressable,
@@ -24,6 +25,7 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Path, Rect, Svg, type SvgProps } from 'react-native-svg';
+import { DRESS_LAYERS } from './src/dress-layout';
 import OpeningBandageBuddy from './assets/opening-bandage-buddy.svg';
 import OpeningTaylorTeeth from './assets/opening-clean-up.svg';
 import OpeningCleanUp from './assets/opening-dress-up.svg';
@@ -118,6 +120,47 @@ const HOME_BACKGROUND_STRIPES = [
 
 const ABOUT_APP_COPY =
   'Taylor the Turtle is a collection of playful, hands-on games. Children can explore safety, caring for Taylor, getting dressed, tidying up, and daily routines through simple touch interactions.';
+const SAC_BRANT_URL = 'https://sacbrant.ca';
+const GANOHKWASRA_URL = 'https://ganohkwasra.com/';
+const TAYLORS_RIGHTS_URL = 'https://www.taylorsrights.ca';
+const PARENT_RESOURCE_LINKS = [
+  {
+    id: 'sac-brant',
+    href: SAC_BRANT_URL,
+    label: 'Sexual Assault Centre of Brant',
+    x: 390.381,
+    y: 396.754,
+    width: 434.342,
+    height: 48.492,
+  },
+  {
+    id: 'ganohkwasra-first-line',
+    href: GANOHKWASRA_URL,
+    label: 'Ganohkwasra Family Assault Support Services',
+    x: 895.759,
+    y: 396.754,
+    width: 305.066,
+    height: 48.492,
+  },
+  {
+    id: 'ganohkwasra-second-line',
+    href: GANOHKWASRA_URL,
+    label: 'Ganohkwasra Family Assault Support Services',
+    x: 103,
+    y: 444.754,
+    width: 356.252,
+    height: 48.492,
+  },
+  {
+    id: 'taylors-rights',
+    href: TAYLORS_RIGHTS_URL,
+    label: 'www.taylorsrights.ca',
+    x: 768.236,
+    y: 1404.75,
+    width: 300.441,
+    height: 48.4919,
+  },
+];
 
 const PARENTS_GAME_ARTWORK: Record<GameId, { artwork: SvgComponent; height: number }> = {
   safety: { artwork: ParentsSafetyArtwork, height: 2523 },
@@ -1242,6 +1285,43 @@ function ParentsHomeButton({ onPress }: { onPress: () => void }) {
   );
 }
 
+function ParentResourceLink({
+  href,
+  label,
+  style,
+}: {
+  href: string;
+  label: string;
+  style: StyleProp<ViewStyle>;
+}) {
+  const webLinkProps =
+    Platform.OS === 'web'
+      ? {
+          href,
+          hrefAttrs: { target: '_blank', rel: 'noopener noreferrer' },
+        }
+      : {};
+
+  return (
+    <Pressable
+      {...webLinkProps}
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      accessibilityHint="Opens the website in a browser"
+      onPress={
+        Platform.OS === 'web'
+          ? undefined
+          : () => {
+              Linking.openURL(href).catch((error: unknown) => {
+                console.error(`Unable to open ${label} website.`, error);
+              });
+            }
+      }
+      style={style}
+    />
+  );
+}
+
 function ParentsScreen({
   onHome,
   sound,
@@ -1296,66 +1376,85 @@ function ParentsScreen({
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
       >
-        <Art
-          source={artwork}
-          fit="none"
-          style={{ width, height: scaledArtworkHeight }}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Home"
-          onPress={() => {
-            sound('click');
-            onHome();
-          }}
-          style={[
-            styles.parentsArtworkHomeHotspot,
-            {
-              width: width * (157 / 1366),
-              height: width * (70 / 1366),
-              left: width * (1150 / 1366),
-              top: width * (66 / 1366),
-            },
-          ]}
-        />
-        {!selected &&
-          PARENTS_GAME_BUBBLES.map(({ game, centerX, centerY, radiusX, radiusY }) => (
-            <Pressable
-              key={game.id}
-              accessibilityRole="button"
-              accessibilityLabel={`Open ${game.label} description`}
-              onPress={() => openGame(game.id)}
-              style={[
-                styles.parentsGameHotspot,
-                {
-                  left: (width * (centerX - radiusX)) / 1366,
-                  top: (width * (centerY - radiusY)) / 1366,
-                  width: (width * radiusX * 2) / 1366,
-                  height: (width * radiusY * 2) / 1366,
-                },
-              ]}
-            />
-          ))}
-        {selected && (
+        <View style={{ position: 'relative', width, height: scaledArtworkHeight }}>
+          <Art
+            source={artwork}
+            fit="none"
+            style={{ width, height: scaledArtworkHeight }}
+          />
+          {!selected &&
+            PARENT_RESOURCE_LINKS.map((link) => (
+              <ParentResourceLink
+                key={link.id}
+                href={link.href}
+                label={link.label}
+                style={[
+                  styles.parentsGameHotspot,
+                  {
+                    left: (width * link.x) / 1366,
+                    top: (width * link.y) / 1366,
+                    width: (width * link.width) / 1366,
+                    height: (width * link.height) / 1366,
+                  },
+                ]}
+              />
+            ))}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Back to game buttons"
+            accessibilityLabel="Home"
             onPress={() => {
               sound('click');
-              restoringListOffset.current = true;
-              setSelected(null);
+              onHome();
             }}
             style={[
-              styles.parentsArtworkBackHotspot,
+              styles.parentsArtworkHomeHotspot,
               {
-                left: (width * 160) / 1366,
-                top: (width * 2140) / 1366,
-                width: (width * 280) / 1366,
-                height: (width * 180) / 1366,
+                width: width * (157 / 1366),
+                height: width * (70 / 1366),
+                left: width * (1150 / 1366),
+                top: width * (66 / 1366),
               },
             ]}
           />
-        )}
+          {!selected &&
+            PARENTS_GAME_BUBBLES.map(({ game, centerX, centerY, radiusX, radiusY }) => (
+              <Pressable
+                key={game.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${game.label} description`}
+                onPress={() => openGame(game.id)}
+                style={[
+                  styles.parentsGameHotspot,
+                  {
+                    left: (width * (centerX - radiusX)) / 1366,
+                    top: (width * (centerY - radiusY)) / 1366,
+                    width: (width * radiusX * 2) / 1366,
+                    height: (width * radiusY * 2) / 1366,
+                  },
+                ]}
+              />
+            ))}
+          {selected && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to game buttons"
+              onPress={() => {
+                sound('click');
+                restoringListOffset.current = true;
+                setSelected(null);
+              }}
+              style={[
+                styles.parentsArtworkBackHotspot,
+                {
+                  left: (width * 160) / 1366,
+                  top: (width * 2140) / 1366,
+                  width: (width * 280) / 1366,
+                  height: (width * 180) / 1366,
+                },
+              ]}
+            />
+          )}
+        </View>
       </ScrollView>
     </View>
   );
@@ -4055,13 +4154,13 @@ const styles = StyleSheet.create({
   wardrobePressable: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   wardrobeItemArt: { position: 'relative', flex: 1, width: '100%', minHeight: 0 },
   draggedClothing: { position: 'absolute', zIndex: 12, elevation: 12 },
-  characterArea: { position: 'absolute', zIndex: 2, left: '3.285%', top: '18.738%', width: '41.453%', height: '73.796%' },
-  feetItemsLayer: { ...StyleSheet.absoluteFill, zIndex: 3 },
-  legItemsLayer: { ...StyleSheet.absoluteFill, zIndex: 5 },
+  characterArea: { position: 'absolute', zIndex: DRESS_LAYERS.character, left: '3.285%', top: '18.738%', width: '41.453%', height: '73.796%' },
+  feetItemsLayer: { ...StyleSheet.absoluteFill, zIndex: DRESS_LAYERS.front },
+  legItemsLayer: { ...StyleSheet.absoluteFill, zIndex: DRESS_LAYERS.bottoms },
   draggingWornLayer: { zIndex: 14, elevation: 14 },
-  shellForeground: { position: 'absolute', zIndex: 4, left: '15.18%', top: '46.28%', width: '17.45%', height: '28.28%', borderRadius: 999, overflow: 'hidden' },
+  shellForeground: { position: 'absolute', zIndex: DRESS_LAYERS.shell, left: '15.18%', top: '46.28%', width: '17.45%', height: '28.28%', borderRadius: 999, overflow: 'hidden' },
   shellForegroundImage: { position: 'absolute', left: '-68.2%', top: '-97.4%', width: '237.6%', height: '260.8%' },
-  frontItemsLayer: { ...StyleSheet.absoluteFill, zIndex: 6 },
+  frontItemsLayer: { ...StyleSheet.absoluteFill, zIndex: DRESS_LAYERS.front },
   wornItem: { position: 'absolute' },
   sweaterBody: { position: 'absolute', left: '2.188%', top: '8.61%', width: '95.536%', height: '91.39%' },
   sweaterCollarWrap: { position: 'absolute', left: '38.205%', top: 0, width: '25.204%', height: '8.61%', overflow: 'hidden', backgroundColor: '#7f5db0' },

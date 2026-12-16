@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DRESS_LAYERS } from "../../native/src/dress-layout";
 import flowerSkirtAsset from "../../native/assets/art/clean/Skirt02 1.svg?url";
 import pleatedSkirtAsset from "../../native/assets/art/clean/Skirt01 1.svg?url";
 import coralBowShortsAsset from "../../native/assets/art/clean/Shorts02 1.svg?url";
@@ -303,19 +304,19 @@ export default function App() {
 
         <div className="wardrobe-panel" />
 
-        <div className="character" aria-live="polite">
+        <div className="character" style={{ zIndex: DRESS_LAYERS.character }} aria-live="polite">
           <img src={asset("cda10")} alt="A green turtle character" draggable={false} />
         </div>
 
-        <div className="leg-items">
+        <div className="leg-items" style={{ zIndex: DRESS_LAYERS.bottoms }}>
           {legItems.map(renderWornItem)}
         </div>
 
-        <div className="shell-foreground" aria-hidden="true">
+        <div className="shell-foreground" style={{ zIndex: DRESS_LAYERS.shell }} aria-hidden="true">
           <img src={asset("cda10")} alt="" draggable={false} />
         </div>
 
-        <div className="worn-items">
+        <div className="worn-items" style={{ zIndex: DRESS_LAYERS.front }}>
           {frontItems.map(renderWornItem)}
         </div>
 

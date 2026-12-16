@@ -94,6 +94,7 @@ import CleanTrashPinkWrapper from '../assets/art/clean/trash-pink-wrapper.svg';
 import CleanTrashBlueWrapper from '../assets/art/clean/trash-blue-wrapper.svg';
 import CleanTrashGreenWrapper from '../assets/art/clean/trash-green-wrapper.svg';
 import CleanTrashPaperBall from '../assets/art/clean/trash-paper-ball.svg';
+import CleanTrashPaperBallTwo from '../assets/art/clean/trash-paper-ball-two.svg';
 
 import MorningCharacter from '../assets/art/morning/35b6f.svg';
 import MorningBodyLineV from '../assets/art/morning/3b235.svg';
@@ -225,7 +226,7 @@ export const art = {
       CleanTrashPinkWrapper,
       CleanTrashBlueWrapper,
       CleanTrashGreenWrapper,
-      CleanTrashPaperBall,
+      CleanTrashPaperBallTwo,
     ],
   },
   morning: {
