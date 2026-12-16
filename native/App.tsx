@@ -2210,9 +2210,11 @@ const CLOTHING: Clothing[] = [
   { id: 'sage-pants', label: 'Sage pants', slot: 'bottom', source: art.dress.sagePants, placement: 'pants' },
   { id: 'shorts', label: 'Yellow shorts', slot: 'bottom', source: art.dress.shorts, placement: 'shorts' },
   { id: 'orange-shorts', label: 'Orange shorts', slot: 'bottom', source: art.dress.orangeShorts, placement: 'shorts' },
+  { id: 'coral-bow-shorts', label: 'Coral bow shorts', slot: 'bottom', source: art.dress.coralBowShorts, placement: 'coral-bow-shorts', viewBox: '18 53 220 150' },
   { id: 'skirt', label: 'Red skirt', slot: 'bottom', source: art.dress.skirt, placement: 'skirt' },
   { id: 'violet-skirt', label: 'Violet skirt', slot: 'bottom', source: art.dress.violetSkirt, placement: 'skirt' },
   { id: 'flower-skirt', label: 'Yellow flower skirt', slot: 'bottom', source: art.dress.flowerSkirt, placement: 'skirt', viewBox: '6 31 244 194' },
+  { id: 'pleated-skirt', label: 'Purple pleated skirt', slot: 'bottom', source: art.dress.pleatedSkirt, placement: 'skirt', viewBox: '14 50 228 155' },
   { id: 'dress', label: 'Pink dress', slot: 'outfit', source: art.dress.dress, placement: 'dress' },
   { id: 'mint-dress', label: 'Mint dress', slot: 'outfit', source: art.dress.mintDress, placement: 'dress' },
   { id: 'beanie', label: 'Red beanie', slot: 'head', source: art.dress.beanie, placement: 'beanie' },
@@ -2228,6 +2230,7 @@ const WORN_PLACEMENTS: Record<string, object> = {
   'purple-sweater': { left: '7.54%', top: '45.96%', width: '32.73%', height: '30.45%' },
   pants: { left: '17.67%', top: '70.16%', width: '12.33%', height: '14.92%' },
   shorts: { left: '17.75%', top: '72.15%', width: '12.3%', height: '11.1%' },
+  'coral-bow-shorts': { left: '16.52%', top: '71.04%', width: '14.76%', height: '13.32%' },
   skirt: { left: '15.25%', top: '67.25%', width: '17.15%', height: '15.9%' },
   dress: { left: '12.35%', top: '45.25%', width: '23.5%', height: '34.8%' },
   beanie: { left: '14.38%', top: '10.2%', width: '19.2%', height: '18.3%' },
@@ -2291,7 +2294,7 @@ function ClothingArtwork({
 }) {
   if (item.id === 'socks') return <SocksPairArt style={style} />;
   if (item.id === 'purple-sweater') return <SweaterArt style={style} />;
-  if (item.id === 'flower-skirt' && fit === 'xMidYMid meet') {
+  if ((item.id === 'flower-skirt' || item.id === 'pleated-skirt') && fit === 'xMidYMid meet') {
     return (
       <View pointerEvents="none" style={[styles.artFrame, style]}>
         <View style={styles.flowerSkirtMenuFrame}>
@@ -2299,6 +2302,20 @@ function ClothingArtwork({
             source={item.source}
             fit="none"
             style={styles.flowerSkirtMenuArt}
+            viewBox={item.viewBox}
+          />
+        </View>
+      </View>
+    );
+  }
+  if (item.id === 'coral-bow-shorts' && fit === 'xMidYMid meet') {
+    return (
+      <View pointerEvents="none" style={[styles.artFrame, style]}>
+        <View style={styles.coralBowShortsMenuFrame}>
+          <Art
+            source={item.source}
+            fit="none"
+            style={styles.coralBowShortsMenuArt}
             viewBox={item.viewBox}
           />
         </View>
@@ -3784,6 +3801,8 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 },
   flowerSkirtMenuFrame: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   flowerSkirtMenuArt: { position: 'relative', width: '100%', aspectRatio: 164.858 / 119.859 },
+  coralBowShortsMenuFrame: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  coralBowShortsMenuArt: { position: 'relative', width: '120%', aspectRatio: 138.481 / 89.8936 },
   redBandTopHatMenuFrame: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   redBandTopHatMenuArt: { position: 'relative', width: '100%', aspectRatio: 139.616 / 126.435 },
   label: { color: COLORS.red, fontFamily: 'Nunito', fontWeight: '900', includeFontPadding: false },

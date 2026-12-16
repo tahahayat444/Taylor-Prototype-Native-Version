@@ -1,5 +1,7 @@
 import { useState } from "react";
 import flowerSkirtAsset from "../../native/assets/art/clean/Skirt02 1.svg?url";
+import pleatedSkirtAsset from "../../native/assets/art/clean/Skirt01 1.svg?url";
+import coralBowShortsAsset from "../../native/assets/art/clean/Shorts02 1.svg?url";
 import stripedShirtAsset from "../../native/assets/art/clean/Tshirt03 1.svg?url";
 import redBandTopHatAsset from "../../native/assets/art/clean/Tophat 1.svg?url";
 
@@ -122,6 +124,15 @@ const clothing: ClothingItem[] = [
     wornClassName: "worn-shorts",
   },
   {
+    id: "coral-bow-shorts",
+    label: "Coral bow shorts",
+    slot: "bottom",
+    asset: coralBowShortsAsset,
+    className: "item-coral-bow-shorts",
+    wornClassName: "worn-coral-bow-shorts",
+    viewBox: "18 53 220 150",
+  },
+  {
     id: "skirt",
     label: "Red skirt",
     slot: "bottom",
@@ -137,6 +148,15 @@ const clothing: ClothingItem[] = [
     className: "item-flower-skirt",
     wornClassName: "worn-flower-skirt",
     viewBox: "6 31 244 194",
+  },
+  {
+    id: "pleated-skirt",
+    label: "Purple pleated skirt",
+    slot: "bottom",
+    asset: pleatedSkirtAsset,
+    className: "item-pleated-skirt",
+    wornClassName: "worn-pleated-skirt",
+    viewBox: "14 50 228 155",
   },
   {
     id: "dress",

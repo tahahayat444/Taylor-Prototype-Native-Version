@@ -69,6 +69,8 @@ import DressSockLeft from '../assets/art/dress/group89/6371d.svg';
 import DressSockRight from '../assets/art/dress/group89/6592e.svg';
 import DressStripedShirt from '../assets/art/clean/Tshirt03 1.svg';
 import DressFlowerSkirt from '../assets/art/clean/Skirt02 1.svg';
+import DressPleatedSkirt from '../assets/art/clean/Skirt01 1.svg';
+import DressCoralBowShorts from '../assets/art/clean/Shorts02 1.svg';
 import DressRedBandTopHat from '../assets/art/clean/Tophat 1.svg';
 import CleanOpeningTurtle from '../assets/art/clean/opening-turtle.svg';
 import CleanOpeningPens from '../assets/art/clean/opening-pens.svg';
@@ -196,6 +198,8 @@ export const art = {
     sockPair: [DressSockLeft, DressSockRight],
     stripedShirt: DressStripedShirt,
     flowerSkirt: DressFlowerSkirt,
+    pleatedSkirt: DressPleatedSkirt,
+    coralBowShorts: DressCoralBowShorts,
     redBandTopHat: DressRedBandTopHat,
   },
   clean: {

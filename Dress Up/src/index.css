@@ -456,8 +456,16 @@
   height: 11.1%;
 }
 
+.worn-coral-bow-shorts {
+  left: 16.52%;
+  top: 71.04%;
+  width: 14.76%;
+  height: 13.32%;
+}
+
 .worn-skirt,
-.worn-flower-skirt {
+.worn-flower-skirt,
+.worn-pleated-skirt {
   left: 15.25%;
   top: 67.25%;
   width: 17.15%;
@@ -699,6 +707,18 @@
   height: 8.728%;
 }
 
+.item-coral-bow-shorts {
+  left: 70.721%;
+  top: 45.8%;
+  width: 10.108%;
+  height: 8.728%;
+}
+
+.item-coral-bow-shorts > svg {
+  width: 120%;
+  height: 120%;
+}
+
 .item-skirt {
   left: 84.714%;
   top: 33.023%;
@@ -709,6 +729,13 @@
 .item-flower-skirt {
   left: 84.714%;
   top: 45.8%;
+  width: 12.033%;
+  height: 11.637%;
+}
+
+.item-pleated-skirt {
+  left: 84.714%;
+  top: 58.577%;
   width: 12.033%;
   height: 11.637%;
 }
