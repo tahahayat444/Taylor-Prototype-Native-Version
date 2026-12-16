@@ -1,10 +1,16 @@
 import { useState } from "react";
-import { DRESS_LAYERS } from "../../native/src/dress-layout";
 import flowerSkirtAsset from "../../native/assets/art/clean/Skirt02 1.svg?url";
 import pleatedSkirtAsset from "../../native/assets/art/clean/Skirt01 1.svg?url";
 import coralBowShortsAsset from "../../native/assets/art/clean/Shorts02 1.svg?url";
 import stripedShirtAsset from "../../native/assets/art/clean/Tshirt03 1.svg?url";
 import redBandTopHatAsset from "../../native/assets/art/clean/Tophat 1.svg?url";
+
+const DRESS_LAYERS = {
+  character: 2,
+  bottoms: 5,
+  shell: 4,
+  front: 6,
+} as const;
 
 type Slot = "top" | "bottom" | "outfit" | "head" | "shoes" | "accessory";
 
