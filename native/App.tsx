@@ -31,6 +31,7 @@ import OpeningTaylorTeeth from './assets/opening-clean-up.svg';
 import OpeningCleanUp from './assets/opening-dress-up.svg';
 import OpeningDressUp from './assets/opening-taylors-teeth.svg';
 import OpeningSafetyCheck from './assets/opening-safety-check.svg';
+import SunBurstArt from './assets/art/effects/sun-burst.svg';
 import OpeningStartLabel from './assets/opening-start-label.svg';
 import OpeningScreenArtwork from './assets/opening-screen-artwork.svg';
 import OpeningScreenGameClean from './assets/opening-screen-game-clean.svg';
@@ -68,6 +69,13 @@ const HOME_MUSIC_VOLUME = 0.35;
 const GAME_MUSIC_VOLUME = HOME_MUSIC_VOLUME * 0.75 * 0.85 * 0.9;
 const WELCOME_SPLASH_MAX_DURATION = 5_000;
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+
+// Visual cue that accompanies the happy sound, so success is not signalled by audio alone.
+const celebrationListeners = new Set<() => void>();
+function celebrate() {
+  celebrationListeners.forEach((listener) => listener());
+}
+const SUN_BURST_DURATION_MS = 1000;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const GAME_INFO: Array<{ id: GameId; label: string }> = [
@@ -183,6 +191,59 @@ const PARENTS_GAME_BUBBLES: Array<{
   { game: GAME_INFO[3], centerX: 417.735, centerY: 2245.65, radiusX: 186.866, radiusY: 129.947 },
   { game: GAME_INFO[4], centerX: 850.866, centerY: 2234.95, radiusX: 186.866, radiusY: 129.947 },
 ];
+
+function SunBurstLayer() {
+  const [bursts, setBursts] = useState<number[]>([]);
+  const nextBurst = useRef(0);
+  useEffect(() => {
+    const listener = () => setBursts((current) => [...current, nextBurst.current++]);
+    celebrationListeners.add(listener);
+    return () => {
+      celebrationListeners.delete(listener);
+    };
+  }, []);
+  const finish = useCallback((id: number) => {
+    setBursts((current) => current.filter((burst) => burst !== id));
+  }, []);
+  return (
+    <View pointerEvents="none" style={styles.sunBurstLayer}>
+      {bursts.map((id) => (
+        <SunBurst key={id} id={id} onDone={finish} />
+      ))}
+    </View>
+  );
+}
+
+function SunBurst({ id, onDone }: { id: number; onDone: (id: number) => void }) {
+  const { width, height } = useWindowDimensions();
+  const progress = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const animation = Animated.timing(progress, {
+      toValue: 1,
+      duration: SUN_BURST_DURATION_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: USE_NATIVE_DRIVER,
+    });
+    animation.start(() => onDone(id));
+    return () => animation.stop();
+  }, [id, onDone, progress]);
+  const size = Math.min(width, height) * 0.75;
+  return (
+    <Animated.View
+      style={{
+        width: size,
+        height: size,
+        opacity: progress.interpolate({ inputRange: [0, 0.15, 0.6, 1], outputRange: [0, 0.75, 0.6, 0] }),
+        transform: [
+          { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.6] }) },
+          { rotate: progress.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '10deg'] }) },
+        ],
+      }}
+    >
+      <Art source={SunBurstArt} fit="xMidYMid meet" style={styles.fill} />
+    </Animated.View>
+  );
+}
 
 function Art({
   source: Source,
@@ -1849,6 +1910,7 @@ function StickGame({
 
   useEffect(() => {
     if (bandages.length !== TOTAL_BANDAGES || !treatment) return;
+    celebrate();
     resetTimer.current = setTimeout(() => {
       setBandages([]);
       setFallen(false);
@@ -3877,6 +3939,8 @@ export default function App() {
   }, []);
 
   const sound = (name: SoundName) => {
+    // Bandage Buddy celebrates once, after the last bandage, instead of on every happy sound.
+    if (name === 'yay' && screen !== 'stick') celebrate();
     const player = name === 'yay' ? yayPlayer : name === 'incorrect' ? incorrectPlayer : clickPlayer;
     void player.seekTo(0).then(() => player.play()).catch((error) => {
       console.error(`Could not play the ${name} sound.`, error);
@@ -3929,6 +3993,7 @@ export default function App() {
           {screen !== 'home' && screen !== 'parents' && !isOpeningScreen && (
             <ReturnHomeButton onHome={goHome} sound={sound} />
           )}
+          <SunBurstLayer />
           {isWelcomeSplashVisible && (
             <WelcomeSplash
               onFadeStart={showWelcomeChoice}
@@ -3960,6 +4025,7 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.paper },
   appContent: { flex: 1, overflow: 'hidden' },
+  sunBurstLayer: { ...StyleSheet.absoluteFill, zIndex: 50, elevation: 50, alignItems: 'center', justifyContent: 'center' },
   gameLaunchSplash: {
     ...StyleSheet.absoluteFill,
     zIndex: 60,
