@@ -71,9 +71,12 @@ const WELCOME_SPLASH_MAX_DURATION = 5_000;
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 // Visual cue that accompanies the happy sound, so success is not signalled by audio alone.
-const celebrationListeners = new Set<() => void>();
-function celebrate() {
-  celebrationListeners.forEach((listener) => listener());
+// Without a position the burst fills the middle of the screen; with one it is a small burst
+// centred on that point (page coordinates), at the given size in pixels.
+type CelebrationSpot = { x: number; y: number; size: number };
+const celebrationListeners = new Set<(spot?: CelebrationSpot) => void>();
+function celebrate(spot?: CelebrationSpot) {
+  celebrationListeners.forEach((listener) => listener(spot));
 }
 const SUN_BURST_DURATION_MS = 1000;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -193,28 +196,37 @@ const PARENTS_GAME_BUBBLES: Array<{
 ];
 
 function SunBurstLayer() {
-  const [bursts, setBursts] = useState<number[]>([]);
+  const [bursts, setBursts] = useState<{ id: number; spot?: CelebrationSpot }[]>([]);
   const nextBurst = useRef(0);
   useEffect(() => {
-    const listener = () => setBursts((current) => [...current, nextBurst.current++]);
+    const listener = (spot?: CelebrationSpot) =>
+      setBursts((current) => [...current, { id: nextBurst.current++, spot }]);
     celebrationListeners.add(listener);
     return () => {
       celebrationListeners.delete(listener);
     };
   }, []);
   const finish = useCallback((id: number) => {
-    setBursts((current) => current.filter((burst) => burst !== id));
+    setBursts((current) => current.filter((burst) => burst.id !== id));
   }, []);
   return (
     <View pointerEvents="none" style={styles.sunBurstLayer}>
-      {bursts.map((id) => (
-        <SunBurst key={id} id={id} onDone={finish} />
+      {bursts.map(({ id, spot }) => (
+        <SunBurst key={id} id={id} spot={spot} onDone={finish} />
       ))}
     </View>
   );
 }
 
-function SunBurst({ id, onDone }: { id: number; onDone: (id: number) => void }) {
+function SunBurst({
+  id,
+  spot,
+  onDone,
+}: {
+  id: number;
+  spot?: CelebrationSpot;
+  onDone: (id: number) => void;
+}) {
   const { width, height } = useWindowDimensions();
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -227,10 +239,11 @@ function SunBurst({ id, onDone }: { id: number; onDone: (id: number) => void }) 
     animation.start(() => onDone(id));
     return () => animation.stop();
   }, [id, onDone, progress]);
-  const size = Math.min(width, height) * 0.75;
+  const size = spot ? spot.size : Math.min(width, height) * 0.75;
   return (
     <Animated.View
       style={{
+        ...(spot ? { position: 'absolute' as const, left: spot.x - size / 2, top: spot.y - size / 2 } : null),
         width: size,
         height: size,
         opacity: progress.interpolate({ inputRange: [0, 0.15, 0.6, 1], outputRange: [0, 0.75, 0.6, 0] }),
@@ -2093,6 +2106,15 @@ function StickGame({
     const onInjury = isInjuryPosition(x, y);
     const onArm = isArmPosition(x, y);
     sound(onInjury ? 'yay' : onArm ? 'click' : 'incorrect');
+    if (onInjury) {
+      // A small burst around each bandage on the injury; the last bandage gets the full-size one.
+      const isLastBandage = bandages.length === TOTAL_BANDAGES - 1;
+      celebrate(
+        isLastBandage
+          ? undefined
+          : { x: pageX, y: pageY, size: (stageSize.width * 6.5 * 3) / 100 },
+      );
+    }
     setBandages((current) => {
       if (current.length >= TOTAL_BANDAGES) return current;
       const id = current.length;
@@ -2671,6 +2693,17 @@ function DressGame({
   const wardrobeItemHeight = Math.min(Math.max(frame.height * 0.18, 96), 160);
   const [started, setStarted] = useState(false);
   const [selected, setSelected] = useState<Partial<Record<Slot, string>>>({});
+  // A full outfit is headwear, shoes, and either a shirt with bottoms or a dress. Eyewear is optional.
+  const isOutfitComplete =
+    Boolean(selected.head) &&
+    Boolean(selected.shoes) &&
+    (Boolean(selected.outfit) || (Boolean(selected.top) && Boolean(selected.bottom)));
+  const outfitSoundRef = useRef(sound);
+  outfitSoundRef.current = sound;
+  useEffect(() => {
+    // The happy sound also triggers the sun burst.
+    if (isOutfitComplete) outfitSoundRef.current('yay');
+  }, [isOutfitComplete]);
   const [draggingWornItem, setDraggingWornItem] = useState(false);
   const [draggingClothing, setDraggingClothing] = useState<Clothing | null>(null);
   const dressStageRef = useRef<React.ElementRef<typeof View>>(null);
@@ -3554,9 +3587,13 @@ function MorningGame({
   }, [cleaningProgress]);
 
   const isFullyClean = cleaningProgress >= 0.9;
+  const cleanSoundRef = useRef(sound);
+  cleanSoundRef.current = sound;
 
   useEffect(() => {
     if (!isFullyClean) return;
+    // The happy sound also triggers the sun burst.
+    cleanSoundRef.current('yay');
     setWindowState((current) => (current === 0 ? 1 : 0));
     const resetTimer = setTimeout(() => {
       progressRef.current = 0;
@@ -3938,7 +3975,8 @@ export default function App() {
   }, []);
 
   const sound = (name: SoundName) => {
-    if (name === 'yay') celebrate();
+    // Bandage Buddy places its own bursts around each bandage.
+    if (name === 'yay' && screen !== 'stick') celebrate();
     const player = name === 'yay' ? yayPlayer : name === 'incorrect' ? incorrectPlayer : clickPlayer;
     void player.seekTo(0).then(() => player.play()).catch((error) => {
       console.error(`Could not play the ${name} sound.`, error);
