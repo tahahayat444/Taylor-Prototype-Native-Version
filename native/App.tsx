@@ -1746,10 +1746,17 @@ function isArmPosition(x: number, y: number) {
   return inPalm || inForearm;
 }
 
+// The drawn injury (an oval filling this box) and its tap target share these
+// numbers so the tap area always sits exactly on the visible injury.
+const TREATMENT_INJURY_BOX = { left: 58, top: 68.53, width: 3.22, height: 10.12 };
+// Extra reach around the injury so small fingers do not need to be precise.
+const TREATMENT_INJURY_TAP_PADDING = 1.4;
+
 function isInjuryPosition(x: number, y: number) {
-  const sceneX = (x / 100) * 3724;
-  const sceneY = (y / 100) * 2866;
-  return ((sceneX - 2218.2) / 80) ** 2 + ((sceneY - 2205.8) / 180) ** 2 <= 1;
+  const { left, top, width, height } = TREATMENT_INJURY_BOX;
+  const radiusX = (width / 2) * TREATMENT_INJURY_TAP_PADDING;
+  const radiusY = (height / 2) * TREATMENT_INJURY_TAP_PADDING;
+  return ((x - (left + width / 2)) / radiusX) ** 2 + ((y - (top + height / 2)) / radiusY) ** 2 <= 1;
 }
 
 type PlacedBandage = { id: number; x: number; y: number; size: number; rotation: number };
@@ -2018,23 +2025,34 @@ function StickGame({
     [runnerWidth],
   );
 
+  const placeBandageAt = (pageX: number, pageY: number, originX: number, originY: number) => {
+    const x = Math.max(0, Math.min(100, ((pageX - originX) / Math.max(stageSize.width, 1)) * 100));
+    const y = Math.max(0, Math.min(100, ((pageY - originY) / Math.max(stageSize.height, 1)) * 100));
+    // Decide the sound from the same point the bandage is drawn at.
+    const onInjury = isInjuryPosition(x, y);
+    const onArm = isArmPosition(x, y);
+    sound(onInjury ? 'yay' : onArm ? 'click' : 'incorrect');
+    setBandages((current) => {
+      if (current.length >= TOTAL_BANDAGES) return current;
+      const id = current.length;
+      return [...current, { id, x, y, size: onArm || onInjury ? 6.5 : 3.2, rotation: ((id * 37) % 50) - 25 }];
+    });
+  };
+
   const addBandage = (event: GestureResponderEvent) => {
     if (bandages.length >= TOTAL_BANDAGES) return;
     const { pageX, pageY } = event.nativeEvent;
-    const x = Math.max(
-      0,
-      Math.min(100, ((pageX - treatmentStageOrigin.current.x) / Math.max(stageSize.width, 1)) * 100),
-    );
-    const y = Math.max(
-      0,
-      Math.min(100, ((pageY - treatmentStageOrigin.current.y) / Math.max(stageSize.height, 1)) * 100),
-    );
-    const id = bandages.length;
-    sound(isInjuryPosition(x, y) ? 'yay' : isArmPosition(x, y) ? 'click' : 'incorrect');
-    setBandages((current) => [
-      ...current,
-      { id, x, y, size: isArmPosition(x, y) ? 5.2 : 3.2, rotation: ((id * 37) % 50) - 25 },
-    ]);
+    const stage = treatmentStageRef.current;
+    if (!stage) {
+      placeBandageAt(pageX, pageY, treatmentStageOrigin.current.x, treatmentStageOrigin.current.y);
+      return;
+    }
+    // Re-measure on every tap: the stage can move after its last layout (for example
+    // while the screen settles), which would otherwise offset taps from the injury.
+    stage.measureInWindow((originX, originY) => {
+      treatmentStageOrigin.current = { x: originX, y: originY };
+      placeBandageAt(pageX, pageY, originX, originY);
+    });
   };
   const bandageSwipe = useMemo(
     () =>
@@ -2775,15 +2793,15 @@ type CleanTrash = {
 };
 
 const CLEAN_OBJECTS: CleanObject[] = [
-  { id: 'blue-book', name: 'blue book', unsorted: { left: 26.47, top: 24.76, width: 6.67, height: 8.89, rotation: 0 }, sorted: { left: 78.38, top: 72.67, width: 6.2, height: 8.27, rotation: 0 } },
-  { id: 'red-book', name: 'red book', unsorted: { left: 41.47, top: 54.76, width: 6.67, height: 8.89, rotation: 12 }, sorted: { left: 72.48, top: 72.67, width: 6.2, height: 8.27, rotation: 0 } },
-  { id: 'green-block-one', name: 'green building block', unsorted: { left: 24, top: 48, width: 3.9, height: 7, rotation: -16 }, sorted: { left: 75.1, top: 48.1, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'green-block-two', name: 'second green building block', unsorted: { left: 35, top: 67, width: 3.9, height: 7, rotation: 13 }, sorted: { left: 78.3, top: 48.1, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'red-block-one', name: 'red building block', unsorted: { left: 34.5, top: 37.8, width: 3.8, height: 7, rotation: 10 }, sorted: { left: 75.9, top: 54.7, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'red-block-two', name: 'second red building block', unsorted: { left: 46.5, top: 27.5, width: 3.8, height: 7, rotation: -12 }, sorted: { left: 78.8, top: 54.7, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'purple-marker', name: 'purple marker', unsorted: { left: 48.5, top: 64.5, width: 4.25, height: 11.8, rotation: 18 }, sorted: { left: 76.3, top: 61.3, width: 4.25, height: 11.8, rotation: -3.33 } },
-  { id: 'red-marker', name: 'red marker', unsorted: { left: 30.5, top: 57.5, width: 4.25, height: 11.8, rotation: -20 }, sorted: { left: 77.9, top: 61.3, width: 4.25, height: 11.8, rotation: 0 } },
-  { id: 'green-marker', name: 'green marker', unsorted: { left: 40.5, top: 21.5, width: 1.75, height: 12, rotation: -6 }, sorted: { left: 79.9, top: 61.3, width: 1.75, height: 12, rotation: -3.33 } },
+  { id: 'blue-book', name: 'blue book', unsorted: { left: 26.47, top: 24.76, width: 6.67, height: 8.89, rotation: 0 }, sorted: { left: 78.15, top: 72.12, width: 6.2, height: 8.27, rotation: 10 } },
+  { id: 'red-book', name: 'red book', unsorted: { left: 41.47, top: 54.76, width: 6.67, height: 8.89, rotation: 12 }, sorted: { left: 72.48, top: 72.12, width: 6.2, height: 8.27, rotation: 10 } },
+  { id: 'green-block-one', name: 'green building block', unsorted: { left: 24, top: 48, width: 3.9, height: 7, rotation: -16 }, sorted: { left: 75.13, top: 47.92, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'green-block-two', name: 'second green building block', unsorted: { left: 35, top: 67, width: 3.9, height: 7, rotation: 13 }, sorted: { left: 78.8, top: 47.92, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'red-block-one', name: 'red building block', unsorted: { left: 34.5, top: 37.8, width: 3.8, height: 7, rotation: 10 }, sorted: { left: 75.13, top: 54.37, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'red-block-two', name: 'second red building block', unsorted: { left: 46.5, top: 27.5, width: 3.8, height: 7, rotation: -12 }, sorted: { left: 78.8, top: 54.37, width: 3.4, height: 6.35, rotation: -8.73 } },
+  { id: 'purple-marker', name: 'blue marker', unsorted: { left: 48.82, top: 65.58, width: 3.61, height: 9.63, rotation: 18 }, sorted: { left: 74.36, top: 61.93, width: 3.61, height: 9.63, rotation: 20.5 } },
+  { id: 'red-marker', name: 'blue crayon', unsorted: { left: 30.87, top: 58.58, width: 3.51, height: 9.63, rotation: -20 }, sorted: { left: 76.91, top: 61.93, width: 3.51, height: 9.63, rotation: -21 } },
+  { id: 'green-marker', name: 'green crayon', unsorted: { left: 40.45, top: 22.49, width: 1.85, height: 10.01, rotation: -6 }, sorted: { left: 80.24, top: 61.74, width: 1.85, height: 10.01, rotation: 0 } },
 ];
 
 const CLEAN_STAGE_SCALE = 1.1;
@@ -2844,6 +2862,107 @@ const CLEAN_TRASH_ITEMS: CleanTrash[] = [
     layout: { left: 40, top: 66.6, width: 8.08, height: 10.78, rotation: -28 },
   },
 ];
+
+type CleanLayout = CleanObject['unsorted'];
+
+// Open rug area left of the basket and below the prompt, in stage percent.
+const CLEAN_SCATTER_AREA = { left: 17.5, top: 20.5, right: 61, bottom: 79.5 };
+// Each item keeps its designed angle, give or take this many degrees.
+const CLEAN_SCATTER_TILT = 12;
+// Minimum space between items, in stage units (stage is 400 x 300 units).
+const CLEAN_SCATTER_GAP = 3;
+
+type ScatterBox = { cx: number; cy: number; ex: number; ey: number; angle: number };
+
+function scatterBoxCorners(box: ScatterBox) {
+  const cos = Math.cos(box.angle);
+  const sin = Math.sin(box.angle);
+  return [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([a, b]) => [
+    box.cx + a * box.ex * cos - b * box.ey * sin,
+    box.cy + a * box.ex * sin + b * box.ey * cos,
+  ]);
+}
+
+// Separating-axis test on the two rotated boxes, with a gap between them.
+function scatterBoxesApart(p: ScatterBox, q: ScatterBox) {
+  const pc = scatterBoxCorners(p);
+  const qc = scatterBoxCorners(q);
+  for (const angle of [p.angle, p.angle + Math.PI / 2, q.angle, q.angle + Math.PI / 2]) {
+    const ax = Math.cos(angle);
+    const ay = Math.sin(angle);
+    const pp = pc.map(([x, y]) => x * ax + y * ay);
+    const qp = qc.map(([x, y]) => x * ax + y * ay);
+    if (
+      Math.min(...pp) - Math.max(...qp) >= CLEAN_SCATTER_GAP ||
+      Math.min(...qp) - Math.max(...pp) >= CLEAN_SCATTER_GAP
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Places every toy and piece of trash at a random spot on the rug, without overlaps.
+// Falls back to the designed layout if no arrangement is found.
+function scatterCleanLayouts(): Record<string, CleanLayout> {
+  const items = [
+    ...CLEAN_OBJECTS.map((object) => ({ id: object.id, base: object.unsorted })),
+    ...CLEAN_TRASH_ITEMS.map((item) => ({ id: item.id, base: item.layout })),
+  ].sort((a, b) => b.base.width * b.base.height - a.base.width * a.base.height);
+  const fallback = Object.fromEntries(items.map((item) => [item.id, item.base]));
+  const area = {
+    left: CLEAN_SCATTER_AREA.left * 4,
+    right: CLEAN_SCATTER_AREA.right * 4,
+    top: CLEAN_SCATTER_AREA.top * 3,
+    bottom: CLEAN_SCATTER_AREA.bottom * 3,
+  };
+
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    const placed: ScatterBox[] = [];
+    const layouts: Record<string, CleanLayout> = {};
+    let complete = true;
+    for (const { id, base } of items) {
+      const rotation = Math.round((base.rotation + (Math.random() * 2 - 1) * CLEAN_SCATTER_TILT) * 10) / 10;
+      const angle = (rotation * Math.PI) / 180;
+      const ex = base.width * 2;
+      const ey = base.height * 1.5;
+      const cos = Math.abs(Math.cos(angle));
+      const sin = Math.abs(Math.sin(angle));
+      const halfWidth = ex * cos + ey * sin;
+      const halfHeight = ex * sin + ey * cos;
+      let spot: ScatterBox | null = null;
+      for (let tries = 0; tries < 150 && !spot; tries += 1) {
+        const box = {
+          cx: area.left + halfWidth + Math.random() * (area.right - area.left - 2 * halfWidth),
+          cy: area.top + halfHeight + Math.random() * (area.bottom - area.top - 2 * halfHeight),
+          ex,
+          ey,
+          angle,
+        };
+        if (placed.every((other) => scatterBoxesApart(box, other))) spot = box;
+      }
+      if (!spot) {
+        complete = false;
+        break;
+      }
+      placed.push(spot);
+      layouts[id] = {
+        left: Math.round(((spot.cx - ex) / 4) * 100) / 100,
+        top: Math.round(((spot.cy - ey) / 3) * 100) / 100,
+        width: base.width,
+        height: base.height,
+        rotation,
+      };
+    }
+    if (complete) return layouts;
+  }
+  return fallback;
+}
 
 function CleanObjectItem({
   object,
@@ -3131,6 +3250,16 @@ function CleanGame({
   const [started, setStarted] = useState(false);
   const [sorted, setSorted] = useState<string[]>([]);
   const [disposedTrash, setDisposedTrash] = useState<string[]>([]);
+  // A fresh random arrangement each time the game opens or is replayed.
+  const [scatter, setScatter] = useState(scatterCleanLayouts);
+  const cleanObjects = useMemo(
+    () => CLEAN_OBJECTS.map((object) => ({ ...object, unsorted: scatter[object.id] ?? object.unsorted })),
+    [scatter],
+  );
+  const trashItems = useMemo(
+    () => CLEAN_TRASH_ITEMS.map((item) => ({ ...item, layout: scatter[item.id] ?? item.layout })),
+    [scatter],
+  );
 
   if (!started) {
     return (
@@ -3165,7 +3294,7 @@ function CleanGame({
           resizeMode="contain"
           style={styles.cleanBasket}
         />
-        {CLEAN_OBJECTS.map((object, index) => (
+        {cleanObjects.map((object, index) => (
           <CleanObjectItem
             key={object.id}
             object={object}
@@ -3174,7 +3303,8 @@ function CleanGame({
             stageWidth={frame.width}
             stageHeight={frame.height}
             onToggle={() => {
-              sound('yay');
+              // Putting a toy away is praised; taking it back out of the basket is not.
+              sound(sorted.includes(object.id) ? 'incorrect' : 'yay');
               setSorted((current) =>
                 current.includes(object.id)
                   ? current.filter((id) => id !== object.id)
@@ -3183,7 +3313,7 @@ function CleanGame({
             }}
           />
         ))}
-        {CLEAN_TRASH_ITEMS.map((item, index) =>
+        {trashItems.map((item, index) =>
           disposedTrash.includes(item.id) ? null : (
             <CleanTrashItem
               key={item.id}
@@ -3210,6 +3340,7 @@ function CleanGame({
               accessibilityLabel="Replay clean up game"
               onPress={() => {
                 sound('click');
+                setScatter(scatterCleanLayouts());
                 setSorted([]);
                 setDisposedTrash([]);
               }}
@@ -4103,7 +4234,14 @@ const styles = StyleSheet.create({
   treatmentGrassGutter: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', flexDirection: 'row-reverse', alignItems: 'center', overflow: 'hidden' },
   treatmentStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#439a1a' },
   injuredTaylor: { position: 'absolute', left: '50.03%', top: '39.96%', width: '18.95%', height: '60.03%' },
-  treatmentInjury: { position: 'absolute', zIndex: 7, left: '58%', top: '68.53%', width: '3.22%', height: '10.12%' },
+  treatmentInjury: {
+    position: 'absolute',
+    zIndex: 7,
+    left: `${TREATMENT_INJURY_BOX.left}%`,
+    top: `${TREATMENT_INJURY_BOX.top}%`,
+    width: `${TREATMENT_INJURY_BOX.width}%`,
+    height: `${TREATMENT_INJURY_BOX.height}%`,
+  },
   treatmentInjuryFill: { position: 'absolute', left: '10%', top: '11%', width: '80%', height: '78%' },
   tapBandagePrompt: {
     position: 'absolute',
