@@ -1910,7 +1910,6 @@ function StickGame({
 
   useEffect(() => {
     if (bandages.length !== TOTAL_BANDAGES || !treatment) return;
-    celebrate();
     resetTimer.current = setTimeout(() => {
       setBandages([]);
       setFallen(false);
@@ -3939,8 +3938,7 @@ export default function App() {
   }, []);
 
   const sound = (name: SoundName) => {
-    // Bandage Buddy celebrates once, after the last bandage, instead of on every happy sound.
-    if (name === 'yay' && screen !== 'stick') celebrate();
+    if (name === 'yay') celebrate();
     const player = name === 'yay' ? yayPlayer : name === 'incorrect' ? incorrectPlayer : clickPlayer;
     void player.seekTo(0).then(() => player.play()).catch((error) => {
       console.error(`Could not play the ${name} sound.`, error);
