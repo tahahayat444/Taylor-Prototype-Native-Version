@@ -3328,6 +3328,70 @@ function CleanTrashItem({
   );
 }
 
+// The Clean Up replay button: flat green like the in-game Home button, on a
+// slim darker edge. Pressing clicks and sinks the face onto the edge; on
+// release it springs back up, then the round restarts.
+const REPLAY_LIP = 4;
+
+function TactileReplayButton({
+  onPress,
+  sound,
+}: {
+  onPress: () => void;
+  sound: (name: SoundName) => void;
+}) {
+  const press = useRef(new Animated.Value(0)).current;
+  const busy = useRef(false);
+
+  const animateTo = (toValue: number) => {
+    Animated.spring(press, {
+      toValue,
+      speed: 40,
+      bounciness: toValue === 0 ? 8 : 0,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+  };
+
+  const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, REPLAY_LIP] });
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Replay clean up game"
+      onPressIn={() => {
+        if (busy.current) return;
+        sound('click');
+        animateTo(1);
+      }}
+      onPressOut={() => {
+        if (!busy.current) animateTo(0);
+      }}
+      onPress={() => {
+        if (busy.current) return;
+        busy.current = true;
+        // Let the button visibly pop back up before the scene resets.
+        setTimeout(onPress, 180);
+      }}
+      style={styles.cleanReplayBase}
+    >
+      <View pointerEvents="none" style={styles.cleanReplayLip} />
+      <Animated.View style={[styles.cleanReplayButton, { transform: [{ translateY }] }]}>
+        <Svg width={30} height={30} viewBox="0 0 24 24" fill="none">
+          <Path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="#F3F1E8" strokeWidth={3} strokeLinecap="round" />
+          <Path
+            d="M18.5 2.5v4.5H14"
+            stroke="#F3F1E8"
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+        <Text style={styles.cleanReplayText}>REPLAY</Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 function CleanGame({
   onHome,
   onOpeningComplete,
@@ -3424,25 +3488,14 @@ function CleanGame({
         )}
         {isComplete && (
           <View style={styles.cleanCompletionOverlay}>
-            <View style={styles.cleanCompletionCard}>
-              <Text style={styles.cleanCompletionTitle}>Good Job!</Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Replay clean up game"
+            <TactileReplayButton
+              sound={sound}
               onPress={() => {
-                sound('click');
                 setScatter(scatterCleanLayouts());
                 setSorted([]);
                 setDisposedTrash([]);
               }}
-              style={({ pressed }) => [
-                styles.cleanReplayButton,
-                pressed && styles.buttonPressed,
-              ]}
-            >
-              <Text style={styles.cleanReplayText}>REPLAY</Text>
-            </Pressable>
+            />
           </View>
         )}
       </View>
@@ -4406,10 +4459,10 @@ const styles = StyleSheet.create({
   cleanStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#f0edd9' },
   cleanPrompt: { position: 'absolute', zIndex: 10, top: '2.5%', left: 0, right: 0, color: COLORS.ink, fontSize: 14, fontWeight: '900', textAlign: 'center' },
   cleanCompletionOverlay: { position: 'absolute', zIndex: 15, top: '35%', left: 0, right: 0, alignItems: 'center' },
-  cleanCompletionCard: { minWidth: 230, paddingHorizontal: 28, paddingVertical: 12, alignItems: 'center', backgroundColor: '#477745', borderRadius: 16 },
-  cleanCompletionTitle: { color: '#fff', fontFamily: 'Fraunces', fontSize: 48, fontWeight: '700', lineHeight: 58, textAlign: 'center', includeFontPadding: false },
-  cleanReplayButton: { width: 200, height: 90, marginTop: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#477745', borderRadius: 45 },
-  cleanReplayText: { color: '#fff', fontFamily: 'Nunito', fontSize: 28, fontWeight: '900', letterSpacing: 1, lineHeight: 34, textAlign: 'center', includeFontPadding: false },
+  cleanReplayBase: { width: 210, height: 86 + REPLAY_LIP },
+  cleanReplayLip: { position: 'absolute', top: REPLAY_LIP, left: 0, width: 210, height: 86, borderRadius: 21, backgroundColor: '#355A33', boxShadow: '0px 3px 8px rgba(0, 0, 0, 0.18)' },
+  cleanReplayButton: { width: 210, height: 86, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#477745', borderRadius: 21 },
+  cleanReplayText: { color: '#F3F1E8', fontFamily: 'Nunito', fontSize: 30, fontWeight: '900', letterSpacing: 0.5, lineHeight: 36, textAlign: 'center', includeFontPadding: false },
   rugFringe: { position: 'absolute', zIndex: 0, top: '17.3%', left: '9.2%', width: '13.2%', height: '64.3%' },
   rugFringeOpposite: {
     position: 'absolute',
