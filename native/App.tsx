@@ -2330,86 +2330,40 @@ type ClothingBase = {
 type Clothing = ClothingBase & { source: SvgComponent };
 
 const CLOTHING: Clothing[] = [
-  { id: 'blue-shirt', label: 'Blue shirt', slot: 'top', source: art.dress.blueShirt, placement: 'blue-shirt' },
-  { id: 'coral-shirt', label: 'Coral shirt', slot: 'top', source: art.dress.coralShirt, placement: 'blue-shirt' },
-  { id: 'striped-shirt', label: 'Blue striped shirt', slot: 'top', source: art.dress.stripedShirt, placement: 'blue-shirt', viewBox: '6 39 244 177' },
-  { id: 'purple-sweater', label: 'Purple sweater', slot: 'top', source: art.dress.purpleSweater, placement: 'purple-sweater' },
-  { id: 'pants', label: 'Blue pants', slot: 'bottom', source: art.dress.pants, placement: 'pants' },
-  { id: 'sage-pants', label: 'Sage pants', slot: 'bottom', source: art.dress.sagePants, placement: 'pants' },
-  { id: 'shorts', label: 'Yellow shorts', slot: 'bottom', source: art.dress.shorts, placement: 'shorts' },
-  { id: 'orange-shorts', label: 'Orange shorts', slot: 'bottom', source: art.dress.orangeShorts, placement: 'shorts' },
-  { id: 'coral-bow-shorts', label: 'Coral bow shorts', slot: 'bottom', source: art.dress.coralBowShorts, placement: 'coral-bow-shorts', viewBox: '18 53 220 150' },
-  { id: 'skirt', label: 'Red skirt', slot: 'bottom', source: art.dress.skirt, placement: 'skirt' },
-  { id: 'violet-skirt', label: 'Violet skirt', slot: 'bottom', source: art.dress.violetSkirt, placement: 'skirt' },
-  { id: 'flower-skirt', label: 'Yellow flower skirt', slot: 'bottom', source: art.dress.flowerSkirt, placement: 'skirt', viewBox: '6 31 244 194' },
-  { id: 'pleated-skirt', label: 'Purple pleated skirt', slot: 'bottom', source: art.dress.pleatedSkirt, placement: 'skirt', viewBox: '14 50 228 155' },
-  { id: 'dress', label: 'Pink dress', slot: 'outfit', source: art.dress.dress, placement: 'dress' },
-  { id: 'mint-dress', label: 'Mint dress', slot: 'outfit', source: art.dress.mintDress, placement: 'dress' },
-  { id: 'beanie', label: 'Red beanie', slot: 'head', source: art.dress.beanie, placement: 'beanie' },
-  { id: 'blue-beanie', label: 'Blue beanie', slot: 'head', source: art.dress.blueBeanie, placement: 'beanie' },
-  { id: 'red-band-top-hat', label: 'Black top hat with red band', slot: 'head', source: art.dress.redBandTopHat, placement: 'top-hat', viewBox: '42 59 172 138' },
-  { id: 'socks', label: 'Red and grey socks', slot: 'shoes', source: art.dress.socks, placement: 'socks' },
-  { id: 'black-shoes', label: 'Black shoes', slot: 'shoes', source: art.dress.shoes, placement: 'black-shoes' },
-  { id: 'glasses', label: 'Black sunglasses', slot: 'accessory', source: art.dress.glasses, placement: 'glasses' },
+  { id: 'blue-shirt', label: 'Red shirt', slot: 'top', source: art.dress.blueShirt, placement: 'blue-shirt', viewBox: '44.01 156.21 986.31 716.06' },
+  { id: 'coral-shirt', label: 'Yellow leaf shirt', slot: 'top', source: art.dress.coralShirt, placement: 'blue-shirt', viewBox: '42.93 144.74 987.88 732.67' },
+  { id: 'striped-shirt', label: 'Blue striped shirt', slot: 'top', source: art.dress.stripedShirt, placement: 'blue-shirt', viewBox: '52.94 152.01 986.28 716.39' },
+  { id: 'shorts', label: 'Tan shorts', slot: 'bottom', source: art.dress.shorts, placement: 'coral-bow-shorts', viewBox: '48.6 179.57 982.8 655.97' },
+  { id: 'orange-shorts', label: 'Blue shorts', slot: 'bottom', source: art.dress.orangeShorts, placement: 'coral-bow-shorts', viewBox: '47.16 179.76 985.66 655.41' },
+  { id: 'coral-bow-shorts', label: 'Coral bow shorts', slot: 'bottom', source: art.dress.coralBowShorts, placement: 'coral-bow-shorts', viewBox: '73.76 208.17 932.48 633.86' },
+  { id: 'flower-skirt', label: 'Yellow flower skirt', slot: 'bottom', source: art.dress.flowerSkirt, placement: 'flower-skirt', viewBox: '42.22 148.17 995.56 785.33' },
+  { id: 'pleated-skirt', label: 'Purple pleated skirt', slot: 'bottom', source: art.dress.pleatedSkirt, placement: 'pleated-skirt', viewBox: '57.05 219.67 962.36 648.62' },
+  { id: 'dress', label: 'Pink dress', slot: 'outfit', source: art.dress.dress, placement: 'dress', viewBox: '37.64 51.32 1004.72 973.26' },
+  { id: 'mint-dress', label: 'Purple dress', slot: 'outfit', source: art.dress.mintDress, placement: 'dress', viewBox: '37.64 51.32 1004.72 973.26' },
+  { id: 'beanie', label: 'Red beanie', slot: 'head', source: art.dress.beanie, placement: 'beanie', viewBox: '63.67 160.41 917.12 715.17' },
+  { id: 'blue-beanie', label: 'Blue beanie', slot: 'head', source: art.dress.blueBeanie, placement: 'blue-beanie', viewBox: '83.15 91.15 913.47 734.52' },
+  { id: 'red-band-top-hat', label: 'Black top hat with red band', slot: 'head', source: art.dress.redBandTopHat, placement: 'top-hat', viewBox: '45.43 122.02 991.38 789.52' },
+  { id: 'socks', label: 'Red shoes', slot: 'shoes', source: art.dress.socks, placement: 'socks', viewBox: '105.51 385.37 856.97 397.03' },
+  { id: 'black-shoes', label: 'Black boots', slot: 'shoes', source: art.dress.shoes, placement: 'black-shoes', viewBox: '60.93 324.23 958.15 451.7' },
+  { id: 'glasses', label: 'Red sunglasses', slot: 'accessory', source: art.dress.glasses, placement: 'glasses', viewBox: '92.42 365.04 895.15 369.11' },
+  { id: 'yellow-glasses', label: 'Yellow sunglasses', slot: 'accessory', source: art.dress.yellowGlasses, placement: 'glasses', viewBox: '92.42 365.04 895.15 369.11' },
+  { id: 'round-glasses', label: 'Black round glasses', slot: 'accessory', source: art.dress.roundGlasses, placement: 'round-glasses', viewBox: '120.56 371.64 835.02 336.71' },
 ];
 
 const WORN_PLACEMENTS: Record<string, object> = {
-  'blue-shirt': { left: '10.25%', top: '46.8%', width: '27%', height: '27.5%' },
-  'purple-sweater': { left: '7.54%', top: '45.96%', width: '32.73%', height: '30.45%' },
-  pants: { left: '17.67%', top: '70.16%', width: '12.33%', height: '14.92%' },
-  shorts: { left: '17.75%', top: '72.15%', width: '12.3%', height: '11.1%' },
-  'coral-bow-shorts': { left: '16.52%', top: '71.04%', width: '14.76%', height: '13.32%' },
-  skirt: { left: '15.25%', top: '67.25%', width: '17.15%', height: '15.9%' },
-  dress: { left: '12.35%', top: '45.25%', width: '23.5%', height: '34.8%' },
-  beanie: { left: '14.38%', top: '10.2%', width: '19.2%', height: '18.3%' },
+  'blue-shirt': { left: '10.42%', top: '46.5%', width: '27%', height: '29.1%' },
+  'coral-bow-shorts': { left: '16.08%', top: '70.3%', width: '15.64%', height: '13.32%' },
+  'flower-skirt': { left: '14.39%', top: '67.75%', width: '18.87%', height: '17.49%' },
+  'pleated-skirt': { left: '14.71%', top: '68.75%', width: '18.24%', height: '14.44%' },
+  dress: { left: '8.98%', top: '46.25%', width: '29.45%', height: '34.8%' },
+  beanie: { left: '14.38%', top: '9.12%', width: '19.2%', height: '19.38%' },
+  'blue-beanie': { left: '14.38%', top: '8.53%', width: '19.2%', height: '19.97%' },
   'top-hat': { left: '15.58%', top: '2.5%', width: '16.8%', height: '24%' },
-  socks: { left: '14.88%', top: '80.87%', width: '18.48%', height: '12.35%' },
-  'black-shoes': { left: '14.88%', top: '81.65%', width: '18.48%', height: '10.85%' },
-  glasses: { left: '14.98%', top: '26.86%', width: '18.25%', height: '7.05%' },
+  socks: { left: '15.72%', top: '82.02%', width: '16.57%', height: '11.28%' },
+  'black-shoes': { left: '13.61%', top: '79.9%', width: '20.13%', height: '13%' },
+  glasses: { left: '15.66%', top: '26.27%', width: '17.28%', height: '9.22%' },
+  'round-glasses': { left: '15.9%', top: '26.57%', width: '16.47%', height: '8.6%' },
 };
-
-function SocksPairArt({ style }: { style?: object }) {
-  return (
-    <View pointerEvents="none" style={[styles.artFrame, style]}>
-      <Art source={art.dress.sockPair[0]} fit="xMidYMid meet" style={{ left: 0, top: 0, width: '45.3%', height: '100%' }} />
-      <Art
-        source={art.dress.sockPair[1]}
-        fit="xMidYMid meet"
-        style={{ right: 0, top: 0, width: '45.3%', height: '100%', transform: [{ scaleX: -1 }] }}
-      />
-    </View>
-  );
-}
-
-function SweaterArt({ style }: { style?: object }) {
-  return (
-    <View pointerEvents="none" style={[styles.artFrame, style]}>
-      <Art source={art.dress.purpleSweater} style={styles.sweaterBody} />
-      <View style={styles.sweaterCollarWrap}>
-        <Art source={art.dress.sweaterCollar} style={styles.sweaterCollar} />
-      </View>
-      <SweaterCuff side="left" />
-      <SweaterCuff side="right" />
-    </View>
-  );
-}
-
-function SweaterCuff({ side }: { side: 'left' | 'right' }) {
-  const left = side === 'left';
-  return (
-    <View
-      pointerEvents="none"
-      style={[styles.sweaterCuff, left ? styles.sweaterCuffLeft : styles.sweaterCuffRight]}
-    >
-      <View style={[styles.sweaterCuffBand, left ? styles.sweaterCuffBandLeft : styles.sweaterCuffBandRight]} />
-      <Art
-        source={art.dress.sweaterCuffs[left ? 0 : 1]}
-        fit="xMidYMid meet"
-        style={[styles.sweaterCuffArt, left ? styles.sweaterCuffArtLeft : styles.sweaterCuffArtRight]}
-      />
-    </View>
-  );
-}
 
 function ClothingArtwork({
   item,
@@ -2420,8 +2374,6 @@ function ClothingArtwork({
   style?: object;
   fit?: 'none' | 'xMidYMid meet';
 }) {
-  if (item.id === 'socks') return <SocksPairArt style={style} />;
-  if (item.id === 'purple-sweater') return <SweaterArt style={style} />;
   if ((item.id === 'flower-skirt' || item.id === 'pleated-skirt') && fit === 'xMidYMid meet') {
     return (
       <View pointerEvents="none" style={[styles.artFrame, style]}>
@@ -2436,7 +2388,7 @@ function ClothingArtwork({
       </View>
     );
   }
-  if (item.id === 'coral-bow-shorts' && fit === 'xMidYMid meet') {
+  if ((item.id === 'coral-bow-shorts' || item.id === 'shorts' || item.id === 'orange-shorts') && fit === 'xMidYMid meet') {
     return (
       <View pointerEvents="none" style={[styles.artFrame, style]}>
         <View style={styles.coralBowShortsMenuFrame}>
@@ -2596,7 +2548,6 @@ function WornClothing({
           transform: [
             { translateX: dragOffset.x },
             { translateY: dragOffset.y },
-            { translateY: item.placement === 'pants' ? -4 : 0 },
             { scale: entrance },
           ],
         },
@@ -2611,7 +2562,7 @@ function WornClothing({
       >
         <ClothingArtwork
           item={item}
-          fit={item.id === 'black-shoes' ? 'xMidYMid meet' : 'none'}
+          fit="none"
           style={styles.fill}
         />
       </Pressable>
@@ -2697,7 +2648,10 @@ function DressGame({
   const worn = CLOTHING.filter((item) => selected[item.slot] === item.id);
   const footItems = worn.filter((item) => item.slot === 'shoes');
   const legItems = worn.filter((item) => item.slot === 'bottom');
-  const frontItems = worn.filter((item) => item.slot !== 'bottom' && item.slot !== 'shoes');
+  // Eyewear draws before headwear so hats and beanies sit on top of the frames.
+  const frontItems = worn
+    .filter((item) => item.slot !== 'bottom' && item.slot !== 'shoes')
+    .sort((a, b) => Number(a.slot === 'head') - Number(b.slot === 'head'));
 
   return (
     <View style={styles.dressScreen}>
@@ -2717,7 +2671,10 @@ function DressGame({
         </View>
         <View style={styles.dressFloor} />
         <View style={styles.wardrobePanel} />
-        <Art source={art.dress.character} style={styles.characterArea} />
+        <Art
+          source={footItems.length > 0 ? art.dress.characterNoFeet : art.dress.character}
+          style={styles.characterArea}
+        />
         <View
           pointerEvents="box-none"
           style={[styles.feetItemsLayer, draggingWornItem && styles.draggingWornLayer]}
@@ -3947,7 +3904,7 @@ const styles = StyleSheet.create({
   coralBowShortsMenuFrame: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   coralBowShortsMenuArt: { position: 'relative', width: '120%', aspectRatio: 138.481 / 89.8936 },
   redBandTopHatMenuFrame: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  redBandTopHatMenuArt: { position: 'relative', width: '100%', aspectRatio: 139.616 / 126.435 },
+  redBandTopHatMenuArt: { position: 'relative', width: '100%', aspectRatio: 991.38 / 789.52 },
   label: { color: COLORS.red, fontFamily: 'Nunito', fontWeight: '900', includeFontPadding: false },
   buttonPressed: { transform: [{ scale: 0.97 }] },
   cardPressed: { transform: [{ scale: 0.96 }], backgroundColor: '#f7e9d7' },
@@ -4200,25 +4157,13 @@ const styles = StyleSheet.create({
   wardrobeItemArt: { position: 'relative', flex: 1, width: '100%', minHeight: 0 },
   draggedClothing: { position: 'absolute', zIndex: 12, elevation: 12 },
   characterArea: { position: 'absolute', zIndex: DRESS_LAYERS.character, left: '3.285%', top: '18.738%', width: '41.453%', height: '73.796%' },
-  feetItemsLayer: { ...StyleSheet.absoluteFill, zIndex: DRESS_LAYERS.front },
+  feetItemsLayer: { ...StyleSheet.absoluteFill, zIndex: DRESS_LAYERS.feet },
   legItemsLayer: { ...StyleSheet.absoluteFill, zIndex: DRESS_LAYERS.bottoms },
   draggingWornLayer: { zIndex: 14, elevation: 14 },
   shellForeground: { position: 'absolute', zIndex: DRESS_LAYERS.shell, left: '15.18%', top: '46.28%', width: '17.45%', height: '28.28%', borderRadius: 999, overflow: 'hidden' },
   shellForegroundImage: { position: 'absolute', left: '-68.2%', top: '-97.4%', width: '237.6%', height: '260.8%' },
   frontItemsLayer: { ...StyleSheet.absoluteFill, zIndex: DRESS_LAYERS.front },
   wornItem: { position: 'absolute' },
-  sweaterBody: { position: 'absolute', left: '2.188%', top: '8.61%', width: '95.536%', height: '91.39%' },
-  sweaterCollarWrap: { position: 'absolute', left: '38.205%', top: 0, width: '25.204%', height: '8.61%', overflow: 'hidden', backgroundColor: '#7f5db0' },
-  sweaterCollar: { position: 'absolute', left: '4.64%', top: '11.46%', width: '90.92%', height: '78.32%' },
-  sweaterCuff: { position: 'absolute', overflow: 'visible' },
-  sweaterCuffLeft: { left: 0, top: '54.967%', width: '10.642%', height: '17.722%' },
-  sweaterCuffRight: { left: '88.826%', top: '49.007%', width: '11.153%', height: '22.866%' },
-  sweaterCuffBand: { position: 'absolute' },
-  sweaterCuffBandLeft: { left: '-8.825%', top: '35.195%', width: '117.65%', height: '29.61%', backgroundColor: '#7f5db0', transform: [{ rotate: '-129.1deg' }] },
-  sweaterCuffBandRight: { left: '-19.715%', top: '37.36%', width: '139.43%', height: '25.28%', backgroundColor: '#7f5db0', transform: [{ rotate: '120.01deg' }] },
-  sweaterCuffArt: { position: 'absolute' },
-  sweaterCuffArtLeft: { left: '-4.535%', top: '37.63%', width: '109.07%', height: '24.74%', transform: [{ rotate: '-129.1deg' }] },
-  sweaterCuffArtRight: { left: '-14.15%', top: '39.605%', width: '128.3%', height: '20.79%', transform: [{ rotate: '120.01deg' }] },
   cleanGameRoot: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f0edd9' },
   cleanStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#f0edd9' },
   cleanPrompt: { position: 'absolute', zIndex: 10, top: '2.5%', left: 0, right: 0, color: COLORS.ink, fontSize: 14, fontWeight: '900', textAlign: 'center' },

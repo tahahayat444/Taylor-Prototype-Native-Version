@@ -46,32 +46,25 @@ import DressOpeningTurtle from '../assets/art/dress/opening/a1809.svg';
 import DressOpeningCard from '../assets/art/dress/opening/63bfd.svg';
 import DressOpeningShirt from '../assets/art/dress/opening/6e035.svg';
 import DressCharacter from '../assets/art/dress/frame32/cda10.svg';
-import DressBlueShirt from '../assets/art/dress/frame32/56251.svg';
-import DressCoralShirt from '../assets/art/dress/variants/shirt-coral.svg';
-import DressPants from '../assets/art/dress/frame32/a2ae9.svg';
-import DressSagePants from '../assets/art/dress/variants/pants-sage.svg';
-import DressShorts from '../assets/art/dress/frame32/1654e.svg';
-import DressOrangeShorts from '../assets/art/dress/variants/shorts-orange.svg';
-import DressSkirt from '../assets/art/dress/frame32/c2c71.svg';
-import DressVioletSkirt from '../assets/art/dress/variants/skirt-violet.svg';
-import DressPinkDress from '../assets/art/dress/frame32/b7d85.svg';
-import DressMintDress from '../assets/art/dress/variants/dress-mint.svg';
-import DressBeanie from '../assets/art/dress/frame32/a982d.svg';
-import DressBlueBeanie from '../assets/art/dress/variants/beanie-blue.svg';
-import DressSocks from '../assets/art/dress/frame32/333c0.svg';
-import DressShoes from '../assets/art/dress/frame32/e448b.svg';
-import DressGlasses from '../assets/art/dress/frame32/091fe.svg';
-import DressPurpleSweater from '../assets/art/dress/alignment/ca9c8.svg';
-import DressSweaterCollar from '../assets/art/dress/alignment/a9b1e.svg';
-import DressSweaterCuffLeft from '../assets/art/dress/alignment/77dcb.svg';
-import DressSweaterCuffRight from '../assets/art/dress/alignment/7c8e7.svg';
-import DressSockLeft from '../assets/art/dress/group89/6371d.svg';
-import DressSockRight from '../assets/art/dress/group89/6592e.svg';
-import DressStripedShirt from '../assets/art/clean/Tshirt03 1.svg';
-import DressFlowerSkirt from '../assets/art/clean/Skirt02 1.svg';
-import DressPleatedSkirt from '../assets/art/clean/Skirt01 1.svg';
-import DressCoralBowShorts from '../assets/art/clean/Shorts02 1.svg';
-import DressRedBandTopHat from '../assets/art/clean/Tophat 1.svg';
+import DressCharacterNoFeet from '../assets/art/dress/variants/character-no-feet.svg';
+import DressBlueShirt from '../assets/art/dress/variants/shirt-red.svg';
+import DressCoralShirt from '../assets/art/dress/variants/shirt-yellow-leaf.svg';
+import DressShorts from '../assets/art/dress/variants/shorts-tan.svg';
+import DressOrangeShorts from '../assets/art/dress/variants/shorts-blue.svg';
+import DressPinkDress from '../assets/art/dress/variants/dress-pink.svg';
+import DressMintDress from '../assets/art/dress/variants/dress-purple.svg';
+import DressBeanie from '../assets/art/dress/variants/beanie-red-star.svg';
+import DressBlueBeanie from '../assets/art/dress/variants/beanie-blue-hq.svg';
+import DressSocks from '../assets/art/dress/variants/shoes-red.svg';
+import DressShoes from '../assets/art/dress/variants/boots-black.svg';
+import DressGlasses from '../assets/art/dress/variants/sunglasses-red.svg';
+import DressYellowGlasses from '../assets/art/dress/variants/sunglasses-yellow.svg';
+import DressRoundGlasses from '../assets/art/dress/variants/glasses-round-black.svg';
+import DressStripedShirt from '../assets/art/dress/variants/shirt-blue-striped.svg';
+import DressFlowerSkirt from '../assets/art/dress/variants/skirt-yellow-flower.svg';
+import DressPleatedSkirt from '../assets/art/dress/variants/skirt-purple-pleated.svg';
+import DressCoralBowShorts from '../assets/art/dress/variants/shorts-red-bow.svg';
+import DressRedBandTopHat from '../assets/art/dress/variants/top-hat-red-band.svg';
 import CleanOpeningTurtle from '../assets/art/clean/opening-turtle.svg';
 import CleanOpeningPens from '../assets/art/clean/opening-pens.svg';
 import CleanRugFringe from '../assets/art/clean/23d77.svg';
@@ -180,14 +173,11 @@ export const art = {
     openingCard: DressOpeningCard,
     openingShirt: DressOpeningShirt,
     character: DressCharacter,
+    characterNoFeet: DressCharacterNoFeet,
     blueShirt: DressBlueShirt,
     coralShirt: DressCoralShirt,
-    pants: DressPants,
-    sagePants: DressSagePants,
     shorts: DressShorts,
     orangeShorts: DressOrangeShorts,
-    skirt: DressSkirt,
-    violetSkirt: DressVioletSkirt,
     dress: DressPinkDress,
     mintDress: DressMintDress,
     beanie: DressBeanie,
@@ -195,10 +185,8 @@ export const art = {
     socks: DressSocks,
     shoes: DressShoes,
     glasses: DressGlasses,
-    purpleSweater: DressPurpleSweater,
-    sweaterCollar: DressSweaterCollar,
-    sweaterCuffs: [DressSweaterCuffLeft, DressSweaterCuffRight],
-    sockPair: [DressSockLeft, DressSockRight],
+    yellowGlasses: DressYellowGlasses,
+    roundGlasses: DressRoundGlasses,
     stripedShirt: DressStripedShirt,
     flowerSkirt: DressFlowerSkirt,
     pleatedSkirt: DressPleatedSkirt,
