@@ -1765,6 +1765,9 @@ const RUNNER_MIN_CONE_APPROACH_MS = 2200;
 const RUNNER_MAX_CONE_APPROACH_MS = 3200;
 const RUNNER_CONE_PASS_MS = 450;
 const TOTAL_BANDAGES = 5;
+// The grass area of treatment-scene.svg ends where the grey path begins (x = 2189.5).
+const TREATMENT_GRASS_VIEWBOX = '0 0 2189.5 2866';
+const TREATMENT_GRASS_TILE_RATIO = 2189.5 / 2866;
 
 function StickGame({
   onHome,
@@ -2099,7 +2102,7 @@ function StickGame({
       {...runnerControls.panHandlers}
     >
       {fallen ? (
-        <Art source={art.stick.bandageStartScreen} style={styles.fill} />
+        <Art source={art.stick.bandageStartScreen} fit="xMidYMax slice" style={styles.fill} />
       ) : (
         <>
           <View pointerEvents="none" style={styles.runnerBackground}>
@@ -2207,6 +2210,32 @@ function StickGame({
         <View style={styles.treatmentScreen}>
           <View style={styles.treatmentLeftGutter} />
           <View style={styles.treatmentRightGutter} />
+          {/* Repeat the grass half of the scene to fill the space left of the stage. */}
+          <View
+            pointerEvents="none"
+            style={[
+              styles.treatmentGrassGutter,
+              { transform: [{ translateX: -stageSize.width / 2 }] },
+            ]}
+          >
+            {Array.from(
+              {
+                length:
+                  Math.ceil(width / 2 / Math.max(stageSize.height * TREATMENT_GRASS_TILE_RATIO, 1)) + 1,
+              },
+              (_, index) => (
+                <View
+                  key={index}
+                  style={{
+                    width: stageSize.height * TREATMENT_GRASS_TILE_RATIO,
+                    height: stageSize.height,
+                  }}
+                >
+                  <Art source={art.stick.treatment} viewBox={TREATMENT_GRASS_VIEWBOX} style={styles.fill} />
+                </View>
+              ),
+            )}
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Tap anywhere to place a bandage on Taylor"
@@ -2789,8 +2818,8 @@ type CleanTrash = {
 };
 
 const CLEAN_OBJECTS: CleanObject[] = [
-  { id: 'blue-book', name: 'blue coloring book', unsorted: { left: 27, top: 25, width: 5.6, height: 8.4, rotation: -8 }, sorted: { left: 78.8, top: 72.8, width: 5.35, height: 8, rotation: -0.74 } },
-  { id: 'orange-book', name: 'orange coloring book', unsorted: { left: 42, top: 55, width: 5.6, height: 8.4, rotation: 7 }, sorted: { left: 72.9, top: 72.8, width: 5.35, height: 8, rotation: 0.2 } },
+  { id: 'blue-book', name: 'blue book', unsorted: { left: 26.47, top: 24.76, width: 6.67, height: 8.89, rotation: 0 }, sorted: { left: 78.38, top: 72.67, width: 6.2, height: 8.27, rotation: 0 } },
+  { id: 'red-book', name: 'red book', unsorted: { left: 41.47, top: 54.76, width: 6.67, height: 8.89, rotation: 12 }, sorted: { left: 72.48, top: 72.67, width: 6.2, height: 8.27, rotation: 0 } },
   { id: 'green-block-one', name: 'green building block', unsorted: { left: 24, top: 48, width: 3.9, height: 7, rotation: -16 }, sorted: { left: 75.1, top: 48.1, width: 3.4, height: 6.35, rotation: -8.73 } },
   { id: 'green-block-two', name: 'second green building block', unsorted: { left: 35, top: 67, width: 3.9, height: 7, rotation: 13 }, sorted: { left: 78.3, top: 48.1, width: 3.4, height: 6.35, rotation: -8.73 } },
   { id: 'red-block-one', name: 'red building block', unsorted: { left: 34.5, top: 37.8, width: 3.8, height: 7, rotation: 10 }, sorted: { left: 75.9, top: 54.7, width: 3.4, height: 6.35, rotation: -8.73 } },
@@ -2818,9 +2847,9 @@ const CLEAN_TRASH_ITEMS: CleanTrash[] = [
     layout: { left: 20.5, top: 31, width: 5.23, height: 7.11, rotation: 0 },
   },
   {
-    id: 'banana-peel',
-    name: 'banana peel',
-    layout: { left: 51.3, top: 27.7, width: 8.04, height: 14.76, rotation: 0 },
+    id: 'red-apple',
+    name: 'red apple core',
+    layout: { left: 51.28, top: 29.68, width: 8.08, height: 10.78, rotation: 0 },
   },
   {
     id: 'pink-wrapper',
@@ -2841,6 +2870,21 @@ const CLEAN_TRASH_ITEMS: CleanTrash[] = [
     id: 'paper-ball-two',
     name: 'crumpled paper',
     layout: { left: 56.7, top: 68.65, width: 5.23, height: 7.11, rotation: 0 },
+  },
+  {
+    id: 'blue-glass',
+    name: 'tipped-over blue cup',
+    layout: { left: 41, top: 42, width: 6, height: 8, rotation: -72 },
+  },
+  {
+    id: 'cream-glass',
+    name: 'cream cup',
+    layout: { left: 24.5, top: 70, width: 6, height: 8, rotation: 8 },
+  },
+  {
+    id: 'green-apple',
+    name: 'green apple core',
+    layout: { left: 40, top: 66.6, width: 8.08, height: 10.78, rotation: -28 },
   },
 ];
 
@@ -4099,6 +4143,7 @@ const styles = StyleSheet.create({
   treatmentScreen: { ...StyleSheet.absoluteFill, zIndex: 25, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   treatmentLeftGutter: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#439a1a' },
   treatmentRightGutter: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#acacac' },
+  treatmentGrassGutter: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', flexDirection: 'row-reverse', alignItems: 'center', overflow: 'hidden' },
   treatmentStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#439a1a' },
   injuredTaylor: { position: 'absolute', left: '50.03%', top: '39.96%', width: '18.95%', height: '60.03%' },
   treatmentInjury: { position: 'absolute', zIndex: 7, left: '58%', top: '68.53%', width: '3.22%', height: '10.12%' },

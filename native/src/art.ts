@@ -75,9 +75,8 @@ import DressRedBandTopHat from '../assets/art/clean/Tophat 1.svg';
 import CleanOpeningTurtle from '../assets/art/clean/opening-turtle.svg';
 import CleanOpeningPens from '../assets/art/clean/opening-pens.svg';
 import CleanRugFringe from '../assets/art/clean/23d77.svg';
-import CleanBook from '../assets/art/clean/775b2.svg';
-import CleanBookSorted from '../assets/art/clean/dbb13.svg';
-import CleanOrangeBook from '../assets/art/clean/e89d8.svg';
+import CleanBlueBook from '../assets/art/clean/book-blue.svg';
+import CleanRedBook from '../assets/art/clean/book-red.svg';
 import CleanGreenBlock from '../assets/art/clean/5832c.svg';
 import CleanGreenBlockOne from '../assets/art/clean/1f546.svg';
 import CleanGreenBlockTwo from '../assets/art/clean/cb4e3.svg';
@@ -89,12 +88,15 @@ import CleanRedMarker from '../assets/art/clean/cbe0c.svg';
 import CleanGreenMarker from '../assets/art/clean/ee95c.svg';
 const CleanBasket = require('../assets/art/clean/9cbb3.png') as number;
 import CleanTrashCan from '../assets/art/clean/trash-can.svg';
-import CleanTrashBananaPeel from '../assets/art/clean/trash-banana-peel.svg';
+import CleanTrashRedApple from '../assets/art/clean/trash-apple-red.svg';
+import CleanTrashGreenApple from '../assets/art/clean/trash-apple-green.svg';
 import CleanTrashPinkWrapper from '../assets/art/clean/trash-pink-wrapper.svg';
 import CleanTrashBlueWrapper from '../assets/art/clean/trash-blue-wrapper.svg';
 import CleanTrashGreenWrapper from '../assets/art/clean/trash-green-wrapper.svg';
 import CleanTrashPaperBall from '../assets/art/clean/trash-paper-ball.svg';
 import CleanTrashPaperBallTwo from '../assets/art/clean/trash-paper-ball-two.svg';
+import CleanTrashGlassBlue from '../assets/art/clean/trash-glass-blue.svg';
+import CleanTrashGlassCream from '../assets/art/clean/trash-glass-cream.svg';
 
 import MorningCharacter from '../assets/art/morning/35b6f.svg';
 import MorningBodyLineV from '../assets/art/morning/3b235.svg';
@@ -208,8 +210,8 @@ export const art = {
     openingPens: CleanOpeningPens,
     rugFringe: CleanRugFringe,
     objects: [
-      [CleanBook, CleanBookSorted],
-      [CleanOrangeBook, CleanOrangeBook],
+      [CleanBlueBook, CleanBlueBook],
+      [CleanRedBook, CleanRedBook],
       [CleanGreenBlock, CleanGreenBlockOne],
       [CleanGreenBlock, CleanGreenBlockTwo],
       [CleanRedBlock, CleanRedBlockOne],
@@ -222,11 +224,14 @@ export const art = {
     trashCan: CleanTrashCan,
     trash: [
       CleanTrashPaperBall,
-      CleanTrashBananaPeel,
+      CleanTrashRedApple,
       CleanTrashPinkWrapper,
       CleanTrashBlueWrapper,
       CleanTrashGreenWrapper,
       CleanTrashPaperBallTwo,
+      CleanTrashGlassBlue,
+      CleanTrashGlassCream,
+      CleanTrashGreenApple,
     ],
   },
   morning: {
