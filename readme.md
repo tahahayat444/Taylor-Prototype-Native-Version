@@ -1,8 +1,11 @@
 
 # Taylor the Turtle Prototype
 
-An educational 2D game prototype with an opening menu and five tap and drag based games.
+An educational 2D game for toddlers with an opening menu and five tap and drag based games.
 
-## Native tablet app
+## Project layout
 
-The separate Expo/React Native application is in [`native/`](./native/README.md). It uses the original game artwork, supports Expo Go on iOS and Android, and includes a React Native Web preview. The existing Vite apps and GitHub Pages deployment remain unchanged.
+- [`native/`](./native/README.md): the game. An Expo / React Native app that runs on iOS and Android tablets and on the web (React Native Web).
+- `index.html`: the website's home page, which forwards visitors to the game.
+- `.github/workflows/deploy-pages.yml`: builds the web version of `native/` and publishes it to GitHub Pages on every push to `main`.
+- `design-source/`: original design files, screenshots, voice recordings and music kept for reference. The game does not load anything from this folder.

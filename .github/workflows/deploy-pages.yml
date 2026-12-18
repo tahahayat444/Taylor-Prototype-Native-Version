@@ -19,37 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - uses: actions/configure-pages@v5
         id: pages
-      - name: Build all game apps
+      - name: Prepare site root
         run: |
-          mkdir -p dist/apps dist/fonts
-
-          build_app() {
-            app_dir="$1"
-            app_slug="$2"
-            (
-              cd "$app_dir"
-              pnpm install --frozen-lockfile
-              pnpm exec vite build --base=./ --outDir="../dist/apps/$app_slug" --emptyOutDir
-              cp ../fonts/OFL.txt "../dist/apps/$app_slug/OFL.txt"
-            )
-          }
-
-          build_app "Opening Screen" opening
-          build_app "Saftey Check" safety-check
-          build_app "Stick and Fix" stick-and-fix
-          build_app "Dress Up" dress-up
-          build_app "Clean Up" clean-up
-          build_app "Morning Clense" morning-cleanse
-
-          cp fonts/nunito-latin-variable.woff2 fonts/OFL.txt dist/fonts/
+          mkdir -p dist/apps
           cp index.html dist/index.html
           touch dist/.nojekyll
       - name: Build native web preview

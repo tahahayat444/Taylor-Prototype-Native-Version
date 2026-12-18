@@ -1,6 +1,6 @@
 # Taylor the Turtle (Expo)
 
-This is the separate React Native application. The original Vite applications remain in their existing folders and continue to build independently.
+This is the Taylor the Turtle game: one Expo / React Native app for iOS and Android tablets and the web.
 
 ## Run a preview
 
@@ -11,7 +11,7 @@ npm run web
 
 Expo opens the React Native screens in a browser using React Native Web. This is useful for a quick visual preview; final touch behavior, native audio, and SVG rendering should also be checked on an iPad and an Android tablet.
 
-The GitHub Pages workflow publishes an installable web app at `apps/native/` alongside the original Vite game apps. On Android Chrome, open the app link and use **Install app** (or **Add to Home screen**) in the browser menu to install it on a tablet.
+The GitHub Pages workflow publishes an installable web app at `apps/native/`; the site's home page forwards visitors there. On Android Chrome, open the app link and use **Install app** (or **Add to Home screen**) in the browser menu to install it on a tablet.
 
 To build the web app locally, run:
 
