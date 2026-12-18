@@ -52,4 +52,3 @@ Build signed store binaries with EAS Build after configuring the app identifiers
 - The Nunito font is bundled as a native-compatible TTF and licensed under the SIL Open Font License.
 - Button tones, placement feedback, and the continuous brushing effect are bundled as local audio files.
 - The app is currently landscape-only. Adaptive composition for differing tablet aspect ratios is intentionally deferred.
-- Microsoft Clarity from the web shell is not included in the native application.
