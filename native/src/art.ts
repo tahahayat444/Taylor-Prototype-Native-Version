@@ -70,12 +70,8 @@ import CleanOpeningPens from '../assets/art/clean/opening-pens.svg';
 import CleanRugFringe from '../assets/art/clean/23d77.svg';
 import CleanBlueBook from '../assets/art/clean/book-blue.svg';
 import CleanRedBook from '../assets/art/clean/book-red.svg';
-import CleanGreenBlock from '../assets/art/clean/5832c.svg';
-import CleanGreenBlockOne from '../assets/art/clean/1f546.svg';
-import CleanGreenBlockTwo from '../assets/art/clean/cb4e3.svg';
-import CleanRedBlock from '../assets/art/clean/a2e90.svg';
-import CleanRedBlockOne from '../assets/art/clean/3d4ac.svg';
-import CleanRedBlockTwo from '../assets/art/clean/a9d62.svg';
+import CleanTeddyBear from '../assets/art/clean/toy-teddy-bear.svg';
+import CleanDinosaur from '../assets/art/clean/toy-dinosaur.svg';
 import CleanPurpleMarker from '../assets/art/clean/marker-blue.svg';
 import CleanRedMarker from '../assets/art/clean/crayon-blue.svg';
 import CleanGreenMarker from '../assets/art/clean/crayon-green.svg';
@@ -83,9 +79,6 @@ const CleanBasket = require('../assets/art/clean/9cbb3.png') as number;
 import CleanTrashCan from '../assets/art/clean/trash-can.svg';
 import CleanTrashRedApple from '../assets/art/clean/trash-apple-red.svg';
 import CleanTrashGreenApple from '../assets/art/clean/trash-apple-green.svg';
-import CleanTrashPinkWrapper from '../assets/art/clean/trash-pink-wrapper.svg';
-import CleanTrashBlueWrapper from '../assets/art/clean/trash-blue-wrapper.svg';
-import CleanTrashGreenWrapper from '../assets/art/clean/trash-green-wrapper.svg';
 import CleanTrashPaperBall from '../assets/art/clean/trash-paper-ball.svg';
 import CleanTrashPaperBallTwo from '../assets/art/clean/trash-paper-ball-two.svg';
 import CleanTrashGlassBlue from '../assets/art/clean/trash-glass-blue.svg';
@@ -200,10 +193,8 @@ export const art = {
     objects: [
       [CleanBlueBook, CleanBlueBook],
       [CleanRedBook, CleanRedBook],
-      [CleanGreenBlock, CleanGreenBlockOne],
-      [CleanGreenBlock, CleanGreenBlockTwo],
-      [CleanRedBlock, CleanRedBlockOne],
-      [CleanRedBlock, CleanRedBlockTwo],
+      [CleanTeddyBear, CleanTeddyBear],
+      [CleanDinosaur, CleanDinosaur],
       [CleanPurpleMarker, CleanPurpleMarker],
       [CleanRedMarker, CleanRedMarker],
       [CleanGreenMarker, CleanGreenMarker],
@@ -213,9 +204,9 @@ export const art = {
     trash: [
       CleanTrashPaperBall,
       CleanTrashRedApple,
-      CleanTrashPinkWrapper,
-      CleanTrashBlueWrapper,
-      CleanTrashGreenWrapper,
+      CleanTrashPaperBall,
+      CleanTrashPaperBallTwo,
+      CleanTrashPaperBall,
       CleanTrashPaperBallTwo,
       CleanTrashGlassBlue,
       CleanTrashGlassCream,

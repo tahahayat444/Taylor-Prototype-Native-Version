@@ -2795,13 +2795,11 @@ type CleanTrash = {
 const CLEAN_OBJECTS: CleanObject[] = [
   { id: 'blue-book', name: 'blue book', unsorted: { left: 26.47, top: 24.76, width: 6.67, height: 8.89, rotation: 0 }, sorted: { left: 78.15, top: 72.12, width: 6.2, height: 8.27, rotation: 10 } },
   { id: 'red-book', name: 'red book', unsorted: { left: 41.47, top: 54.76, width: 6.67, height: 8.89, rotation: 12 }, sorted: { left: 72.48, top: 72.12, width: 6.2, height: 8.27, rotation: 10 } },
-  { id: 'green-block-one', name: 'green building block', unsorted: { left: 24, top: 48, width: 3.9, height: 7, rotation: -16 }, sorted: { left: 75.13, top: 47.92, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'green-block-two', name: 'second green building block', unsorted: { left: 35, top: 67, width: 3.9, height: 7, rotation: 13 }, sorted: { left: 78.8, top: 47.92, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'red-block-one', name: 'red building block', unsorted: { left: 34.5, top: 37.8, width: 3.8, height: 7, rotation: 10 }, sorted: { left: 75.13, top: 54.37, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'red-block-two', name: 'second red building block', unsorted: { left: 46.5, top: 27.5, width: 3.8, height: 7, rotation: -12 }, sorted: { left: 78.8, top: 54.37, width: 3.4, height: 6.35, rotation: -8.73 } },
-  { id: 'purple-marker', name: 'blue marker', unsorted: { left: 48.82, top: 65.58, width: 3.61, height: 9.63, rotation: 18 }, sorted: { left: 74.36, top: 61.93, width: 3.61, height: 9.63, rotation: 20.5 } },
-  { id: 'red-marker', name: 'blue crayon', unsorted: { left: 30.87, top: 58.58, width: 3.51, height: 9.63, rotation: -20 }, sorted: { left: 76.91, top: 61.93, width: 3.51, height: 9.63, rotation: -21 } },
-  { id: 'green-marker', name: 'green crayon', unsorted: { left: 40.45, top: 22.49, width: 1.85, height: 10.01, rotation: -6 }, sorted: { left: 80.24, top: 61.74, width: 1.85, height: 10.01, rotation: 0 } },
+  { id: 'teddy-bear', name: 'teddy bear', unsorted: { left: 24, top: 46, width: 6.32, height: 10, rotation: 0 }, sorted: { left: 75.83, top: 45.88, width: 5.33, height: 8.44, rotation: 90 } },
+  { id: 'dinosaur', name: 'toy dinosaur', unsorted: { left: 33.5, top: 36, width: 6.98, height: 9, rotation: 0 }, sorted: { left: 75.67, top: 53.57, width: 5.67, height: 7.31, rotation: 90 } },
+  { id: 'purple-marker', name: 'blue marker', unsorted: { left: 48.82, top: 65.58, width: 3.61, height: 9.63, rotation: 18 }, sorted: { left: 74.36, top: 61.49, width: 3.61, height: 9.63, rotation: 20.5 } },
+  { id: 'red-marker', name: 'blue crayon', unsorted: { left: 30.87, top: 58.58, width: 3.51, height: 9.63, rotation: -20 }, sorted: { left: 76.91, top: 61.49, width: 3.51, height: 9.63, rotation: -21 } },
+  { id: 'green-marker', name: 'green crayon', unsorted: { left: 40.45, top: 22.49, width: 1.85, height: 10.01, rotation: -6 }, sorted: { left: 80.24, top: 61.3, width: 1.85, height: 10.01, rotation: 0 } },
 ];
 
 const CLEAN_STAGE_SCALE = 1.1;
@@ -2827,19 +2825,19 @@ const CLEAN_TRASH_ITEMS: CleanTrash[] = [
     layout: { left: 51.28, top: 29.68, width: 8.08, height: 10.78, rotation: 0 },
   },
   {
-    id: 'pink-wrapper',
-    name: 'pink wrapper',
-    layout: { left: 17.2, top: 57, width: 8.24, height: 10.4, rotation: 0 },
+    id: 'paper-ball-three',
+    name: 'crumpled paper',
+    layout: { left: 18.7, top: 58.6, width: 5.23, height: 7.11, rotation: 0 },
   },
   {
-    id: 'blue-wrapper',
-    name: 'blue wrapper',
-    layout: { left: 50.8, top: 43.8, width: 8.37, height: 9.7, rotation: 0 },
+    id: 'paper-ball-four',
+    name: 'crumpled paper',
+    layout: { left: 52.4, top: 45.1, width: 5.23, height: 7.11, rotation: 0 },
   },
   {
-    id: 'green-wrapper',
-    name: 'green wrapper',
-    layout: { left: 60, top: 35, width: 8.18, height: 7.93, rotation: 0 },
+    id: 'paper-ball-five',
+    name: 'crumpled paper',
+    layout: { left: 55.5, top: 35.4, width: 5.23, height: 7.11, rotation: 0 },
   },
   {
     id: 'paper-ball-two',
