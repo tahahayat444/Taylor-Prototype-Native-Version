@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1225" height="340" viewBox="0 0 1225 340">
+  <defs>
+    <clipPath id="handle2"><rect x="400" y="152.1" width="578" height="69" rx="22"/></clipPath>
+    <clipPath id="bristles2"><path d="M40,185 L57,104 Q59,99.2 66,99.3 L240,99 L383,72.3 Q393,70.5 395,79 L413,185 Z"/></clipPath>
+  </defs>
+  <g transform="rotate(-4.9 810 186.6)" clip-path="url(#handle2)">
+    <rect x="390" y="140" width="840" height="90" fill="#e75d5f"/>
+    <rect x="390" y="140" width="840" height="32.1" fill="#865151"/>
+  </g>
+  <g clip-path="url(#bristles2)">
+    <rect x="20" y="60" width="420" height="130" fill="#dbd7d7"/>
+    <g fill="#aaaaaa">
+      <polygon points="20,90 60.5,90 67.5,180 20,180"/>
+      <polygon points="82,90 94,90 101.2,180 89.2,180"/>
+      <polygon points="129.5,90 141.5,90 148.7,180 136.7,180"/>
+      <polygon points="176.5,90 188.5,90 195.7,180 183.7,180"/>
+      <polygon points="247,90 259,90 266.2,180 254.2,180"/>
+      <polygon points="293.5,90 305.5,90 312.7,180 300.7,180"/>
+      <polygon points="340.5,90 352.5,90 359.7,180 347.7,180"/>
+      <polygon points="399.5,60 440,60 440,180 406,180"/>
+    </g>
+  </g>
+  <rect x="15.2" y="152.5" width="463.7" height="165" rx="30" fill="#e75d5f" transform="rotate(-5.16 247 235)"/>
+</svg>

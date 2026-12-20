@@ -292,7 +292,8 @@ function SafetyArt({
   fit?: 'none' | 'xMidYMid meet' | 'xMidYMid slice' | 'xMidYMax slice';
   scale?: number;
 }) {
-  const scaledStyle = [style, { transform: [{ scale }] }];
+  // Only add a scale transform when needed, so a style's own transform (the sock's rotation) survives.
+  const scaledStyle = scale === 1 ? style : [style, { transform: [{ scale }] }];
   return typeof source === 'function' ? (
     <Art source={source} fit={fit} style={scaledStyle} />
   ) : (
@@ -1763,11 +1764,7 @@ function SafetyGame({
               style={styles.safetySceneArt}
             />
             {equipped === 0 && (
-              <Image
-                source={art.safety.sock}
-                resizeMode="contain"
-                style={styles.safetySockOn}
-              />
+              <SafetyArt source={art.safety.sock} style={styles.safetySockOn} />
             )}
             {equipped === 1 && (
               <SafetyArt source={art.safety.helmet} style={styles.safetyHelmetOn} />
@@ -1782,9 +1779,8 @@ function SafetyGame({
               />
             )}
             {equipped === 6 && (
-              <Image
-                source={rasterArt.safetySandwich}
-                resizeMode="contain"
+              <SafetyArt
+                source={art.safety.sandwich}
                 style={[styles.safetyExtraOn, styles.safetySandwichOn]}
               />
             )}
@@ -3440,9 +3436,7 @@ function CleanGame({
     <View style={styles.cleanGameRoot}>
       <View style={[styles.cleanStage, frame, { transform: [{ scale: CLEAN_STAGE_SCALE }] }]}>
         <Label style={styles.cleanPrompt}>DRAG OBJECTS INTO THE BASKET OR TRASH CAN</Label>
-        <Art source={art.clean.rugFringe} style={styles.rugFringe} />
-        <Art source={art.clean.rugFringe} style={styles.rugFringeOpposite} />
-        <View style={styles.rug} />
+        <Art source={art.clean.rug} style={styles.rug} />
         <Art source={art.clean.trashCan} style={styles.cleanTrashCan} />
         <Image
           pointerEvents="none"
@@ -4463,17 +4457,9 @@ const styles = StyleSheet.create({
   cleanReplayLip: { position: 'absolute', top: REPLAY_LIP, left: 0, width: 210, height: 86, borderRadius: 21, backgroundColor: '#355A33', boxShadow: '0px 3px 8px rgba(0, 0, 0, 0.18)' },
   cleanReplayButton: { width: 210, height: 86, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#477745', borderRadius: 21 },
   cleanReplayText: { color: '#F3F1E8', fontFamily: 'Nunito', fontSize: 30, fontWeight: '900', letterSpacing: 0.5, lineHeight: 36, textAlign: 'center', includeFontPadding: false },
-  rugFringe: { position: 'absolute', zIndex: 0, top: '17.3%', left: '9.2%', width: '13.2%', height: '64.3%' },
-  rugFringeOpposite: {
-    position: 'absolute',
-    zIndex: 0,
-    top: '17.3%',
-    right: '4.2%',
-    width: '13.2%',
-    height: '64.3%',
-    transform: [{ scaleX: -1 }],
-  },
-  rug: { position: 'absolute', zIndex: 1, top: '17.3%', left: '16%', width: '73%', height: '64.3%', backgroundColor: '#a58e8e' },
+  // Rug art is stretched into this box; its body (between the tassels) covers 16%-89% of the
+  // stage width, the same area the old flat rug used, so the toy scatter area stays on the rug.
+  rug: { position: 'absolute', zIndex: 1, top: '17.3%', left: '11.8%', width: '81.41%', height: '64.3%' },
   cleanBasket: {
     position: 'absolute',
     zIndex: 2,

@@ -21,6 +21,12 @@ import SafetyStartTurtleBase from '../assets/art/safety/8e40a.svg';
 import SafetyStartTurtle from '../assets/art/safety/42db8.svg';
 import SafetyStartHelmetBase from '../assets/art/safety/c32ec.svg';
 import SafetyStartHelmet from '../assets/art/safety/6d4b3.svg';
+import SafetySandwich from '../assets/art/safety/sandwich.svg';
+import SafetyStrainer from '../assets/art/safety/strainer.svg';
+import SafetyAppleArt from '../assets/art/safety/apple.svg';
+import SafetyHelmetArt from '../assets/art/safety/helmet.svg';
+import SafetyPot from '../assets/art/safety/pot.svg';
+import SafetySockArt from '../assets/art/safety/sock.svg';
 
 import StickOpeningTurtle from '../assets/art/stick/opening-taylor.svg';
 import StickOpeningBandage from '../assets/art/stick/opening-bandage.svg';
@@ -67,7 +73,7 @@ import DressCoralBowShorts from '../assets/art/dress/variants/shorts-red-bow.svg
 import DressRedBandTopHat from '../assets/art/dress/variants/top-hat-red-band.svg';
 import CleanOpeningTurtle from '../assets/art/clean/opening-turtle.svg';
 import CleanOpeningPens from '../assets/art/clean/opening-pens.svg';
-import CleanRugFringe from '../assets/art/clean/23d77.svg';
+import CleanRug from '../assets/art/clean/rug-tassels.svg';
 import CleanBlueBook from '../assets/art/clean/book-blue.svg';
 import CleanRedBook from '../assets/art/clean/book-red.svg';
 import CleanTeddyBear from '../assets/art/clean/toy-teddy-bear.svg';
@@ -100,12 +106,7 @@ import MorningWindowNight from '../assets/art/morning/window-night.svg';
 import MorningWindowMorningClouds from '../assets/art/morning/window-morning-clouds.svg';
 import MorningWindowNightClouds from '../assets/art/morning/window-night-clouds.svg';
 
-const SafetySandwich = require('../assets/art/safety/sandwich.png') as number;
-const SafetyStrainer = require('../assets/art/safety/strainer.png') as number;
-const SafetyAppleArt = require('../assets/art/safety/apple.png') as number;
-const SafetyHelmetArt = require('../assets/art/safety/helmet.png') as number;
-const SafetyPot = require('../assets/art/safety/pot.png') as number;
-const SafetySockArt = require('../assets/art/safety/sock.png') as number;
+
 
 export const art = {
   menu: {
@@ -138,6 +139,7 @@ export const art = {
     helmet: SafetyHelmetArt,
     apple: SafetyAppleArt,
     extrasOn: [SafetyBasketball, SafetyPot, SafetyStrainer],
+    sandwich: SafetySandwich,
     startTurtle: [SafetyStartTurtleBase, SafetyStartTurtle],
     startHelmet: [SafetyStartHelmetBase, SafetyStartHelmet],
   },
@@ -189,7 +191,7 @@ export const art = {
   clean: {
     openingTurtle: CleanOpeningTurtle,
     openingPens: CleanOpeningPens,
-    rugFringe: CleanRugFringe,
+    rug: CleanRug,
     objects: [
       [CleanBlueBook, CleanBlueBook],
       [CleanRedBook, CleanRedBook],
@@ -230,7 +232,6 @@ export const art = {
 export const rasterArt = {
   openingBrush: require('../assets/art/morning/243f1.png') as number,
   brushingBubbles: require('../assets/art/morning/game/bubbles.png') as number,
-  safetySandwich: SafetySandwich,
   menuLogos: [
     require('../assets/art/menu/drawer-logo-family.png') as number,
     require('../assets/art/menu/drawer-logo-brant.png') as number,
