@@ -385,6 +385,61 @@ function WelcomeSplash({
   );
 }
 
+// The partner logos sit in the same corners, at the same size, on the welcome
+// screen and the game menu so the two screens feel continuous.
+function BrandLogos({ scale }: { scale: number }) {
+  const edgeInset = 16 * scale;
+  return (
+    <>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: edgeInset,
+          top: edgeInset,
+          width: 94 * scale,
+          height: 94 * scale,
+          overflow: 'hidden',
+          borderRadius: 47 * scale,
+        }}
+      >
+        <Image
+          source={require('./assets/opening-screen-logo-top.jpg')}
+          resizeMode="cover"
+          style={{
+            width: 93.999906 * scale,
+            height: 94.0228608 * scale,
+            borderRadius: 47 * scale,
+          }}
+        />
+      </View>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: edgeInset,
+          bottom: edgeInset,
+          width: 125 * scale,
+          height: 118 * scale,
+          overflow: 'hidden',
+        }}
+      >
+        <Image
+          source={require('./assets/opening-screen-logo-bottom.png')}
+          resizeMode="stretch"
+          style={{
+            position: 'absolute',
+            left: -0.33280125 * scale,
+            top: 0,
+            width: 125.665 * scale,
+            height: 117.99969792 * scale,
+          }}
+        />
+      </View>
+    </>
+  );
+}
+
 function WelcomeChoiceScreen({
   onPlay,
   onParents,
@@ -467,38 +522,7 @@ function WelcomeChoiceScreen({
         />
       </View>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.welcomeChoiceCornerArtwork]}>
-        <View
-          style={{
-            position: 'absolute',
-            left: 12 * scale,
-            top: 12 * scale,
-            width: 94 * scale,
-            height: 94 * scale,
-            borderRadius: 47 * scale,
-            overflow: 'hidden',
-          }}
-        >
-          <Image
-            source={require('./assets/welcome-choice-mark.jpg')}
-            resizeMode="cover"
-            style={{
-              width: 93.999906 * scale,
-              height: 94.0228608 * scale,
-              borderRadius: 47 * scale,
-            }}
-          />
-        </View>
-        <Image
-          source={require('./assets/welcome-choice-logo.png')}
-          resizeMode="stretch"
-          style={{
-            position: 'absolute',
-            left: 111 * scale,
-            top: 12 * scale,
-            width: 134 * scale,
-            height: 126 * scale,
-          }}
-        />
+        <BrandLogos scale={Math.min(1, width / HOME_ARTBOARD.width, height / HOME_ARTBOARD.height)} />
         <Image
           source={require('./assets/welcome-choice-character.png')}
           resizeMode="stretch"
@@ -1097,51 +1121,7 @@ function HomeScreen({
           preserveAspectRatio="xMidYMid meet"
           style={{ position: 'absolute', left: artworkOffsetX, top: artworkOffsetY }}
         />
-        <View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left: edgeInset,
-            top: edgeInset,
-            width: 94 * scale,
-            height: 94 * scale,
-            overflow: 'hidden',
-            borderRadius: 47 * scale,
-          }}
-        >
-          <Image
-            source={require('./assets/opening-screen-logo-top.jpg')}
-            resizeMode="cover"
-            style={{
-              width: 93.999906 * scale,
-              height: 94.0228608 * scale,
-              borderRadius: 47 * scale,
-            }}
-          />
-        </View>
-        <View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left: edgeInset,
-            bottom: edgeInset,
-            width: 125 * scale,
-            height: 118 * scale,
-            overflow: 'hidden',
-          }}
-        >
-          <Image
-            source={require('./assets/opening-screen-logo-bottom.png')}
-            resizeMode="stretch"
-            style={{
-              position: 'absolute',
-              left: -0.33280125 * scale,
-              top: 0,
-              width: 125.665 * scale,
-              height: 117.99969792 * scale,
-            }}
-          />
-        </View>
+        <BrandLogos scale={scale} />
         <View
           pointerEvents="none"
           style={{
