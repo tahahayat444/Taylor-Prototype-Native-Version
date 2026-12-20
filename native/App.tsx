@@ -1806,14 +1806,96 @@ function SafetyGame({
   );
 }
 
+// Where the injured arm art sits on the treatment stage (percent of the stage).
+const TREATMENT_ARM_BOX = { left: 50.03, top: 39.96, width: 18.95, height: 60.03 };
+// Silhouette of taylor-arm-injured.svg (1194 x 2767) traced on a 40-unit grid
+// and padded by one cell, so taps on any finger count as "on Taylor".
+// Each row lists inclusive [startColumn, endColumn] pairs of filled cells.
+const TREATMENT_ARM_CELL = 40;
+const TREATMENT_ARM_ROWS: number[][] = [
+  [5,10,17,21],
+  [5,12,15,22],
+  [5,22],
+  [4,22],
+  [4,22],
+  [4,22],
+  [4,22],
+  [5,22],
+  [5,28],
+  [1,29],
+  [0,29],
+  [0,29],
+  [0,29],
+  [0,29],
+  [0,29],
+  [0,28],
+  [0,28],
+  [0,27],
+  [0,27],
+  [1,26],
+  [2,25],
+  [3,25],
+  [3,24],
+  [3,24],
+  [4,24],
+  [4,23],
+  [5,22],
+  [6,22],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+  [6,21],
+];
+
 function isArmPosition(x: number, y: number) {
-  const sceneX = (x / 100) * 3724;
-  const sceneY = (y / 100) * 2866;
-  const inPalm =
-    ((sceneX - 2190.28) / 226.03) ** 2 + ((sceneY - 1689.02) / 269.05) ** 2 <= 1;
-  const inForearm =
-    sceneX >= 2058.1 && sceneX <= 2328.714 && sceneY >= 1856 && sceneY <= 2834;
-  return inPalm || inForearm;
+  const { left, top, width, height } = TREATMENT_ARM_BOX;
+  const armX = ((x - left) / width) * 1194;
+  const armY = ((y - top) / height) * 2767;
+  const row = TREATMENT_ARM_ROWS[Math.floor(armY / TREATMENT_ARM_CELL)];
+  if (!row || armX < 0) return false;
+  const column = Math.floor(armX / TREATMENT_ARM_CELL);
+  for (let i = 0; i < row.length; i += 2) {
+    if (column >= row[i] && column <= row[i + 1]) return true;
+  }
+  return false;
 }
 
 // The drawn injury (an oval filling this box) and its tap target share these
@@ -2773,7 +2855,7 @@ function DressGame({
         }}
       >
         <View style={styles.dressStripedWall}>
-          {Array.from({ length: 7 }, (_, index) => (
+          {Array.from({ length: 12 }, (_, index) => (
             <View key={index} style={[styles.dressWallStripe, { left: `${index * 8.46}%` }]} />
           ))}
         </View>
@@ -3651,7 +3733,7 @@ function MorningGame({
 
   useEffect(() => {
     brushPlayer.loop = true;
-    brushPlayer.volume = 0.18;
+    brushPlayer.volume = 0.4;
     return () => brushPlayer.pause();
   }, [brushPlayer]);
 
@@ -4330,7 +4412,7 @@ const styles = StyleSheet.create({
     height: '38.2%',
     transform: [{ rotate: '-136.8deg' }],
   },
-  safetyAppleOn: { position: 'absolute', left: '35%', top: '1.3%', width: '30%', height: '30%' },
+  safetyAppleOn: { position: 'absolute', left: '35%', top: '2.1%', width: '30%', height: '30%' },
   safetyExtraOn: { position: 'absolute' },
   safetyBasketballOn: { left: '40%', top: '7%', width: '20%', height: '21%' },
   safetyPotOn: { left: '24%', top: '4%', width: '52%', height: '40%' },
@@ -4380,7 +4462,13 @@ const styles = StyleSheet.create({
   treatmentRightGutter: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#acacac' },
   treatmentGrassGutter: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', flexDirection: 'row-reverse', alignItems: 'center', overflow: 'hidden' },
   treatmentStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#439a1a' },
-  injuredTaylor: { position: 'absolute', left: '50.03%', top: '39.96%', width: '18.95%', height: '60.03%' },
+  injuredTaylor: {
+    position: 'absolute',
+    left: `${TREATMENT_ARM_BOX.left}%`,
+    top: `${TREATMENT_ARM_BOX.top}%`,
+    width: `${TREATMENT_ARM_BOX.width}%`,
+    height: `${TREATMENT_ARM_BOX.height}%`,
+  },
   treatmentInjury: {
     position: 'absolute',
     zIndex: 7,
