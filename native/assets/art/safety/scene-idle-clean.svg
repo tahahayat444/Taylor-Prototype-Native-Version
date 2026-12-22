@@ -12,7 +12,7 @@
 <rect id="Rectangle 298" x="2909.1" y="3.2207" width="180" height="2742" fill="#E0D586" fill-opacity="0.15" />
 <rect id="Rectangle 299" x="3271.1" y="3.2207" width="182" height="2742" fill="#E0D586" fill-opacity="0.15" />
 <rect id="Rectangle 300" x="3635.1" y="0.220703" width="182" height="2743" fill="#E0D586" fill-opacity="0.15" />
-<g id="Group 39" transform="translate(0 24)">
+<g id="Group 39" transform="translate(172.69 24)">
 <path id="Ellipse 103" d="M2322.04 2746.3C2322.04 2621.78 2260.28 2502.36 2150.35 2414.32C2040.42 2326.27 1891.33 2276.8 1735.86 2276.8C1580.4 2276.8 1431.3 2326.27 1321.38 2414.32C1211.45 2502.36 1149.69 2621.78 1149.69 2746.3L1735.86 2746.3H2322.04Z" fill="#B68555" />
 <g id="Ellipse 104">
 <use xlink:href="#stroke1_0_18" fill="#EBE4DD" />
