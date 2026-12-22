@@ -2,7 +2,7 @@ import { useAudioPlayer } from 'expo-audio';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Animated,
   Easing,
@@ -951,79 +951,120 @@ function HoldForMenu({
   showBaseArtwork?: boolean;
 }) {
   const [progress, setProgress] = useState(0);
+  const [holding, setHolding] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const startedAt = useRef(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const openedByHold = useRef(false);
+  const completed = useRef(false);
+  const holdRef = useRef<ComponentRef<typeof View>>(null);
+  const onCompleteRef = useRef(onComplete);
+  const soundRef = useRef(sound);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+    soundRef.current = sound;
+  });
   const holdDuration = 5000;
 
-  const stop = () => {
+  const clearTimer = () => {
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
-    setProgress(0);
   };
 
-  useEffect(
-    () => () => {
+  const flashHint = () => {
+    setShowHint(true);
+    if (hintTimer.current) clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => {
+      setShowHint(false);
+      hintTimer.current = null;
+    }, 2400);
+  };
+
+  const complete = () => {
+    if (completed.current) return;
+    completed.current = true;
+    clearTimer();
+    setProgress(1);
+    soundRef.current('click');
+    onCompleteRef.current();
+  };
+
+  // One timer drives both the fill and the opening, so they can never disagree.
+  const beginHold = () => {
+    clearTimer();
+    completed.current = false;
+    if (hintTimer.current) clearTimeout(hintTimer.current);
+    hintTimer.current = null;
+    setShowHint(false);
+    setHolding(true);
+    setProgress(0);
+    startedAt.current = Date.now();
+    timer.current = setInterval(() => {
+      const next = Math.min((Date.now() - startedAt.current) / holdDuration, 1);
+      setProgress(next);
+      if (next >= 1) complete();
+    }, 40);
+  };
+
+  const endHold = (showTapHint: boolean) => {
+    const wasCompleted = completed.current;
+    clearTimer();
+    setHolding(false);
+    setProgress(0);
+    if (showTapHint && !wasCompleted) flashHint();
+  };
+
+  useEffect(() => {
+    // On the web, stop the browser from turning a long touch into scrolling,
+    // zooming or a context menu, which would cancel the hold part way through.
+    let node: HTMLElement | null = null;
+    const block = (event: Event) => event.preventDefault();
+    if (Platform.OS === 'web') {
+      node = holdRef.current as unknown as HTMLElement | null;
+      if (node?.style) {
+        node.style.touchAction = 'none';
+        node.addEventListener('contextmenu', block);
+      }
+    }
+    return () => {
+      node?.removeEventListener?.('contextmenu', block);
       if (timer.current) clearInterval(timer.current);
       if (hintTimer.current) clearTimeout(hintTimer.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   return (
     <>
-      <Pressable
+      <View
+        ref={holdRef}
+        accessible
         accessibilityRole="button"
         accessibilityLabel="Press and hold for five seconds to open the menu"
         accessibilityHint="Keep holding for five seconds to open the menu."
+        accessibilityActions={[{ name: 'activate' }, { name: 'longpress' }]}
+        onAccessibilityAction={() => {
+          completed.current = false;
+          complete();
+        }}
         hitSlop={10}
-        delayLongPress={holdDuration}
-        onLongPress={() => {
-          openedByHold.current = true;
-          if (timer.current) clearInterval(timer.current);
-          timer.current = null;
-          setProgress(1);
-          sound('click');
-          onComplete();
-        }}
-        onPressIn={() => {
-          openedByHold.current = false;
-          if (hintTimer.current) clearTimeout(hintTimer.current);
-          hintTimer.current = null;
-          setShowHint(false);
-          startedAt.current = Date.now();
-          timer.current = setInterval(() => {
-            const next = Math.min((Date.now() - startedAt.current) / holdDuration, 1);
-            setProgress(next);
-            if (next >= 1) {
-              if (timer.current) clearInterval(timer.current);
-              timer.current = null;
-            }
-          }, 40);
-        }}
-        onPress={() => {
-          if (openedByHold.current) return;
-          setShowHint(true);
-          if (hintTimer.current) clearTimeout(hintTimer.current);
-          hintTimer.current = setTimeout(() => {
-            setShowHint(false);
-            hintTimer.current = null;
-          }, 2400);
-        }}
-        onPressOut={stop}
-        style={({ pressed }) => [
+        onStartShouldSetResponder={() => true}
+        onMoveShouldSetResponder={() => true}
+        // Keep the touch even if the finger drifts or a parent wants it.
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={beginHold}
+        onResponderRelease={() => endHold(true)}
+        onResponderTerminate={() => endHold(false)}
+        style={[
           styles.parentsHold,
           { width: size, height: size, top, left },
-          pressed && styles.buttonPressed,
+          holding && styles.buttonPressed,
         ]}
       >
         {showBaseArtwork && <Art source={art.menu.menuBase} style={styles.fill} />}
-        <View style={[styles.holdFill, { height: `${progress * 100}%` }]}>
+        <View pointerEvents="none" style={[styles.holdFill, { height: `${progress * 100}%` }]}>
           <Art source={art.menu.menuFill} style={styles.fill} />
         </View>
-      </Pressable>
+      </View>
       {showHint && (
         <View
           pointerEvents="none"
@@ -1236,12 +1277,26 @@ function MenuDrawer({
   onParents: () => void;
   sound: (name: SoundName) => void;
 }) {
+  // The drawer opens while the grown-up's finger is still on the hold button,
+  // which sits right under the drawer's close spot. Only act on touches that
+  // began inside the drawer, so lifting that finger can't close it again.
+  const pressBegan = useRef(false);
+  const armPress = () => {
+    pressBegan.current = true;
+  };
+  const guarded = (action: () => void) => () => {
+    if (!pressBegan.current) return;
+    pressBegan.current = false;
+    action();
+  };
+
   return (
     <View style={styles.menuOverlay}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Close menu"
-        onPress={onClose}
+        onPressIn={armPress}
+        onPress={guarded(onClose)}
         style={styles.menuBackdrop}
       />
       <View style={styles.menuDrawer}>
@@ -1273,16 +1328,18 @@ function MenuDrawer({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close menu"
-          onPress={onClose}
+          onPressIn={armPress}
+          onPress={guarded(onClose)}
           style={styles.menuCloseHotspot}
         />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open parent information"
-          onPress={() => {
+          onPressIn={armPress}
+          onPress={guarded(() => {
             sound('click');
             onParents();
-          }}
+          })}
           style={styles.menuParentsHotspot}
         />
       </View>
@@ -1704,6 +1761,9 @@ function SafetyGame({
     <View style={styles.gameScreen}>
       <SceneBackground pattern="game" />
       <View style={[styles.safetyGameFrame, frame]}>
+        <View pointerEvents="none" style={[styles.safetyStage, styles.safetyIdleStage]}>
+          <Art source={art.safety.wall} style={styles.safetySceneArt} />
+        </View>
         {equipped === null ? (
           <View style={[styles.safetyStage, styles.safetyIdleStage]}>
             <Art source={art.safety.idle} style={styles.safetySceneArt} />
