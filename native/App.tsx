@@ -1964,6 +1964,18 @@ const RUNNER_MIN_CONE_APPROACH_MS = 2200;
 const RUNNER_MAX_CONE_APPROACH_MS = 3200;
 const RUNNER_CONE_PASS_MS = 450;
 const TOTAL_BANDAGES = 5;
+// The sidewalk lines in treatment-scene.svg (y positions, in the scene's 3724 x 2866 units).
+// On screens wider than the scene they are carried on into the grey gutter so they
+// stop just short of the screen's right edge instead of at the scene's edge.
+const TREATMENT_SIDEWALK_LINES_Y = [221.688, 948.331, 1733.48, 2483.21];
+const TREATMENT_SIDEWALK_LINE_WIDTH = 35.9776;
+const TREATMENT_SIDEWALK_LINE_END = 3690;
+const TREATMENT_SCENE_WIDTH = 3724;
+const TREATMENT_SCENE_HEIGHT = 2866;
+// Taylor's arm (and the prompt above it) sit this far across the scene, right next to
+// where the grass meets the sidewalk. The scene is shifted so this point is mid-screen.
+const TREATMENT_FOCUS_X = 0.595;
+
 // The grass area of treatment-scene.svg ends where the grey path begins (x = 2189.5).
 const TREATMENT_GRASS_VIEWBOX = '0 0 2189.5 2866';
 const TREATMENT_GRASS_TILE_RATIO = 2189.5 / 2866;
@@ -1990,6 +2002,28 @@ function StickGame({
   const treatmentStageOrigin = useRef({ x: 0, y: 0 });
   const [stageSize, setStageSize] = useState({ width: 1, height: 1 });
   const [runnerStageSize, setRunnerStageSize] = useState({ width: 1, height: 1 });
+  const treatmentFrame = aspectFrame(width, height, TREATMENT_SCENE_WIDTH / TREATMENT_SCENE_HEIGHT);
+  const treatmentShift = treatmentFrame.width * (TREATMENT_FOCUS_X - 0.5);
+  const sidewalkExtension = (() => {
+    const stage = treatmentFrame;
+    const scale = stage.height / TREATMENT_SCENE_HEIGHT;
+    const gutter = (width - stage.width) / 2 + treatmentShift;
+    // Keep the same small gap from the edge that the artwork leaves inside the scene.
+    const edgeGap = Math.max((TREATMENT_SCENE_WIDTH - TREATMENT_SIDEWALK_LINE_END) * scale, 12);
+    const capRadius = (TREATMENT_SIDEWALK_LINE_WIDTH * scale) / 2;
+    if (gutter < edgeGap + capRadius + 4) return null;
+    // Start a little under the stage so the seam at the scene edge is hidden.
+    const overlap = 40;
+    const svgWidth = gutter + overlap;
+    return {
+      scale,
+      stageHeight: stage.height,
+      left: width - svgWidth,
+      top: (height - stage.height) / 2,
+      svgWidth,
+      lineEnd: svgWidth - edgeGap - capRadius,
+    };
+  })();
   const [runnerLane, setRunnerLane] = useState(1);
   const runnerLaneRef = useRef(1);
   const runnerActiveRef = useRef(false);
@@ -2429,12 +2463,35 @@ function StickGame({
         <View style={styles.treatmentScreen}>
           <View style={styles.treatmentLeftGutter} />
           <View style={styles.treatmentRightGutter} />
+          {sidewalkExtension && (
+            <Svg
+              pointerEvents="none"
+              width={sidewalkExtension.svgWidth}
+              height={sidewalkExtension.stageHeight}
+              style={{
+                position: 'absolute',
+                left: sidewalkExtension.left,
+                top: sidewalkExtension.top,
+              }}
+            >
+              {TREATMENT_SIDEWALK_LINES_Y.map((lineY) => (
+                <Path
+                  key={lineY}
+                  d={`M0 ${lineY * sidewalkExtension.scale}H${sidewalkExtension.lineEnd}`}
+                  stroke="#929292"
+                  strokeWidth={TREATMENT_SIDEWALK_LINE_WIDTH * sidewalkExtension.scale}
+                  strokeLinecap="round"
+                />
+              ))}
+            </Svg>
+          )}
           {/* Repeat the grass half of the scene to fill the space left of the stage. */}
           <View
             pointerEvents="none"
             style={[
               styles.treatmentGrassGutter,
-              { transform: [{ translateX: -stageSize.width / 2 }] },
+              // Tuck the grass 2px under the scene's edge so no seam shows between them.
+              { transform: [{ translateX: -stageSize.width / 2 - treatmentShift + 2 }] },
             ]}
           >
             {Array.from(
@@ -2468,9 +2525,28 @@ function StickGame({
                 treatmentStageOrigin.current = { x, y };
               });
             }}
-            style={[styles.treatmentStage, aspectFrame(width, height, 3724 / 2866)]}
+            style={[styles.treatmentStage, treatmentFrame, { left: -treatmentShift }]}
           >
             <Art source={art.stick.treatment} style={styles.fill} />
+            {sidewalkExtension && (
+              <Svg
+                pointerEvents="none"
+                width="100%"
+                height="100%"
+                viewBox={`0 0 ${TREATMENT_SCENE_WIDTH} ${TREATMENT_SCENE_HEIGHT}`}
+                preserveAspectRatio="none"
+                style={StyleSheet.absoluteFill}
+              >
+                {TREATMENT_SIDEWALK_LINES_Y.map((lineY) => (
+                  <Path
+                    key={lineY}
+                    d={`M${TREATMENT_SIDEWALK_LINE_END - 20} ${lineY}H${TREATMENT_SCENE_WIDTH + 40}`}
+                    stroke="#929292"
+                    strokeWidth={TREATMENT_SIDEWALK_LINE_WIDTH}
+                  />
+                ))}
+              </Svg>
+            )}
             <Art source={art.stick.injuredTaylor} style={styles.injuredTaylor} />
             <View pointerEvents="none" style={styles.treatmentInjury}>
               <Art source={art.stick.injuryPatch} style={styles.fill} />
@@ -4501,7 +4577,9 @@ const styles = StyleSheet.create({
   treatmentLeftGutter: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#439a1a' },
   treatmentRightGutter: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: '#acacac' },
   treatmentGrassGutter: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', flexDirection: 'row-reverse', alignItems: 'center', overflow: 'hidden' },
-  treatmentStage: { position: 'relative', overflow: 'hidden', backgroundColor: '#439a1a' },
+  // No background colour: the scene art covers the stage, and a solid fill would bleed
+  // through as a thin line at the stage's anti-aliased edges.
+  treatmentStage: { position: 'relative', overflow: 'hidden' },
   injuredTaylor: {
     position: 'absolute',
     left: `${TREATMENT_ARM_BOX.left}%`,
@@ -4542,7 +4620,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 10,
     top: '3%',
-    left: '50%',
+    // Centred over Taylor's arm, which is the middle of the screen (see TREATMENT_FOCUS_X).
+    left: '59.5%',
     minWidth: '22%',
     paddingHorizontal: '3%',
     paddingVertical: '1.4%',
