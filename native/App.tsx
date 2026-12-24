@@ -2200,6 +2200,9 @@ function StickGame({
     return () => {
       if (obstacleTimer.current) clearTimeout(obstacleTimer.current);
       obstacleAnimation.current?.stop();
+      // A resize lands here mid-run. Take the interrupted cone away before the next one
+      // is sent: swapping one cone straight for another stops the new one's animation.
+      setCone(null);
     };
   }, [fallen, round, spawnObstacle, started, treatment]);
 
