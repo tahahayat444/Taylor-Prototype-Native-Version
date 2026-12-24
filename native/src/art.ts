@@ -15,7 +15,6 @@ import MenuHomeButton from '../assets/art/menu/home-button.svg';
 import MenuBack from '../assets/art/menu/cce3e.svg';
 
 import SafetyIdle from '../assets/art/safety/scene-idle-clean.svg';
-import SafetyWall from '../assets/art/safety/wall.svg';
 import SafetyBasketball from '../assets/art/safety/basketball.svg';
 import SafetyAppleBase from '../assets/art/safety/apple-equipped-base.svg';
 import SafetyStartTurtleBase from '../assets/art/safety/8e40a.svg';
@@ -126,8 +125,6 @@ export const art = {
   },
   safety: {
     idle: SafetyIdle,
-    // The wall from the idle scene, drawn behind every state so the stripes never shift.
-    wall: SafetyWall,
     choices: [
       SafetySockArt,
       SafetyHelmetArt,
